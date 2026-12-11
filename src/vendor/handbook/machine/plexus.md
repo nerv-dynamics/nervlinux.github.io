@@ -124,7 +124,7 @@ A machine is connected to one organisation at a time, and nothing connects on it
 
 Being granted a peer and having reached it are different things, and the **Connection** panel never shows one as the other.
 
-From a script: `plexus connect [--org NAME]`, `plexus disconnect`, and `plexus status --json` for this machine's state.
+From a script: `plexus connect [--org NAME] [--yes]`, `plexus disconnect`, and `plexus status --json` for this machine's state. On a machine that was enrolled before, `connect` offers to import that enrolment, keeping its identity, rather than registering the machine again; `--yes` accepts the import without a terminal.
 
 ## Machines that cannot see each other
 
@@ -205,7 +205,7 @@ The commands, for scripts:
 | --- | --- |
 | `plexus join [PROVIDER] [--name MACHINE]` | join this machine, and wait for approval |
 | `plexus approve CODE [--no-fleet-network]` | approve a machine |
-| `plexus connect [--org NAME]`, `plexus disconnect` | bring this machine's network up or down |
+| `plexus connect [--org NAME] [--yes]`, `plexus disconnect` | bring this machine's network up or down |
 | `plexus status [--json]` | this machine's state |
 | `plexus use NAME` | the organisation commands act on |
 | `plexus fleet on\|off` | the fleet network rule |

@@ -280,7 +280,7 @@ $ plexus audit</pre>
 <li><strong>Peer addresses</strong> (<code>x</code>) copies a machine's address, to paste into <code>ssh</code>.</li>
 </ul>
 <p>Being granted a peer and having reached it are different things, and the <strong>Connection</strong> panel never shows one as the other.</p>
-<p>From a script: <code>plexus connect [--org NAME]</code>, <code>plexus disconnect</code>, and <code>plexus status --json</code> for this machine's state.</p>
+<p>From a script: <code>plexus connect [--org NAME] [--yes]</code>, <code>plexus disconnect</code>, and <code>plexus status --json</code> for this machine's state. On a machine that was enrolled before, <code>connect</code> offers to import that enrolment, keeping its identity, rather than registering the machine again; <code>--yes</code> accepts the import without a terminal.</p>
 <h2 id="machines-that-cannot-see-each-other" class="section-title">Machines that cannot see each other</h2>
 <p>Two machines behind different home routers usually reach each other directly: the authority tells each where the other can be found, and keeps telling them as they move. When they cannot, a <strong>relay</strong> carries their traffic, already encrypted end to end by WireGuard. The relay sees which two endpoints it joins, never what passes between them, and holds no key of your organisation's.</p>
 <p>A relay is used only if you approved it. Choose <strong>Approved relays</strong> (<code>l</code>) to see, add or remove them; an organisation with none uses none. A relayed pair keeps trying the direct path and moves back to it when it opens. <strong>Inspect kernel paths</strong> (<code>z</code>) shows the path each peer is actually using.</p>
@@ -392,7 +392,7 @@ $ doas systemctl enable --now plexus-provider.service</pre>
 <td><code>plexus approve CODE [--no-fleet-network]</code></td><td>approve a machine</td>
 </tr>
 <tr>
-<td><code>plexus connect [--org NAME]</code>, <code>plexus disconnect</code></td><td>bring this machine's network up or down</td>
+<td><code>plexus connect [--org NAME] [--yes]</code>, <code>plexus disconnect</code></td><td>bring this machine's network up or down</td>
 </tr>
 <tr>
 <td><code>plexus status [--json]</code></td><td>this machine's state</td>
