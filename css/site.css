@@ -840,25 +840,16 @@ pre, .table-scroll, .diagram { scrollbar-color: var(--border-strong) transparent
 .term--tui .term__body { font-size: clamp(9px, 1.3vw, 13px); line-height: 1.25; }
 .tui figcaption { margin-top: var(--s-3); font-size: var(--t-sm); color: var(--text-secondary); }
 
-/* --- System page: contents and the bar that follows you ------------------ */
-/* The page is long, so it is read in four parts. The contents in its head
-   name every section; the bar under the masthead names the part and the
-   section you are in, and jumps to any part. */
-.sys-toc {
-  display: grid; gap: var(--s-6) var(--s-7);
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  margin-top: var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--border);
-}
-.sys-toc__part {
-  display: block; margin-bottom: var(--s-3);
-  font-family: var(--font-mono); font-size: var(--t-xs);
-  letter-spacing: var(--tracking-caps); text-transform: uppercase;
-  color: var(--brand); text-decoration: none;
-}
-.sys-toc ul { list-style: none; padding: 0; margin: 0; }
-.sys-toc li { margin: 0; padding: var(--s-1) 0; }
-.sys-toc li a { color: var(--text-secondary); text-decoration: none; }
-.sys-toc li a:hover, .sys-toc__part:hover { color: var(--text); text-decoration: underline; }
+/* --- System page: the diagram is the map, and a bar follows you ---------- */
+/* Every box in the stack diagram links to its section, and the bar under the
+   masthead lists every section in the page's order, underlining the one being
+   read. */
+.diagram a { cursor: pointer; }
+.diagram a rect { transition: fill 120ms; }
+.diagram a:hover rect, .diagram a:focus-visible rect { fill: var(--bg-subtle); }
+.diagram a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.diagram__link tspan { fill: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); }
+.diagram__link:hover tspan { fill: var(--brand); }
 
 .jump {
   position: sticky; top: 56px; z-index: 40;
@@ -870,20 +861,13 @@ pre, .table-scroll, .diagram { scrollbar-color: var(--border-strong) transparent
   overflow-x: auto; scrollbar-width: none; white-space: nowrap;
 }
 .jump__inner::-webkit-scrollbar { display: none; }
-.jump__part {
+.jump__link {
   font-size: var(--t-sm); color: var(--text-secondary); text-decoration: none;
   padding-block: var(--s-2); border-bottom: 2px solid transparent;
 }
-.jump__part:hover { color: var(--text); }
-.jump__part[aria-current] { color: var(--text); border-bottom-color: var(--brand); }
-.jump__here {
-  margin-left: auto; font-family: var(--font-mono); font-size: var(--t-xs);
-  color: var(--text-tertiary);
-}
+.jump__link:hover { color: var(--text); }
+.jump__link[aria-current] { color: var(--text); border-bottom-color: var(--brand); }
 /* Anchored sections land below the masthead and the bar, not under them. */
-section[data-part] { scroll-margin-top: calc(56px + 44px); }
-
-.section--part { padding-block: var(--s-8) var(--s-6); }
-.part-title { font-size: var(--t-2xl); font-weight: var(--w-display); margin-bottom: var(--s-3); }
-.section--part .section-lede { margin-bottom: 0; }
-@media (max-width: 40rem) { .jump__here { display: none; } }
+.jump ~ section[id], .jump ~ section [id] { scroll-margin-top: calc(56px + 44px); }
+/* A merged section's first part needs no rule above it: the section title is. */
+.sub-title--first { margin-top: var(--s-5); padding-top: 0; border-top: 0; }
