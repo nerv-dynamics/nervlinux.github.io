@@ -49,6 +49,7 @@
       }
     ]
   },
+  "axon": null,
   "plexus-edge": {
     "product": "plexus-edge",
     "version": "0.8.1",

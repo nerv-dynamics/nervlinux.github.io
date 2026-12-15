@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nerv Linux — Downloads</title>
-<meta name="description" content="Install Nerv Linux, and download Plexus for Windows and Linux and the Plexus edge services, signed and with checksums.">
+<meta name="description" content="Install Nerv Linux, and download Plexus for Windows and Linux, the axon client for Linux, and the Plexus edge services, signed and with checksums.">
 <link rel="canonical" href="https://nervlinux.org/downloads/">
 <meta property="og:title" content="Nerv Linux — Downloads">
-<meta property="og:description" content="Install Nerv Linux, and download Plexus for Windows and Linux and the Plexus edge services, signed and with checksums.">
+<meta property="og:description" content="Install Nerv Linux, and download Plexus for Windows and Linux, the axon client for Linux, and the Plexus edge services, signed and with checksums.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nervlinux.org/downloads/">
 <link rel="icon" href="/assets/favicon.png" sizes="32x32">
@@ -128,7 +128,18 @@
     </div>
   </div>
 </section>
-<section class="section" id="plexus-edge">
+<section class="section" id="axon">
+  <div class="wrap">
+    <h2 class="section-title">axon</h2>
+    <div class="prose">
+      <p>The client that lets a program on another Linux use a GPU in a Nerv machine, unchanged: the <code>axon</code> command and its drop-in CUDA libraries, for Arm64 and x86-64 with glibc 2.34 or newer. Unpack it anywhere and run <code>bin/axon run --on HOST -- PROGRAM</code>. On Nerv, axon is part of the system.</p>
+    </div>
+    <div class="actions">
+      <span class="btn btn--blue btn--off" aria-disabled="true">axon: no release yet</span>
+    </div>
+  </div>
+</section>
+<section class="section section--subtle" id="plexus-edge">
   <div class="wrap">
     <h2 class="section-title">Plexus edge</h2>
     <div class="prose">

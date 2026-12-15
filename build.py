@@ -99,6 +99,8 @@ RELEASES = "https://repo.nervlinux.org/releases/stable/"
 PRODUCTS = [
     ("plexus", "Plexus",
      "Joins a computer to a Nerv organisation and keeps it connected: the owner app and member service for Windows, and the client for Linux systems that are not Nerv. On Nerv, install <code>plexus-client</code> with <code>dnf</code>."),
+    ("axon", "axon",
+     "The client that lets a program on another Linux use a GPU in a Nerv machine, unchanged: the <code>axon</code> command and its drop-in CUDA libraries, for Arm64 and x86-64 with glibc 2.34 or newer. Unpack it anywhere and run <code>bin/axon run --on HOST -- PROGRAM</code>. On Nerv, axon is part of the system."),
     ("plexus-edge", "Plexus edge",
      "The authority and the relay an organisation runs on its own servers, for Linux on x86-64. On Nerv, install <code>plexus-host</code> or <code>plexus-relay</code> with <code>dnf</code>."),
 ]
@@ -107,6 +109,7 @@ PRODUCTS = [
 BUTTONS = {
     # Each pattern takes an archive named with its version, and one from before it was.
     "plexus": [("Plexus-*.msi", "Plexus {v} for Windows"), ("plexus-client-*linux-x64.tar.gz", "Plexus {v} for Linux")],
+    "axon": [("axon-client-*-linux-x64.tar.gz", "axon {v} for Linux, x86-64"), ("axon-client-*-linux-aarch64.tar.gz", "axon {v} for Linux, Arm64")],
     "plexus-edge": [("plexus-host-*linux-x64.tar.gz", "Host {v}"), ("plexus-relay-*linux-x64.tar.gz", "Relay {v}")],
 }
 PLATFORMS = {"windows-x64": "Windows 11, x64", "linux-x64": "Linux, x86-64", "linux-aarch64": "Linux, Arm64"}
@@ -469,7 +472,9 @@ def render_releases():
         out.append(f'<section class="section{subtle}" id="{key}">\n  <div class="wrap">')
         out.append(f'    <h2 class="section-title">{_html.escape(name)}</h2>')
         out.append(f'    <div class="prose">\n      <p>{desc}</p>')
-        if not rel:
+        # A release with nothing to download here (axon 0.1.0 was its source only) is no release
+        # for this page: a version line over an empty table says less than "no release yet".
+        if not rel or not any(f["kind"] in KINDS for f in rel["files"]):
             out.append('    </div>\n    <div class="actions">\n'
                        f'      <span class="btn btn--blue btn--off" aria-disabled="true">{_html.escape(name)}: no release yet</span>\n'
                        "    </div>\n  </div>\n</section>")
