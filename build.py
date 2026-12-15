@@ -229,41 +229,41 @@ HANDBOOK_SKIP = {"DISCIPLINE.md", "README.md"}
 # it only ever shows chapters that exist. A chapter missing from this list is
 # still published, at the end, under "More".
 HANDBOOK_TOC = [
-    ("Preface", [
-        "machine/why-an-operating-system-still",
-    ]),
     ("Getting started", [
+        "machine/why-an-operating-system-still",
         "machine/what-nerv-is",
         "machine/install",
         "machine/the-first-hour",
-        "machine/software",
-        "machine/desktop",
     ]),
-    ("Using the machine", [
+    ("Everyday use", [
+        "machine/desktop",
+        "machine/software",
+        "machine/gaming",
+        "machine/containers",
+        "machine/building-your-own",
+    ]),
+    ("AI and the GPU", [
         "machine/compute-fabric",
         "machine/ai-development",
         "machine/agents",
-        "machine/containers",
-        "machine/gaming",
-        "machine/building-your-own",
-    ]),
-    ("Keeping the machine", [
-        "machine/generations",
-        "machine/firmware",
-        "machine/power",
-        "machine/accounts-and-keys",
-        "machine/chain-of-trust",
-        "machine/yours-and-not-yours",
-        "machine/what-the-machine-remembers",
+        "machine/experiments",
     ]),
     ("Many machines", [
         "machine/networking",
         "machine/plexus",
-        "machine/offloading-and-fleets",
     ]),
-    ("When it breaks", [
+    ("Updates and recovery", [
+        "machine/generations",
+        "machine/firmware",
+        "machine/power",
         "machine/recovery",
-        "machine/asking-why",
+    ]),
+    ("Trust and memory", [
+        "machine/accounts-and-keys",
+        "machine/chain-of-trust",
+        "machine/what-the-machine-remembers",
+        "machine/the-journal",
+        "machine/yours-and-not-yours",
     ]),
     ("Reference", [
         "reference/yui",
@@ -273,6 +273,31 @@ HANDBOOK_TOC = [
         "machine/lineage",
     ]),
 ]
+
+# Chapters that were folded into another or taken down, and where their
+# readers go now. A link someone saved keeps working: the old address gets a
+# page that sends the reader on. An entry does nothing while the chapter is
+# still in the synced handbook.
+HANDBOOK_MOVED = {
+    "handbook/machine/offloading-and-fleets": "/handbook/machine/compute-fabric/",
+    "handbook/machine/asking-why": "/handbook/machine/the-journal/#a-program-that-stopped",
+    "handbook/machine/yours-and-not-yours": "/handbook/",
+}
+
+MOVED_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nervlinux.org{to}">
+<meta http-equiv="refresh" content="0; url={to}">
+</head>
+<body>
+<p>This page has moved to <a href="{to}">{to}</a>.</p>
+</body>
+</html>
+"""
 
 
 def handbook_slug(path):
@@ -636,6 +661,15 @@ def main():
         print(f"  {'handbook:' + slug.removeprefix('handbook'):20} -> "
               f"{dest.relative_to(ROOT)}")
     chapters = flat
+
+    published = {c["slug"] for c in flat}
+    for old, to in HANDBOOK_MOVED.items():
+        if old in published:
+            continue
+        dest = ROOT / old / "index.html"
+        write(dest, MOVED_PAGE.format(to=to))
+        written.append(dest)
+        print(f"  {'handbook:' + old.removeprefix('handbook'):20} -> {to} (moved)")
 
     print(f"built {len(pages)} pages and {len(chapters)} handbook chapters")
     check_placeholders(written)
