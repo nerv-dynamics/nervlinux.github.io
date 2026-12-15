@@ -100,7 +100,7 @@ PRODUCTS = [
     ("plexus", "Plexus",
      "Joins a computer to a Nerv organisation and keeps it connected: the owner app and member service for Windows, and the client for Linux systems that are not Nerv. On Nerv, install <code>plexus-client</code> with <code>dnf</code>."),
     ("axon", "axon",
-     "The client that lets a program on another Linux use a GPU in a Nerv machine, unchanged: the <code>axon</code> command and its drop-in CUDA libraries, for Arm64 and x86-64 with glibc 2.34 or newer. Unpack it anywhere and run <code>bin/axon run --on HOST -- PROGRAM</code>. On Nerv, axon is part of the system."),
+     "The client that lets a program on another computer use a GPU in a Nerv machine, unchanged: the <code>axon</code> command and its drop-in CUDA libraries. For Linux on Arm64 and x86-64 with glibc 2.34 or newer, unpack it anywhere and run <code>bin/axon run --on HOST -- PROGRAM</code>. The Windows client is coming. On Nerv, axon is part of the system."),
     ("plexus-edge", "Plexus edge",
      "The authority and the relay an organisation runs on its own servers, for Linux on x86-64. On Nerv, install <code>plexus-host</code> or <code>plexus-relay</code> with <code>dnf</code>."),
 ]
@@ -111,6 +111,11 @@ BUTTONS = {
     "plexus": [("Plexus-*.msi", "Plexus {v} for Windows"), ("plexus-client-*linux-x64.tar.gz", "Plexus {v} for Linux")],
     "axon": [("axon-client-*-linux-x64.tar.gz", "axon {v} for Linux, x86-64"), ("axon-client-*-linux-aarch64.tar.gz", "axon {v} for Linux, Arm64")],
     "plexus-edge": [("plexus-host-*linux-x64.tar.gz", "Host {v}"), ("plexus-relay-*linux-x64.tar.gz", "Relay {v}")],
+}
+# Downloads a product will offer and does not yet: a greyed button in its section, so the page
+# says it is coming rather than leaving it out. A placeholder goes once a release holds the file.
+PLANNED = {
+    "axon": ["axon for Windows"],
 }
 PLATFORMS = {"windows-x64": "Windows 11, x64", "linux-x64": "Linux, x86-64", "linux-aarch64": "Linux, Arm64"}
 KINDS = {"msi": "Installer", "zip": "Portable app", "tarball": "Archive", "rpm": "RPM package"}
@@ -463,6 +468,12 @@ def size(n):
         n /= 1000
 
 
+def planned(key):
+    """The greyed buttons for what a product will offer and does not yet."""
+    return [f'      <span class="btn btn--blue btn--off" aria-disabled="true">{_html.escape(label)}: coming soon</span>'
+            for label in PLANNED.get(key, [])]
+
+
 def render_releases():
     releases = fetch_releases()
     out = []
@@ -476,8 +487,9 @@ def render_releases():
         # for this page: a version line over an empty table says less than "no release yet".
         if not rel or not any(f["kind"] in KINDS for f in rel["files"]):
             out.append('    </div>\n    <div class="actions">\n'
-                       f'      <span class="btn btn--blue btn--off" aria-disabled="true">{_html.escape(name)}: no release yet</span>\n'
-                       "    </div>\n  </div>\n</section>")
+                       f'      <span class="btn btn--blue btn--off" aria-disabled="true">{_html.escape(name)}: no release yet</span>')
+            out += planned(key)
+            out.append("    </div>\n  </div>\n</section>")
             continue
         base = f"{RELEASES}{key}/{rel['version']}/"
         date = rel.get("built", "")[:10]
@@ -486,11 +498,12 @@ def render_releases():
                    f'<a href="{base}SHA256SUMS.asc">SHA256SUMS.asc</a>.</p>\n    </div>')
         buttons = [(f, label) for pattern, label in BUTTONS.get(key, [])
                    for f in rel["files"] if fnmatch.fnmatch(f["name"], pattern)]
-        if buttons:
+        if buttons or PLANNED.get(key):
             out.append('    <div class="actions">')
             for f, label in buttons:
                 out.append(f'      <a class="btn btn--blue" href="{base}{_html.escape(f["name"])}">'
                            f'{_html.escape(label.format(v=rel["version"]))}</a>')
+            out += planned(key)
             out.append("    </div>")
         out.append('    <div class="table-scroll">\n      <table class="data">')
         out.append('        <thead><tr><th scope="col">File</th><th scope="col">For</th>'
