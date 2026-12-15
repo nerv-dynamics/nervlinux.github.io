@@ -57,7 +57,7 @@ A server that wants a key gets the one kept for it in `~/.config/yui/keys`, a fi
 
 `yui` in a directory opens the conversation last held there, with everything said in it on screen. `yui new` starts another. Nothing is written into the directory: the machine keeps conversations itself, in [MAGI](what-the-machine-remembers.md), where only you can read them.
 
-`ctrl+s` lists every conversation, the most recently used first, with the last exchange of the one under the cursor. Choosing one moves yui into the directory it was held in.
+`ctrl+s` lists every conversation, the most recently used first, with what the one under the cursor is about and its last exchange. Choosing one moves yui into the directory it was held in. `ctrl+r` on one renames it. `delete` on one, pressed twice, forgets it and everything yui keeps for it, and gives back the disk it took ([Conversations from a script](../reference/yui.md#conversations-from-a-script)).
 
 Close the terminal while the agent works and it carries on. The next `yui` opens on the conversation as it is, a question it asked you still waiting. Two terminals can open the same conversation: both show everything, and either can answer.
 

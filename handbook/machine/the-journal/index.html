@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nerv Linux — The journal</title>
-<meta name="description" content="The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with journalctl for the boot that is running and with magi journal for any boot at all.">
+<meta name="description" content="The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with journalctl for the boot that is running and with magi journal for any boot at all, and how to go from a symptom to its cause with it.">
 <link rel="canonical" href="https://nervlinux.org/handbook/machine/the-journal/">
 <meta property="og:title" content="Nerv Linux — The journal">
-<meta property="og:description" content="The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with journalctl for the boot that is running and with magi journal for any boot at all.">
+<meta property="og:description" content="The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with journalctl for the boot that is running and with magi journal for any boot at all, and how to go from a symptom to its cause with it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nervlinux.org/handbook/machine/the-journal/">
 <link rel="icon" href="/assets/favicon.png" sizes="32x32">
@@ -117,8 +117,6 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/yours-and-not-yours/">Yours and not yours</a>
-</li>
 <li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
 </li>
 </ol>
@@ -127,13 +125,9 @@
 </li>
 <li><a href="/handbook/machine/plexus/">Plexus</a>
 </li>
-<li><a href="/handbook/machine/offloading-and-fleets/">Offloading and fleets</a>
-</li>
 </ol>
 <p class="hb-nav__part">When it breaks</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/recovery/">Recovery</a>
-</li>
-<li><a href="/handbook/machine/asking-why/">Asking why</a>
 </li>
 </ol>
 <p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
@@ -155,6 +149,10 @@
 <li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#what-it-keeps">What it keeps</a></li>
 <li><a href="#reading-an-earlier-boot">Reading an earlier boot</a></li>
+<li><a href="#a-program-that-stopped">A program that stopped</a></li>
+<li><a href="#a-service-that-will-not-start">A service that will not start</a></li>
+<li><a href="#something-was-refused">Something was refused</a></li>
+<li><a href="#the-machine-is-slow">The machine is slow</a></li>
 <li><a href="#when-magid-is-broken">When magid is broken</a></li>
 <li><a href="#checking-the-journal-against-journald">Checking the journal against journald</a></li>
 <li><a href="#what-is-answered-differently">What is answered differently</a></li>
@@ -166,12 +164,13 @@
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">The journal</h1>
-<p>The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with <code>journalctl</code> for the boot that is running and with <code>magi journal</code> for any boot at all.</p>
+<p>The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with <code>journalctl</code> for the boot that is running and with <code>magi journal</code> for any boot at all, and how to go from a symptom to its cause with it.</p>
 <h2 id="synopsis" class="section-title">Synopsis</h2>
 <p>After reading this chapter, you will know:</p>
 <ul class="list">
 <li>what the journal keeps of a boot, from the initrd to the last line before the machine stops;</li>
 <li>how to read an earlier boot, by unit, by priority and by time, and when magid itself is broken;</li>
+<li>how to find why a program stopped, a service will not start, something was refused, or the machine is slow;</li>
 <li>what a power cut can cost, and what is no longer answered the way it was.</li>
 </ul>
 <p>Before reading it, you should know:</p>
@@ -200,6 +199,24 @@ $ doas magi journal -b -2 --since "2026-11-23 09:00" --until "2026-11-23 09:30"<
    0 35e9bc4aae5d44b1baf6e2a16ebf0bc5 2026-11-23T14:10:44.892455Z 2026-11-23T14:11:17.248117Z     10000 entries
 $ doas magi journal -n 1
 2026-11-23T14:11:17.248117Z nerv01 jcost1093178[1093633]: jcost1093178 run 2 line 5000</pre>
+<h2 id="a-program-that-stopped" class="section-title">A program that stopped</h2>
+<p>What it said before it stopped, and anything the kernel said about it, is in this boot's journal:</p>
+<pre class="term term__body">$ journalctl -b -p warning</pre>
+<p><code>umalloc</code> ends a program at the first sign of a heap bug, by design (<a href="/handbook/machine/the-first-hour/#the-allocator">The allocator</a>). To have it say what it found, run the program again with <code>umalloc_show_errors=1</code> in its environment.</p>
+<h2 id="a-service-that-will-not-start" class="section-title">A service that will not start</h2>
+<pre class="term term__body">$ systemctl status myservice
+$ journalctl -b -u myservice</pre>
+<p>The first shows its state and its last lines; the second, everything it logged this boot. A service that failed on the previous boot is in <code>doas magi journal -b -1 -u myservice</code>.</p>
+<h2 id="something-was-refused" class="section-title">Something was refused</h2>
+<p>Three things on the machine refuse by design, and each says so in its own place:</p>
+<ul class="list">
+<li><strong>SELinux</strong> logs every denial: <code>journalctl -g 'avc: +denied'</code> names the process, what it tried to reach, and the rule's types.</li>
+<li><strong>The firewall</strong> drops what nobody opened; <code>doas nft list table inet nerv</code> shows what is open (<a href="/handbook/machine/networking/#the-firewall">The firewall</a>).</li>
+<li><strong>The GPU</strong> admits only members of <code>video</code>; <code>id</code> shows whether you are one (<a href="/handbook/machine/compute-fabric/#who-may-use-the-gpu">Who may use the GPU</a>).</li>
+</ul>
+<h2 id="the-machine-is-slow" class="section-title">The machine is slow</h2>
+<pre class="term term__body">$ btop</pre>
+<p>shows the processors, memory, disks, network and the GPU in one screen. <code>procs</code> sorts processes, <code>dust</code> shows where the disk went, and <code>axon</code> shows who is using the GPU, here and across the fleet. A program that is waiting on memory rather than computing shows as pressure: <code>cat /proc/pressure/memory</code>.</p>
 <h2 id="when-magid-is-broken" class="section-title">When magid is broken</h2>
 <p>The store is read from its files, with no magid:</p>
 <pre class="term term__body">$ doas magi journal --store /var/lib/magi/stores/0 -b -1 -p err</pre>

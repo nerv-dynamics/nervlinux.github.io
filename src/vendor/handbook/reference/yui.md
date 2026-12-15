@@ -25,7 +25,11 @@ The S2 that yui started runs until `ctrl+p`, then *Stop S2*, or until yui's back
 
 ## Conversations from a script
 
-`ctrl+s` lists every conversation, the most recently used first, with the last exchange of the one under the cursor. Choosing one moves yui into the directory it was held in. `yui sessions` prints the same list, with each conversation's name.
+`ctrl+s` lists every conversation, the most recently used first, with what the one under the cursor is about and its last exchange. What it is about is the goal its summary states once it is long enough to be summarized, and before that the first thing you wrote in it; typing finds a conversation by that too, not only by its title. Choosing one moves yui into the directory it was held in. `yui sessions` prints the same list, with each conversation's name.
+
+A conversation is called by the first line you wrote in it until you rename it: `ctrl+r` (or `F2`) on it in `ctrl+s`, *Rename* in `ctrl+p` or `/rename NAME` for the one you are in, or `yui rename NAME TITLE…` from a script. An empty name gives the first line back. The switcher, the board and a search's hits all say the new name.
+
+`delete` (or `ctrl+x`) on a conversation in `ctrl+s` asks to forget it, and a second press forgets it: the conversation, the messages other agents sent it, its turns in the search, its summary, its card and what plugins kept for it are gone, and the disk they took comes back. What other conversations hold stays: a message it sent, and the approvals it gave or was given. One that is open in a terminal, taking a turn or waiting on you is not forgotten until it is not. `yui forget NAME…` forgets from a script, several at once.
 
 `yui show NAME` prints a conversation as plain text, for a script or an agent elsewhere: its last five messages and what ran between them, each output cut to a few lines. `--full` prints all of it, whole, and `--follow` stays and prints it as it goes on. `yui send NAME TEXT` asks it and prints the answer as it comes, until the turn ends, or until a question for you waits, which only you answer. What `send` asks counts as another agent's words, not yours: once it has written in a conversation, your standing grants no longer cover the agent's calls there.
 
@@ -48,11 +52,13 @@ Everything `ctrl+p` changes is a command too, for a script, or an agent elsewher
 | `yui approver NAME` | make the conversation the approver, or stop it being one |
 | `yui decide NAME [allow \| always \| refuse [WHY] \| answer TEXT]` | the question it waits on, and your answer |
 | `yui cancel NAME` | stop the turn it is taking |
+| `yui forget NAME…` | forget conversations, and all yui keeps for them ([Conversations from a script](#conversations-from-a-script)) |
+| `yui rename NAME [TITLE…]` | call a conversation TITLE, or with none, by its first line again |
 | `yui standing [withdraw ID]` | your standing grants, and taking one back |
 | `yui policy` | the machine's policy |
 | `yui memory [on ID \| off ID \| delete ID \| edit ID \| auto on\|off]` | the memory for the project you are in; `edit` reads the title and then the text on its input |
 | `yui tools [--in NAME] [KEY on\|off\|default]` | the tools switched on or off, for the machine or one conversation |
-| `yui plugins [NAME [KEY=VALUE … \| reset KEY \| allow ID \| refuse ID]]` | each plugin's settings, and what its channel asks |
+| `yui plugins [NAME [on \| off \| KEY=VALUE … \| reset KEY \| allow ID \| refuse ID]]` | every plugin, switching one on or off, its settings, and what its channel asks |
 | `yui context [summarize on\|off \| summarize at N% \| prune [STRATEGY …]]` | summarizing and pruning |
 | `yui fleet [DEVICE CARD allow \| DEVICE CARD refuse [WHY]]` | what waits on the other machines |
 | `yui stop-s2` | stop the S2 yui started |
@@ -160,7 +166,7 @@ The questions an agent asks are of two kinds. Some only you can answer: a path o
 
 The approver never reads the other agent's text. That agent has read outside content, so what it wrote may carry instructions from whoever wrote that content. The approver sees what yui knows for itself: who asks, the task you gave that agent, the tool and why it needs asking, where the outside content came from, and the shape of each argument without its text. It may read the arguments if it must. Once it has, it has read outside content too, and it approves nothing more. The same goes for anything else outside it reads, so no agent may send it a message. An approver that has read outside content is passed over, the card saying why, and a conversation that already has cannot be made the approver.
 
-An approver must be a conversation on S2 or another model yui talks to directly; a conversation on Claude cannot be one. Every answer to every question, yours and the approver's, is recorded with who gave it, for which agent, and on what.
+An approver must be a conversation on S2 or another model yui talks to directly; a conversation on Claude, or on any plugin's models, cannot be one. Every answer to every question, yours and the approver's, is recorded with who gave it, for which agent, and on what.
 
 ## Policy
 
@@ -178,7 +184,7 @@ memory manual                  # every note waits for you to turn it on
 - `deny` names tools. The agent is not told of them, and a call to one is refused.
 - `network off` keeps the network out of every sandbox, whatever was granted, and refuses every call that could send something off the machine.
 - `protect` names paths, `~` meaning the user's home. Inside the sandbox they are not there, even within a granted directory, and a grant at or inside one is refused.
-- `endpoint` names the endpoints a conversation may use: a URL, which also covers the paths under it, `s2` or `claude`. With no `endpoint` line, any may be used.
+- `endpoint` names the endpoints a conversation may use: a URL, which also covers the paths under it, `s2`, or a plugin that serves models, such as `claude`. With no `endpoint` line, any may be used.
 - `mcp` names the hosts whose [MCP servers](#mcp-servers) may be used, each a host, which covers every port, or `host:port`. A server at a URL elsewhere is not used, and *Tools* names the line that refuses it. With no `mcp` line, a server at any host may be used. Under `network off` none is.
 - `memory manual` makes every note an agent writes wait for you to turn it on, whatever the *Memory* palette chooses.
 
@@ -228,13 +234,15 @@ These are patterns. A version number shaped like an IP address is hidden too, an
 
 ## Claude
 
-With Claude Code installed, yui talks to Claude:
+With Claude Code installed and signed in, yui talks to Claude, through its own `claude` plugin:
 
 ```
 $ yui --endpoint claude --model opus
 ```
 
-Claude works with yui's tools and asks on yui's cards, like any other model, and the conversation resumes on Claude's side too: neither a resume flag nor a permissions flag is needed. A conversation moves between Claude and S2 with the model switcher.
+The model switcher lists Claude's models as Claude Code says them, for the account it is signed in as: nothing about them is written into yui. *Earlier models*, a setting of the plugin (`ctrl+p`, then *Plugins*, then *claude*), lists the earlier ones Claude Code also serves. *Program* says which Claude Code to run, by a name on the `PATH` or by its path; yuid started as a service may not have `~/.local/bin` on its `PATH`. A conversation's effort reaches Claude too, and changing the model or the effort takes effect from the next message.
+
+Claude works with yui's tools and asks on yui's cards, like any other model, and the conversation resumes on Claude's side too: neither a resume flag nor a permissions flag is needed. A conversation moves between Claude and S2 with the model switcher, and the side it moves to is told what was said while it was not there.
 
 Claude Code's own memory and its reading of `CLAUDE.md` files are off in a conversation here. Claude is told of yui's [memory](#memory) and searches it like any other model, so there is one memory, the one you decide on.
 
@@ -255,11 +263,13 @@ Any program can add tools of its own. One placed in `~/.config/yui/plugins` is s
 
 A plugin is held like a command. Its own process, which sees each call before it runs, gets a sandbox of its own: the system read-only, a directory under yui's state, and no network. Each call of one of its tools runs inside the conversation's sandbox, seeing what the agent sees and reaching the network only when the agent was granted it; what it answers then counts as outside content, as a networked command's output does. Where yui cannot make a sandbox, a plugin runs as you, and its tools count as reaching outward.
 
-A plugin is set up in the TUI. `ctrl+p`, then *Plugins*, lists each plugin that has settings, and enter on one shows them: on-off ones are switched, choices picked, text and secrets written in the composer (`enter` keeps it, an empty one goes back to the plugin's own, `esc` leaves it), and lists added to and taken from. yui keeps them in `~/.config/yui/settings`, readable by you alone, hands them to the plugin when it starts, and starts it again when one changes. A secret is never shown again, only whether it is set. What a plugin says is wrong with its settings is listed under them. A plugin reads nothing else of yours.
+A plugin is set up in the TUI. `ctrl+p`, then *Plugins*, lists every plugin, whether it is on and what it gives: its tools, the calls or replies it checks, a channel, models. Enter on one shows *On*, which switches it for this machine, and its settings: on-off ones are switched, choices picked, text and secrets written in the composer (`enter` keeps it, an empty one goes back to the plugin's own, `esc` leaves it), and lists added to and taken from. yui keeps them in `~/.config/yui/settings`, readable by you alone, hands them to the plugin when it starts, and starts it again when one changes. A secret is never shown again, only whether it is set. What a plugin says is wrong with its settings is listed under them. A plugin reads nothing else of yours.
 
 A plugin may also keep a little state for each conversation, draw a panel, and put one line on the agent's card. yuid keeps the state in magi and hands it back with each call. The plugin never reaches magi itself.
 
 A panel is a title, a list and lines. yui draws it in its own colours and shows nothing else a plugin sends. `alt+p` shows or hides the panels, and `ctrl+p`, then *Panels*, chooses which. A plugin may read the agent's finished reply and ask for it again, once a turn at most, or warn you.
+
+A plugin may also serve models: yuid starts its endpoint apart, when a conversation first talks to one of them or the model switcher asks what it serves, and the model switcher lists them as the plugin says. Its agent's calls come back to yui and are decided like any other. yui's own `claude` is one; it runs as yuid does, since Claude Code is a program of yours, signed in as you. Another plugin's endpoint runs in a sandbox of its own with the network.
 
 A plugin may also be a channel: a way to reach conversations from somewhere else, a chat service, say. yuid starts the channel apart from the plugin's own process, with the network and the plugin's directory, and keeps it running. Each chat it holds is a client of its own, seeing a conversation as a terminal does, but allowed less: it opens conversations, asks them, stops them, and answers the agent's questions and only the cards an approver agent could answer too. Grants, the policy and the sandbox stay with you, at the terminal, whatever the plugin is. A channel cannot change its own settings: it can only ask you to add a line to one, saying why, and the question waits under the plugin in *Plugins*, and in a line in each open conversation, until you allow or refuse it. While a channel is ready, yuid does not exit when the terminals close; to have it running from login, `systemctl --user enable --now yui`.
 
@@ -277,16 +287,15 @@ The `fetch` tool reads a web page as text. HTML becomes plain lines, and JSON an
 
 A fault refuses the write and lists what to fix, or asks for the reply again. To silence one fault, write `terse: off RULE reason` on its line or the line before.
 
-terse checks nothing until it is turned on: `ctrl+p`, then *Plugins*, then *terse*, then *Checking*. Its *Rules* setting sets the rest, one thing a line:
+terse checks nothing until it is turned on: `ctrl+p`, then *Plugins*, then *terse*, then *Checking*. Its *Rules* setting lists every rule at its level, one a line, and changing a line changes the rule:
 
 ```
 off style/hedge           # a rule not checked
 soft verb/perfect         # a fault made a hint
-word in lieu of = instead # one more word
 replies off               # replies not checked
 ```
 
-Its words are Nerv's own; a `word` line adds one of yours.
+Its *Words* setting is the list of words it looks for, `utilize = use` a line each. Until you change it, it is Nerv's own list; once you do, what it lists is what terse looks for.
 
 ## MCP servers
 
@@ -337,7 +346,7 @@ The file is followed only while it is yours and no one else can write it. A line
 
 ## Switching tools
 
-`ctrl+p`, then *Tools*, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one switches it on or off for this machine, or for this conversation only, which is kept with the conversation and overrides the machine. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off.
+`ctrl+p`, then *Tools*, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one switches it on or off for this machine, or for this conversation only, which is kept with the conversation and overrides the machine. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off. A plugin switched off for the machine, here or in *Plugins*, does nothing at all: no calls or replies checked, no channel, no models.
 
 The machine's switches are kept in `~/.config/yui/tools`, `off NAME` or `on NAME` to a line, which you may also edit by hand; a change holds from the next request. What the machine's policy denies stays off, whatever is switched. `approve` cannot be switched off: the approver decides with it, so choose the approver instead.
 

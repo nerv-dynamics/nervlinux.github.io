@@ -286,5 +286,5 @@ checks every record and every chain in it, and exits with 1 if anything is wrong
 The engine already keeps track of where every stream and every view is complete. What follows builds on that:
 
 - **Facts,** derived from the record by declared rules, each naming the records and the rule it came from, and rebuilt from them when a rule improves.
-- **Questions over the journal,** such as which units failed in the last three boots, answered with where the answer is complete. [Asking why](asking-why.md) moves to them as they arrive.
+- **Questions over the journal,** such as which units failed in the last three boots, answered with where the answer is complete. [The journal](the-journal.md) moves to them as they arrive.
 - **A fleet's record,** replicated between machines so they answer as one, with queries that run on the GPU.

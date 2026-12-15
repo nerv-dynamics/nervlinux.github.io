@@ -2,6 +2,8 @@
 
 Your work, rebuildable residue, and unexplained bytes: Seele, which knows what on the machine is yours, what can be rebuilt, and what nothing accounts for, and what follows you to the next machine.
 
+<!-- stub: Seele is not on the machine yet; the website publishes this chapter once it is written. -->
+
 ## Not ready yet
 
 Seele is in development and not on the machine yet. This chapter says what it is for; it is written out in full when Seele ships. What is true today: your home is outside every slot, so updates and rollbacks never touch it ([What follows you to the next slot](generations.md#what-follows-you-to-the-next-slot)), and a reinstall erases it, so copy it off first ([Recovery](recovery.md#reinstalling-without-losing-your-work)).

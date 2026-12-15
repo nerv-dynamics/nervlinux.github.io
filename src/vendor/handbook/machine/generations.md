@@ -184,7 +184,7 @@ From a script: `cage rescue --rebuild`.
 
 ## Cleaning up
 
-Every update leaves the previous slot on the disk. Press `g` to see what cleaning up would remove: every older slot but the two most recent. `G` removes them, after a review. To remove one slot, select it and press `d`.
+Every update leaves the previous slot on the disk. Press `g` to see what cleaning up would remove: every older slot but the two most recent, and the GPU firmware on the EFI partition that only those slots used. `G` removes them, after a review. To remove one slot, select it and press `d`.
 
 Neither ever removes the running slot, the default, a slot on trial or the rescue slot; cage says why when you ask it to.
 

@@ -1,6 +1,6 @@
 # The journal
 
-The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with `journalctl` for the boot that is running and with `magi journal` for any boot at all.
+The machine's journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with `journalctl` for the boot that is running and with `magi journal` for any boot at all, and how to go from a symptom to its cause with it.
 
 ## Synopsis
 
@@ -8,6 +8,7 @@ After reading this chapter, you will know:
 
 - what the journal keeps of a boot, from the initrd to the last line before the machine stops;
 - how to read an earlier boot, by unit, by priority and by time, and when magid itself is broken;
+- how to find why a program stopped, a service will not start, something was refused, or the machine is slow;
 - what a power cut can cost, and what is no longer answered the way it was.
 
 Before reading it, you should know:
@@ -48,6 +49,41 @@ $ doas magi journal --list-boots
 $ doas magi journal -n 1
 2026-11-23T14:11:17.248117Z nerv01 jcost1093178[1093633]: jcost1093178 run 2 line 5000
 ```
+
+## A program that stopped
+
+What it said before it stopped, and anything the kernel said about it, is in this boot's journal:
+
+```
+$ journalctl -b -p warning
+```
+
+`umalloc` ends a program at the first sign of a heap bug, by design ([The allocator](the-first-hour.md#the-allocator)). To have it say what it found, run the program again with `umalloc_show_errors=1` in its environment.
+
+## A service that will not start
+
+```
+$ systemctl status myservice
+$ journalctl -b -u myservice
+```
+
+The first shows its state and its last lines; the second, everything it logged this boot. A service that failed on the previous boot is in `doas magi journal -b -1 -u myservice`.
+
+## Something was refused
+
+Three things on the machine refuse by design, and each says so in its own place:
+
+- **SELinux** logs every denial: `journalctl -g 'avc: +denied'` names the process, what it tried to reach, and the rule's types.
+- **The firewall** drops what nobody opened; `doas nft list table inet nerv` shows what is open ([The firewall](networking.md#the-firewall)).
+- **The GPU** admits only members of `video`; `id` shows whether you are one ([Who may use the GPU](compute-fabric.md#who-may-use-the-gpu)).
+
+## The machine is slow
+
+```
+$ btop
+```
+
+shows the processors, memory, disks, network and the GPU in one screen. `procs` sorts processes, `dust` shows where the disk went, and `axon` shows who is using the GPU, here and across the fleet. A program that is waiting on memory rather than computing shows as pressure: `cat /proc/pressure/memory`.
 
 ## When magid is broken
 

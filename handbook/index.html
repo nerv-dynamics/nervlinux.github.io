@@ -117,8 +117,6 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/yours-and-not-yours/">Yours and not yours</a>
-</li>
 <li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
 </li>
 </ol>
@@ -127,13 +125,9 @@
 </li>
 <li><a href="/handbook/machine/plexus/">Plexus</a>
 </li>
-<li><a href="/handbook/machine/offloading-and-fleets/">Offloading and fleets</a>
-</li>
 </ol>
 <p class="hb-nav__part">When it breaks</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/recovery/">Recovery</a>
-</li>
-<li><a href="/handbook/machine/asking-why/">Asking why</a>
 </li>
 </ol>
 <p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
@@ -181,17 +175,14 @@
 <li><a href="/handbook/machine/power/">Power</a><p>How the machine spends power: one power profile that the kernel and every Nerv service follow, cores that sleep as deeply as the next wake-up allows, and a desktop that keeps the fast cores quick to wake only while something moves on screen. On an N1X laptop at an idle desktop on battery, Nerv draws the same power as the kernel&#x27;s default settings and hands work between programs eight to eleven times faster.</p></li>
 <li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a><p>The people on a machine and how each proves who they are: accounts, the groups that grant the GPU, the desktop and root, security keys, the passwords you keep, and the disk&#x27;s passphrase.</p></li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a><p>What is verified between power-on and a prompt, what holds the machine to its rules once it is up, and precisely what all of that does not defend against.</p></li>
-<li><a href="/handbook/machine/yours-and-not-yours/">Yours and not yours</a><p>Your work, rebuildable residue, and unexplained bytes: Seele, which knows what on the machine is yours, what can be rebuilt, and what nothing accounts for, and what follows you to the next machine.</p></li>
 <li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a><p>MAGI, the machine&#x27;s own record: one service that keeps what Nerv&#x27;s programs record and the machine&#x27;s journal, knows which program wrote each record, shows any record changed after the fact, and knows where its record is complete.</p></li>
 </ol>
 <h2 class="section-title">Many machines</h2><ol class="hb-toc">
 <li><a href="/handbook/machine/networking/">Networking</a><p>Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall and SSH.</p></li>
 <li><a href="/handbook/machine/plexus/">Plexus</a><p>Reaching your machines from anywhere: an organisation whose root key only you hold, machines that join it with one code, and access that exists only where you grant it. plexus is the program you do it with, and nearly all of it happens in its console.</p></li>
-<li><a href="/handbook/machine/offloading-and-fleets/">Offloading and fleets</a><p>Putting work on other machines, and several boxes acting as one: the targets you name, serving a machine&#x27;s GPU, running a program elsewhere, and what running a fleet for an organisation will add.</p></li>
 </ol>
 <h2 class="section-title">When it breaks</h2><ol class="hb-toc">
 <li><a href="/handbook/machine/recovery/">Recovery</a><p>Rollback, the rescue slot, the morning it will not boot, the forgotten passphrase. Written for someone having a bad day: each section starts from what you see and ends with the machine working.</p></li>
-<li><a href="/handbook/machine/asking-why/">Asking why</a><p>From a symptom to a cause, using the machine&#x27;s own record: a program that stopped, a service that will not start, something that was refused, and a machine that is slow.</p></li>
 </ol>
 <h2 class="section-title">Reference</h2><ol class="hb-toc">
 <li><a href="/handbook/reference/yui/">yui</a><p>Everything yui does, for when Agents is not enough: the files it reads, its commands for scripts, the rules a machine can set, and the tools, plugins, servers and channels an agent can be given. The chapter is where to start; this page is where to look something up.</p></li>
@@ -201,7 +192,7 @@
 </ol>
 <h2 class="section-title">More</h2><ol class="hb-toc">
 <li><a href="/handbook/machine/experiments/">Experiments</a><p>How to measure a change on the machine so the result says what it was measured on, and how to keep a claim about the machine honest: nerv-run records a command with the machine it ran on, and balthasar keeps claims of a fixed set of shapes, each tried by the control its shape demands.</p></li>
-<li><a href="/handbook/machine/the-journal/">The journal</a><p>The machine&#x27;s journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with journalctl for the boot that is running and with magi journal for any boot at all.</p></li>
+<li><a href="/handbook/machine/the-journal/">The journal</a><p>The machine&#x27;s journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with journalctl for the boot that is running and with magi journal for any boot at all, and how to go from a symptom to its cause with it.</p></li>
 </ol>
       </div>
       
