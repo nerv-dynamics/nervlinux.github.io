@@ -1,6 +1,6 @@
 <!--
 title: Desktop
-desc:  The Nerv desktop: Umbriel and Noctalia on Wayland, the Myelin colour scheme, the Ashinoko typeface, and a modern unix userland.
+desc:  The Nerv desktop: Umbriel and Noctalia on Wayland, DRM video up to 4K decoded on the GPU, a live background kind to OLED, the Myelin colour scheme, the Ashinoko typeface, and a modern unix userland.
 slug:  desktop
 nav:   desktop
 -->
@@ -24,7 +24,17 @@ nav:   desktop
   </div>
 </section>
 
-<section class="section" id="myelin">
+<section class="section" id="screen">
+  <div class="wrap">
+    <h2 class="section-title">Films, streams and a screen that lasts</h2>
+    <div class="prose">
+      <p><span class="kw kw--tool">Browser</span>, built from Firefox's source, plays the video subscription services protect with DRM, up to 4K. Widevine, Google's DRM module, decrypts it, and the GPU decodes it as it decodes any other video. Widevine is proprietary, so Browser has none until a site asks for it: it downloads it only when you allow it, checks that Google signed it, and removes it when you turn DRM off.</p>
+      <p>The background is <span class="kw kw--tool">drift</span>, a slow flight through a field of light, drawn on the GPU at 24 frames a second and half the display's resolution. After five minutes without input the same flight becomes the screensaver, with the pointer hidden. For OLED displays, the bar's icons and labels move one pixel every two minutes, so nothing on screen holds the same pixels for hours.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--subtle" id="myelin">
   <div class="wrap">
     <h2 class="section-title">Myelin, a colour scheme that was designed</h2>
     <div class="prose">
@@ -55,7 +65,7 @@ nav:   desktop
   </div>
 </section>
 
-<section class="section section--subtle" id="ashinoko">
+<section class="section" id="ashinoko">
   <div class="wrap">
     <h2 class="section-title">Ashinoko, a typeface for people who read code all day</h2>
     <div class="prose">
@@ -71,7 +81,7 @@ nav:   desktop
   </div>
 </section>
 
-<section class="section" id="userland">
+<section class="section section--subtle" id="userland">
   <div class="wrap">
     <h2 class="section-title">A modern unix userland</h2>
     <div class="prose">
@@ -105,7 +115,7 @@ nav:   desktop
   </div>
 </section>
 
-<section class="section section--subtle" id="software">
+<section class="section" id="software">
   <div class="wrap">
     <h2 class="section-title">Install anything</h2>
     <div class="prose">
