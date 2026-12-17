@@ -79,6 +79,7 @@
 <p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/why-an-operating-system-still/" aria-current="page">Why an operating system, still</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
 <li><a href="#what-unix-asserted">What Unix asserted</a></li>
 <li><a href="#what-the-gnu-project-achieved">What the GNU project achieved</a></li>
 <li><a href="#what-changed-the-machine">What changed: the machine</a></li>
@@ -158,6 +159,18 @@
       <div class="essay">
 <h1 class="page-title">Why an operating system, still</h1>
 <p>This chapter is about why we bothered to build an operating system at all, when perfectly good ones already exist. It is a bit of history and a bit of opinion, and it is the reasoning behind most of the decisions you will run into elsewhere in this handbook.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what Unix claimed about how a computer should be addressed, and why that claim fit the machine it was written for</li>
+<li>how the hardware has changed since, and why the GPU is the one device still outside the operating system</li>
+<li>the four duties Nerv holds an operating system to, and the convictions that follow from them</li>
+<li>the role Nerv plays, and the thesis it is built to test</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>nothing: this is where the handbook starts</li>
+</ul>
 <h2 id="what-unix-asserted" class="section-title">What Unix asserted</h2>
 <p>It's easy to remember Unix as a collection of small tools and a terse shell, but at its heart it was a claim about how a computer should be addressed. Every part of the machine got one namespace and one calling convention, and the user was left to compose the rest. Disks, terminals, tapes, pipes and processes were all files, and all of them answered to <code>open</code>, <code>read</code>, <code>write</code> and <code>close</code>. That is why <code>cat</code> works on a serial port, and it remains one of the most elegant ideas in computing.</p>
 <p>A handful of principles followed from it. Each tool was meant to do one thing, and the pipe connected them. The system was written in a language you already had, and in a fairly groundbreaking move, C and its compiler shipped in the box so the machine could rebuild itself. Text became the interchange format, mostly because in 1973 it was the only format every program could agree on. And the user drove the whole thing with a language rather than a menu. Coincidentally, that last one lines up remarkably well with what contemporary AI systems are good at.</p>

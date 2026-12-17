@@ -58,7 +58,7 @@ What it said before it stopped, and anything the kernel said about it, is in thi
 $ journalctl -b -p warning
 ```
 
-`umalloc` ends a program at the first sign of a heap bug, by design ([The allocator](the-first-hour.md#the-allocator)). To have it say what it found, run the program again with `umalloc_show_errors=1` in its environment.
+`umalloc` ends a program at the first sign of a heap bug, by design ([The allocator](what-nerv-is.md#the-allocator)). To have it say what it found, run the program again with `umalloc_show_errors=1` in its environment.
 
 ## A service that will not start
 

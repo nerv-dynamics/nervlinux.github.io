@@ -83,6 +83,8 @@
 </li>
 <li><a href="/handbook/machine/install/" aria-current="page">Install</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#start-the-installer">Start the installer</a></li>
 <li><a href="#boot-the-target">Boot the target</a></li>
 <li><a href="#configure-it">Configure it</a></li>
@@ -90,6 +92,7 @@
 <li><a href="#reboot-into-it">Reboot into it</a></li>
 <li><a href="#secure-boot">Secure Boot</a></li>
 <li><a href="#if-the-install-fails">If the install fails</a></li>
+<li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/the-first-hour/">The first hour</a>
@@ -165,6 +168,23 @@
 <li>the <strong>operator machine</strong>: any Linux box with <code>curl</code> and <code>openssl</code>, or a Windows PC with PowerShell, which every Windows has</li>
 <li>the target's disk, which <strong>will be erased</strong></li>
 </ul>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>how to turn a Linux or Windows computer you already have into the installer, and how the installer checks what it runs</li>
+<li>how the target boots from it, on the same network or on another one</li>
+<li>how to configure, install, watch and reboot a machine, and what to write down while it installs</li>
+<li>how Secure Boot is set up with the machine's own key, and how to reinstall a machine that enforces it</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>what Nerv is and which machines it runs on: <a href="/handbook/machine/what-nerv-is/">What Nerv is</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>An installer on a USB stick has to be downloaded, written, carried to the machine and booted by hand, and every one of those steps is a place where the wrong image or a typo slips in. It also has to be done again for every machine.</p>
+<p>Nerv's installer is a program on a computer you already have. The machine you are installing boots it from the network, with nothing set on your router and nothing typed into the target, and then waits on a dashboard until you say what to install. Every target on the network shows up in the same list, so installing ten machines is the same work as installing one.</p>
+<p>Nothing is trusted on the way. The script that starts the installer is short enough to read, the program it fetches is checked against a key printed in that script, and the system it installs is checked against its signature before a byte reaches a disk. A system that does not verify is refused, and nothing overrides that.</p>
+<p>And nothing happens behind your back. A target is only listed until you press install, the install is the one step that writes to its disk, and the machine reboots only when you tell it to.</p>
 <h2 id="start-the-installer" class="section-title">Start the installer</h2>
 <p>One command. It fetches the installer, checks its signature against the key embedded in the script, and hands over:</p>
 <pre class="term term__body">$ curl -fsSL https://nervlinux.org/install.sh | sh
@@ -332,6 +352,54 @@ this machine
 <h2 id="if-the-install-fails" class="section-title">If the install fails</h2>
 <p>The row turns red and names the phase it stopped in. The machine does not reboot, so its console keeps the reason, and <code>r</code> is refused, because rebooting would boot whatever was on the disk before.</p>
 <p>Reconfigure and press <code>i</code> again. A launch applies to one install: a machine that boots the installer again waits for a new launch rather than repeating the last one.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<p>The dashboard's keys:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">key</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>↑</code> <code>↓</code></td><td>selects a machine, or a field in the configure pane</td>
+</tr>
+<tr>
+<td><code>⏎</code></td><td>configures the selected machine, or edits or toggles a field</td>
+</tr>
+<tr>
+<td><code>i</code></td><td>installs, in the configure pane: the only step that writes to the disk</td>
+</tr>
+<tr>
+<td><code>r</code></td><td>reboots the selected machine into what was installed</td>
+</tr>
+<tr>
+<td><code>s</code></td><td>opens the settings: the profile and the upstream</td>
+</tr>
+<tr>
+<td><code>esc</code></td><td>goes back from the configure pane</td>
+</tr>
+<tr>
+<td><code>q</code></td><td>quits the installer</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The commands on an installed machine; <a href="#start-the-installer">Start the installer</a> has the ones that start it:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>doas nerv-install secureboot</code></td><td>shows the firmware's Secure Boot state and this machine's key</td>
+</tr>
+<tr>
+<td><code>doas nerv-install secureboot --enrol --yes</code></td><td>enrols this machine's key into the firmware</td>
+</tr>
+</tbody>
+</table>
+</div>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/what-nerv-is/"><span>Previous</span>What Nerv is</a><a class="hb-pager__next" href="/handbook/machine/the-first-hour/"><span>Next</span>The first hour</a></nav>
     </div>

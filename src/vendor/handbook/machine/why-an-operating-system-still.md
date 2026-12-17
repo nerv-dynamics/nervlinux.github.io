@@ -2,6 +2,19 @@
 
 This chapter is about why we bothered to build an operating system at all, when perfectly good ones already exist. It is a bit of history and a bit of opinion, and it is the reasoning behind most of the decisions you will run into elsewhere in this handbook.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- what Unix claimed about how a computer should be addressed, and why that claim fit the machine it was written for
+- how the hardware has changed since, and why the GPU is the one device still outside the operating system
+- the four duties Nerv holds an operating system to, and the convictions that follow from them
+- the role Nerv plays, and the thesis it is built to test
+
+Before reading it, you should know:
+
+- nothing: this is where the handbook starts
+
 ## What Unix asserted
 
 It's easy to remember Unix as a collection of small tools and a terse shell, but at its heart it was a claim about how a computer should be addressed. Every part of the machine got one namespace and one calling convention, and the user was left to compose the rest. Disks, terminals, tapes, pipes and processes were all files, and all of them answered to `open`, `read`, `write` and `close`. That is why `cat` works on a serial port, and it remains one of the most elegant ideas in computing.

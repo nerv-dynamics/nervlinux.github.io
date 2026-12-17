@@ -200,7 +200,7 @@ $ doas magi journal -n 1
 <h2 id="a-program-that-stopped" class="section-title">A program that stopped</h2>
 <p>What it said before it stopped, and anything the kernel said about it, is in this boot's journal:</p>
 <pre class="term term__body">$ journalctl -b -p warning</pre>
-<p><code>umalloc</code> ends a program at the first sign of a heap bug, by design (<a href="/handbook/machine/the-first-hour/#the-allocator">The allocator</a>). To have it say what it found, run the program again with <code>umalloc_show_errors=1</code> in its environment.</p>
+<p><code>umalloc</code> ends a program at the first sign of a heap bug, by design (<a href="/handbook/machine/what-nerv-is/#the-allocator">The allocator</a>). To have it say what it found, run the program again with <code>umalloc_show_errors=1</code> in its environment.</p>
 <h2 id="a-service-that-will-not-start" class="section-title">A service that will not start</h2>
 <pre class="term term__body">$ systemctl status myservice
 $ journalctl -b -u myservice</pre>

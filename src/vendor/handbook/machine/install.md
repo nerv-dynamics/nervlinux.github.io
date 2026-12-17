@@ -10,6 +10,29 @@ You need:
 - the **operator machine**: any Linux box with `curl` and `openssl`, or a Windows PC with PowerShell, which every Windows has
 - the target's disk, which **will be erased**
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- how to turn a Linux or Windows computer you already have into the installer, and how the installer checks what it runs
+- how the target boots from it, on the same network or on another one
+- how to configure, install, watch and reboot a machine, and what to write down while it installs
+- how Secure Boot is set up with the machine's own key, and how to reinstall a machine that enforces it
+
+Before reading it, you should know:
+
+- what Nerv is and which machines it runs on: [What Nerv is](what-nerv-is.md)
+
+## Why it works this way
+
+An installer on a USB stick has to be downloaded, written, carried to the machine and booted by hand, and every one of those steps is a place where the wrong image or a typo slips in. It also has to be done again for every machine.
+
+Nerv's installer is a program on a computer you already have. The machine you are installing boots it from the network, with nothing set on your router and nothing typed into the target, and then waits on a dashboard until you say what to install. Every target on the network shows up in the same list, so installing ten machines is the same work as installing one.
+
+Nothing is trusted on the way. The script that starts the installer is short enough to read, the program it fetches is checked against a key printed in that script, and the system it installs is checked against its signature before a byte reaches a disk. A system that does not verify is refused, and nothing overrides that.
+
+And nothing happens behind your back. A target is only listed until you press install, the install is the one step that writes to its disk, and the machine reboots only when you tell it to.
+
 ## Start the installer
 
 One command. It fetches the installer, checks its signature against the key embedded in the script, and hands over:
@@ -242,3 +265,24 @@ It writes db, then KEK, then PK. Writing **PK** ends setup mode, so it goes last
 The row turns red and names the phase it stopped in. The machine does not reboot, so its console keeps the reason, and `r` is refused, because rebooting would boot whatever was on the disk before.
 
 Reconfigure and press `i` again. A launch applies to one install: a machine that boots the installer again waits for a new launch rather than repeating the last one.
+
+## Reference
+
+The dashboard's keys:
+
+| key | what it does |
+| --- | --- |
+| `↑` `↓` | selects a machine, or a field in the configure pane |
+| `⏎` | configures the selected machine, or edits or toggles a field |
+| `i` | installs, in the configure pane: the only step that writes to the disk |
+| `r` | reboots the selected machine into what was installed |
+| `s` | opens the settings: the profile and the upstream |
+| `esc` | goes back from the configure pane |
+| `q` | quits the installer |
+
+The commands on an installed machine; [Start the installer](#start-the-installer) has the ones that start it:
+
+| command | what it does |
+| --- | --- |
+| `doas nerv-install secureboot` | shows the firmware's Secure Boot state and this machine's key |
+| `doas nerv-install secureboot --enrol --yes` | enrols this machine's key into the firmware |

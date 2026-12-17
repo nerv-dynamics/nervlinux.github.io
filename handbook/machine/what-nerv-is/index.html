@@ -81,9 +81,11 @@
 </li>
 <li><a href="/handbook/machine/what-nerv-is/" aria-current="page">What Nerv is</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#where-it-departs">Where it departs</a></li>
 <li><a href="#standard-underneath-modern-at-the-prompt">Standard underneath, modern at the prompt</a></li>
-<li><a href="#daring-to-learn">Daring to learn</a></li>
+<li><a href="#the-allocator">The allocator</a></li>
 <li><a href="#the-machines-it-runs-on">The machines it runs on</a></li>
 <li><a href="#licence">Licence</a></li>
 </ol>
@@ -204,13 +206,30 @@
 </tbody>
 </table>
 </div>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what Nerv is made of, from the C library to the console</li>
+<li>where it departs from other Linux distributions, and what each departure gives you</li>
+<li>how it keeps the standard tools underneath while modern ones answer at the prompt</li>
+<li>how the allocator under every program defends it, and what that costs</li>
+<li>which machines it runs on, and under what licence</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>why Nerv exists at all: <a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>Nerv expects you to learn new things. When people have thought hard about a tool and built a better one, Nerv ships the better one under the name you reach for, and the old habit gives way to a new one. Writing <code>sd old new</code> instead of <code>sed 's/old/new/'</code> is the small end of that. Generations instead of upgrades in place, a GPU governed like any other device, and tools whose output is a typed record rather than text to be parsed are the large end.</p>
+<p>Like Fedora, Nerv takes up new things early, and it goes further than most distributions do. A tool is replaced when its successor is better at the same job, and <code>workstation</code> makes the change rather than leaving it as an option to find.</p>
+<p>There is a line, and Nerv keeps to it. A new tool takes a classic name only when it answers the same question: <code>top</code> becoming <code>btop</code> is a better view of the same processes. <code>nvidia-smi</code> stays the vendor's own table, because a fleet-wide view is a different answer to a different question, and a name that means one thing at the prompt and another in a script cannot be trusted. The standard interfaces underneath stay where they are, so what changes is what you meet at the prompt, never what your scripts depend on.</p>
 <h2 id="where-it-departs" class="section-title">Where it departs</h2>
 <p><strong>musl, not glibc.</strong> Everything Nerv builds links against musl. A program built for glibc runs from Fedora's packages, which install beside Nerv's own, or in a container. NVIDIA's driver libraries are the one piece of glibc code in the base system. See <a href="/handbook/machine/software/">Software</a>.</p>
 <p><strong>The GPU is the operating system's.</strong> <code>libcuda.so.1</code> on a Nerv machine is axon, which forwards every driver call over a socket to the one process that holds the device. A program cannot tell the difference, a container gets the GPU by being handed that socket, and the GPU it reaches may be in another machine. <code>nvidia-smi</code> is axon too, and prints the vendor's table byte for byte.</p>
 <p><strong>A program can run on another machine.</strong> <code>axon exec --on MACHINE -- PROGRAM</code> places it on that machine's processors and GPU as it starts, and it never moves after that. It runs on the system it came from: its <code>/usr</code> and <code>/etc</code> arrive file by file as they are opened, and your home is served back to it over 9P by a process running as you. If the network drops, the program pauses at the point it needs its origin and carries on when the link returns, with its open files and locks intact. It is Plan 9's <code>cpu</code>, on Linux. See <a href="/handbook/machine/compute-fabric/">The GPU</a>.</p>
 <p><strong>The system is never changed in place.</strong> <code>cage update</code> builds the next root in a new subvolume beside the running one, upgrades it, labels it for SELinux, builds its initrd, signs its boot image, boots it in a virtual machine where it can, and only then makes it the default. The new slot boots on trial and falls back by itself if it never comes up. <code>dnf</code> installs and removes software, but it does not update the machine. See <a href="/handbook/machine/generations/">Updates and generations</a>.</p>
 <p><strong>Every process is in a domain.</strong> SELinux enforces from the first boot, and nothing on the machine runs unconfined.</p>
-<p><strong>The heap defends itself.</strong> <code>umalloc</code> is a hardened allocator under every program, the web browser included: of the 33 heap attacks Nerv tests against, glibc's allocator lets 8 succeed and <code>umalloc</code> 1. See <a href="/handbook/machine/the-first-hour/#the-allocator">The allocator</a>.</p>
+<p><strong>The heap defends itself.</strong> <code>umalloc</code> is a hardened allocator under every program, the web browser included: of the 33 heap attacks Nerv tests against, glibc's allocator lets 8 succeed and <code>umalloc</code> 1. See <a href="#the-allocator">The allocator</a>.</p>
 <p><strong>No man pages.</strong> Every Nerv tool documents itself with <code>--help</code>, and <code>tldr</code> covers the rest, the classic tools included.</p>
 <h2 id="standard-underneath-modern-at-the-prompt" class="section-title">Standard underneath, modern at the prompt</h2>
 <p>Nerv ships every core utility in POSIX.1-2024. A script written to the standard runs as written, and the <code>core</code> profile is a complete Unix with nothing else on it.</p>
@@ -223,10 +242,61 @@ n: renew the certificate
 $ command grep -rn TODO notes.txt
 2:TODO: renew the certificate</pre>
 <p>The new names are fish aliases, and only an interactive shell reads them: a script, a <code>doas</code> command and anything a unit runs get the POSIX tools. <code>command</code> reaches the classic tool from the prompt. To keep a classic name at your own prompt, change it in your own configuration, as <a href="/handbook/machine/the-first-hour/#where-the-defaults-live-and-how-to-change-one">Where the defaults live</a> describes; an update keeps your change.</p>
-<h2 id="daring-to-learn" class="section-title">Daring to learn</h2>
-<p>Nerv expects you to learn new things. When people have thought hard about a tool and built a better one, Nerv ships the better one under the name you reach for, and the old habit gives way to a new one. Writing <code>sd old new</code> instead of <code>sed 's/old/new/'</code> is the small end of that. Generations instead of upgrades in place, a GPU governed like any other device, and tools whose output is a typed record rather than text to be parsed are the large end.</p>
-<p>Like Fedora, Nerv takes up new things early, and it goes further than most distributions do. A tool is replaced when its successor is better at the same job, and <code>workstation</code> makes the change rather than leaving it as an option to find.</p>
-<p>There is a line, and Nerv keeps to it. A new tool takes a classic name only when it answers the same question: <code>top</code> becoming <code>btop</code> is a better view of the same processes. <code>nvidia-smi</code> stays the vendor's own table, because a fleet-wide view is a different answer to a different question, and a name that means one thing at the prompt and another in a script cannot be trusted. The standard interfaces underneath stay where they are, so what changes is what you meet at the prompt, never what your scripts depend on.</p>
+<h2 id="the-allocator" class="section-title">The allocator</h2>
+<p>Every program on the machine gets its memory from <code>umalloc</code>, Nerv's hardened allocator, which is the C library's <code>malloc</code>. It is part of <code>libc</code>, like <code>printf</code>. The web browser uses it too: Browser is built without the allocator Firefox normally brings.</p>
+<p>Heap bugs end with the program stopping, not with the program doing what an attacker wanted. Guard pages sit between heap regions, free lists are signed, and placement is randomised. Each of these kills the process the moment it happens: freeing the same pointer twice, freeing a pointer into the middle of a block, freeing an address that never came from <code>malloc</code>, overwriting a free-list link, and writing through a pointer after it was freed. The first 256 bytes of every block are overwritten as it is freed, so a program that reads a block after freeing it finds filler there, not the previous owner's data.</p>
+<p>Freed memory goes back to the system on its own, as soon as a megabyte of it is waiting, whether or not the program allocates again: a program that frees everything it allocated is left holding a few megabytes, where glibc's allocator keeps over a hundred. <code>malloc_trim(0)</code> hands back the rest at once. The system's services do that under memory pressure, and Browser does it when a tab goes idle or into the background: after a page lets go of a few hundred megabytes, an idle Browser holds about 9% less memory than it would without it.</p>
+<p>The compiler adds to it. Every package is built with <code>_FORTIFY_SOURCE=3</code>, a stack protector, branch protection and read-only relocations, so a <code>memcpy</code> past the end of a buffer of known size stops the program instead of corrupting it. Nerv supplies the fortified headers for musl itself.</p>
+<p><code>umalloc</code> guards its own bookkeeping; a program that overwrites its own data inside one valid allocation is outside what an allocator can see. A program with a latent heap bug stops instead of carrying on. Of the 33 heap attacks Nerv tests against, glibc's allocator lets 8 succeed, Firefox's own allocator 2 or 3, and <code>umalloc</code> 1.</p>
+<p>It is fast as well, and lean. Measured on a GB10 against glibc 2.39's allocator and against mozjemalloc, the allocator Firefox normally ships with, using the same programs built the same way for each:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col"></th><th scope="col"><code>umalloc</code> against glibc</th><th scope="col"><code>umalloc</code> against mozjemalloc</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Browser, Speedometer 3.1</td><td>the same score, 19% less memory</td><td>3.5% slower, 3% less memory</td>
+</tr>
+<tr>
+<td>Browser, JetStream 3</td><td>1.3% slower, 16% less memory</td><td>1.3% slower, 2% less memory</td>
+</tr>
+<tr>
+<td>twenty clang processes compiling at once</td><td>4% faster</td><td></td>
+</tr>
+<tr>
+<td>a single-threaded program that allocates constantly (cfrac)</td><td>3% slower</td><td>44% faster</td>
+</tr>
+<tr>
+<td>another (espresso)</td><td>4% faster</td><td>32% faster</td>
+</tr>
+<tr>
+<td>a realistic mix of sizes and lifetimes</td><td>1.5× faster</td><td>5× faster</td>
+</tr>
+<tr>
+<td>sixteen processes at once, as <code>make -j</code> runs</td><td>2× faster</td><td>1.3× faster</td>
+</tr>
+<tr>
+<td>threads freeing each other's memory (xmalloc-test)</td><td>2.6× faster</td><td>over 100× faster</td>
+</tr>
+<tr>
+<td>mixed-size threaded stress (mstress)</td><td>a third slower, 44% less memory</td><td>15× faster</td>
+</tr>
+<tr>
+<td>server-style threads (larson, glibc-thread)</td><td>40% slower</td><td>over 300× faster</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>It reports what it is doing when you ask. Its options are read from the environment under either prefix, <code>umalloc_</code> or <code>mimalloc_</code>:</p>
+<pre class="term term__body">$ umalloc_verbose=1 ls
+umalloc: process init: 0x75B2EC
+umalloc: reserved 1048576 KiB memory
+v3.5.4
+option 'show_errors': 0
+...</pre>
+<p><code>umalloc_show_stats=1</code> prints a summary at exit instead. Both write to standard error, so they never mix into a program's output.</p>
+<p>The heap is named in the process's memory map, so how much of a program is its heap is one command away: <code>grep -A4 umalloc /proc/PID/smaps</code> lists each <code>[anon:umalloc]</code> mapping with its resident size.</p>
 <h2 id="the-machines-it-runs-on" class="section-title">The machines it runs on</h2>
 <p>Nerv runs on machines built on NVIDIA's GB10, the Grace Blackwell chip in the DGX Spark and its siblings from other makers, and nothing else. One platform is what lets it treat the GPU as its own. RTX Spark and GB300 are on the roadmap. It installs over the network, from a second computer beside the one you are installing; see <a href="/handbook/machine/install/">Install</a>.</p>
 <h2 id="licence" class="section-title">Licence</h2>

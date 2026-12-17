@@ -2,6 +2,28 @@
 
 What you have once you log in: the console and the shell, the tools that replace the ones you know, where the defaults live and how to change one so an update keeps your change, plus becoming root, swap, printing, mail, memory, and checking the machine is well.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- what the `core` and `workstation` profiles give you, and where help on the machine comes from
+- how the console, the shell, tmux and the editor are set up, and the modern tools that answer to the classic names
+- where every default lives, and how to change one so that no update undoes it
+- how to become root, size swap, print, and send mail
+- how much memory the machine keeps back for itself, how to give risky work a limit of its own, and how to check the machine is well
+
+Before reading it, you should know:
+
+- how to log in to the machine you installed: [Install](install.md)
+
+## Why it works this way
+
+A new machine usually asks you to choose between keeping it standard and making it pleasant. Nerv does both, and keeps them apart. Underneath sit the standard tools, under their standard names, where scripts, `doas` and services find them. At an interactive prompt, a modern tool answers to the classic name, and only when it is installed, so one configuration serves a bare `core` machine and a full `workstation` alike.
+
+Everything Nerv sets up is a file you can read, in the place a unix user would look for it, and every one of them is yours to change. An update never overwrites a file you have edited: it keeps yours and puts its new default beside it. So the machine stays the way you made it, and an update shows you what changed instead of undoing it.
+
+The machine also looks after itself without asking. It keeps memory back so you can always log in, it keeps a swap reserve for when something goes wrong, and every package carries a check that proves it still works. The first hour is about learning where all of that is, so that the rest of the handbook can assume it.
+
 ## What you got
 
 That depends on the profile you installed.
@@ -303,48 +325,6 @@ The limit holds the program's own memory and, separately, the GPU memory it uses
 
 Set the limit through `doas systemd-run`, not `systemd-run --user`. A scope your own user manager makes is private to you, so its limit cannot reach the GPU memory the program uses: `journalctl -u axon` says so, and only the machine's limit applies there.
 
-## The allocator
-
-Every program on the machine gets its memory from `umalloc`, Nerv's hardened allocator, which is the C library's `malloc`. It is part of `libc`, like `printf`. The web browser uses it too: Browser is built without the allocator Firefox normally brings.
-
-Heap bugs end with the program stopping, not with the program doing what an attacker wanted. Guard pages sit between heap regions, free lists are signed, and placement is randomised. Each of these kills the process the moment it happens: freeing the same pointer twice, freeing a pointer into the middle of a block, freeing an address that never came from `malloc`, overwriting a free-list link, and writing through a pointer after it was freed. The first 256 bytes of every block are overwritten as it is freed, so a program that reads a block after freeing it finds filler there, not the previous owner's data.
-
-Freed memory goes back to the system on its own, as soon as a megabyte of it is waiting, whether or not the program allocates again: a program that frees everything it allocated is left holding a few megabytes, where glibc's allocator keeps over a hundred. `malloc_trim(0)` hands back the rest at once. The system's services do that under memory pressure, and Browser does it when a tab goes idle or into the background: after a page lets go of a few hundred megabytes, an idle Browser holds about 9% less memory than it would without it.
-
-The compiler adds to it. Every package is built with `_FORTIFY_SOURCE=3`, a stack protector, branch protection and read-only relocations, so a `memcpy` past the end of a buffer of known size stops the program instead of corrupting it. Nerv supplies the fortified headers for musl itself.
-
-`umalloc` guards its own bookkeeping; a program that overwrites its own data inside one valid allocation is outside what an allocator can see. A program with a latent heap bug stops instead of carrying on. Of the 33 heap attacks Nerv tests against, glibc's allocator lets 8 succeed, Firefox's own allocator 2 or 3, and `umalloc` 1.
-
-It is fast as well, and lean. Measured on a GB10 against glibc 2.39's allocator and against mozjemalloc, the allocator Firefox normally ships with, using the same programs built the same way for each:
-
-| | `umalloc` against glibc | `umalloc` against mozjemalloc |
-| --- | --- | --- |
-| Browser, Speedometer 3.1 | the same score, 19% less memory | 3.5% slower, 3% less memory |
-| Browser, JetStream 3 | 1.3% slower, 16% less memory | 1.3% slower, 2% less memory |
-| twenty clang processes compiling at once | 4% faster | |
-| a single-threaded program that allocates constantly (cfrac) | 3% slower | 44% faster |
-| another (espresso) | 4% faster | 32% faster |
-| a realistic mix of sizes and lifetimes | 1.5× faster | 5× faster |
-| sixteen processes at once, as `make -j` runs | 2× faster | 1.3× faster |
-| threads freeing each other's memory (xmalloc-test) | 2.6× faster | over 100× faster |
-| mixed-size threaded stress (mstress) | a third slower, 44% less memory | 15× faster |
-| server-style threads (larson, glibc-thread) | 40% slower | over 300× faster |
-
-It reports what it is doing when you ask. Its options are read from the environment under either prefix, `umalloc_` or `mimalloc_`:
-
-```
-$ umalloc_verbose=1 ls
-umalloc: process init: 0x75B2EC
-umalloc: reserved 1048576 KiB memory
-v3.5.4
-option 'show_errors': 0
-...
-```
-
-`umalloc_show_stats=1` prints a summary at exit instead. Both write to standard error, so they never mix into a program's output.
-
-The heap is named in the process's memory map, so how much of a program is its heap is one command away: `grep -A4 umalloc /proc/PID/smaps` lists each `[anon:umalloc]` mapping with its resident size.
-
 ## Checking the machine is well
 
 Every package that ships a program also ships a check that exercises it, and `cage check` runs them all. It needs no privileges:
@@ -358,3 +338,18 @@ $ cage check
 ```
 
 It lists only what did not pass; `cage check --verbose` lists every check. A `FAIL` line names the package and says why. Run it first when something feels wrong, and last after changing anything.
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `tldr <tool>` | the commands you use most, with examples |
+| `<tool> --help` | every command and flag of a Nerv tool |
+| `doas <command>` | runs a command as root |
+| `z <part-of-a-name>` | jumps to a directory you have visited |
+| `find /etc -name '*.rpmnew'` | lists the new defaults an update put beside files you changed |
+| `doas nerv-swap` | creates the swapfile at the size in `/etc/nerv/swap.conf` |
+| `lp <file>` | prints on the default printer in `/etc/printers` |
+| `mailx -s <subject> <address>` | sends mail through the server in `~/.mailrc` |
+| `doas systemd-run --scope --slice=user-test -p MemoryMax=<size> <program>` | runs a program under its own memory limit |
+| `cage check` | runs every package's check and lists what did not pass |
