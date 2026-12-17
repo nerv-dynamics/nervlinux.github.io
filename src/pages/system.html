@@ -98,6 +98,7 @@ nav:   system
     <a class="jump__link" href="#libc">C library</a>
     <a class="jump__link" href="#kernel">Kernel</a>
     <a class="jump__link" href="#boot">Boot and keys</a>
+    <a class="jump__link" href="#crypto">Encryption</a>
   </div>
 </nav>
 <section class="section section--subtle" id="gpu">
@@ -973,6 +974,27 @@ nav:   system
           <tr><td>Kernel module</td><td>Out-of-tree modules, such as <span class="kw kw--nvidia">NVIDIA</span>'s</td><td>The kernel, every module load</td></tr>
           <tr><td>OpenPGP</td><td>Packages</td><td><span class="kw kw--tool">rpm</span>, every install</td></tr>
           <tr><td>ed25519</td><td>The installer and each generation's checksums</td><td>The bootstrap script and the installer</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section class="section" id="crypto">
+  <div class="wrap">
+    <h2 class="section-title">Encryption that does not rest on one kind of maths</h2>
+    <div class="prose">
+      <p>Cryptography rarely falls all at once. It erodes: a search finds structure nobody had looked at and takes bits off a margin. Two finalists of NIST's post-quantum competition fell that way, on ordinary computers, years before anyone has a quantum computer that could break anything. Nerv plans for that. Nothing new on the machine rests on a single family of maths, and wherever it costs little the margin is 256 bits.</p>
+      <p>Every connection the machine starts, over TLS or SSH, offers a hybrid key exchange first: a post-quantum scheme and a classical curve, combined, so a recording of the session stays private unless both are broken. TLS leads with ML-KEM-1024 paired with P-384, so that if lattices and 256-bit curves both erode, the P-384 half still stands. SSH leads with NTRU Prime, a lattice built without the structure that ML-KEM's speed comes from and that an attack would be aimed at. Ciphers with a 256-bit key come first, at a cost of 3% on GB10. A server without a hybrid still connects with the strongest exchange it offers, and nothing that connects today stops.</p>
+      <p>One package sets this for every program that uses OpenSSL, musl and glibc alike, for <span class="kw kw--tool">ssh</span> and for <span class="kw kw--nerv">yui</span>, and it updates with the machine, so a change reaches every program at once. <span class="kw kw--tool">sshd</span> also holds a host key that combines ML-DSA with Ed25519, beside the classical ones, so forging it takes breaking both.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="data">
+        <thead><tr><th scope="col">Connection</th><th scope="col">Offered first</th><th scope="col">Then</th></tr></thead>
+        <tbody>
+          <tr><td>TLS: curl, git, Python, anything on OpenSSL</td><td>ML-KEM-1024 + P-384, ML-KEM-768 + X25519</td><td>P-384, X448 and P-521, then X25519 and P-256</td></tr>
+          <tr><td>SSH</td><td>NTRU Prime + X25519, ML-KEM-768 + X25519</td><td>P-521 and P-384, then X25519</td></tr>
+          <tr><td>Browser</td><td>ML-KEM-768 + X25519</td><td>X25519</td></tr>
+          <tr><td><span class="kw kw--nerv">axon</span> between machines</td><td>AES-256-GCM under the fleet's shared key, with no public-key step to break</td><td>nothing: there is no fallback</td></tr>
         </tbody>
       </table>
     </div>
