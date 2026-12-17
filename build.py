@@ -98,7 +98,7 @@ NAV = [
 RELEASES = "https://repo.nervlinux.org/releases/stable/"
 PRODUCTS = [
     ("plexus", "Plexus",
-     "Joins a computer to a Nerv organisation and keeps it connected: the owner app and member service for Windows, and the client for Linux systems that are not Nerv. On Nerv, install <code>plexus-client</code> with <code>dnf</code>."),
+     "Joins a computer to a Nerv organisation and keeps it connected: the owner app and member service for Windows, and the client for Linux systems that are not Nerv, on x86-64 and Arm64, as an archive or a Debian or RPM package. On Nerv, install <code>plexus-client</code> with <code>dnf</code>."),
     ("axon", "axon",
      "The client that lets a program on another computer use a GPU in a Nerv machine, unchanged: the <code>axon</code> command and its drop-in CUDA libraries. For Linux on Arm64 and x86-64 with glibc 2.34 or newer, unpack it anywhere and run <code>bin/axon run --on HOST -- PROGRAM</code>. The Windows client is coming. On Nerv, axon is part of the system."),
     ("plexus-edge", "Plexus edge",
@@ -108,7 +108,7 @@ PRODUCTS = [
 # table under them lists everything the release holds.
 BUTTONS = {
     # Each pattern takes an archive named with its version, and one from before it was.
-    "plexus": [("Plexus-*.msi", "Plexus {v} for Windows"), ("plexus-client-*linux-x64.tar.gz", "Plexus {v} for Linux")],
+    "plexus": [("Plexus-*.msi", "Plexus {v} for Windows"), ("plexus-client-*linux-x64.tar.gz", "Plexus {v} for Linux, x86-64"), ("plexus-client-*linux-arm64.tar.gz", "Plexus {v} for Linux, Arm64")],
     "axon": [("axon-client-*-linux-x64.tar.gz", "axon {v} for Linux, x86-64"), ("axon-client-*-linux-aarch64.tar.gz", "axon {v} for Linux, Arm64")],
     "plexus-edge": [("plexus-host-*linux-x64.tar.gz", "Host {v}"), ("plexus-relay-*linux-x64.tar.gz", "Relay {v}")],
 }
@@ -117,8 +117,8 @@ BUTTONS = {
 PLANNED = {
     "axon": ["axon for Windows"],
 }
-PLATFORMS = {"windows-x64": "Windows 11, x64", "linux-x64": "Linux, x86-64", "linux-aarch64": "Linux, Arm64"}
-KINDS = {"msi": "Installer", "zip": "Portable app", "tarball": "Archive", "rpm": "RPM package"}
+PLATFORMS = {"windows-x64": "Windows 11, x64", "linux-x64": "Linux, x86-64", "linux-aarch64": "Linux, Arm64", "linux-arm64": "Linux, Arm64"}
+KINDS = {"msi": "Installer", "zip": "Portable app", "tarball": "Archive", "rpm": "RPM package", "deb": "Debian package"}
 
 
 def write(path, text):
