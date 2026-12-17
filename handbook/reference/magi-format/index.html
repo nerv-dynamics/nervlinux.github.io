@@ -76,48 +76,36 @@
 <details class="hb-nav__box" open>
 <summary class="hb-nav__summary">Contents</summary>
 <a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
-<p class="hb-nav__part">Preface</p><ol class="hb-nav__list">
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
 </li>
-</ol>
-<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
 </li>
 <li><a href="/handbook/machine/install/">Install</a>
 </li>
 <li><a href="/handbook/machine/the-first-hour/">The first hour</a>
 </li>
-<li><a href="/handbook/machine/software/">Software</a>
-</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/desktop/">The desktop</a>
 </li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
 </ol>
-<p class="hb-nav__part">Using the machine</p><ol class="hb-nav__list">
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/compute-fabric/">The GPU</a>
 </li>
 <li><a href="/handbook/machine/ai-development/">AI development</a>
 </li>
 <li><a href="/handbook/machine/agents/">Agents</a>
 </li>
-<li><a href="/handbook/machine/containers/">Containers</a>
-</li>
-<li><a href="/handbook/machine/gaming/">Gaming</a>
-</li>
-<li><a href="/handbook/machine/building-your-own/">Building your own</a>
-</li>
-</ol>
-<p class="hb-nav__part">Keeping the machine</p><ol class="hb-nav__list">
-<li><a href="/handbook/machine/generations/">Updates and generations</a>
-</li>
-<li><a href="/handbook/machine/firmware/">Firmware</a>
-</li>
-<li><a href="/handbook/machine/power/">Power</a>
-</li>
-<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
-</li>
-<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
-</li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
 </li>
 </ol>
 <p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
@@ -126,8 +114,24 @@
 <li><a href="/handbook/machine/plexus/">Plexus</a>
 </li>
 </ol>
-<p class="hb-nav__part">When it breaks</p><ol class="hb-nav__list">
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
 <li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
 </ol>
 <p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
@@ -157,12 +161,6 @@
 <li><a href="#verifying-a-store">Verifying a store</a></li>
 <li><a href="#exports">Exports</a></li>
 </ol>
-</li>
-</ol>
-<p class="hb-nav__part">More</p><ol class="hb-nav__list">
-<li><a href="/handbook/machine/experiments/">Experiments</a>
-</li>
-<li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
 </ol>
 </details></nav>
@@ -1097,7 +1095,7 @@ DIR/streams.jsonl         each stream: its name, its writer, the flags magi decl
 DIR/records/N.jsonl       its records, or a state stream's keys, one a line</pre>
 <p>A record is <code>{"seq", "time": {"boot", "ns"}, "token"}</code> and then its fields by name under <code>"record"</code>, or its bytes as <code>"text"</code> or <code>"hex"</code>. A redacted record says <code>"redacted": true</code> and nothing of what it held. A key is <code>"key_text"</code> or <code>"key_hex"</code>, its <code>"version"</code>, and its value the same way. Integers and floats are numbers, written exactly; text is a string; bytes are hex; a time is <code>{"boot", "ns"}</code>; lists and vectors are arrays; a map is an array of pairs. A stream's history and state streams come first, then its views, whose rows are not written: they come back when the view is declared again.</p>
       </div>
-      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/reference/magi-limits/"><span>Previous</span>MAGI&#x27;s limits</a><a class="hb-pager__next" href="/handbook/machine/experiments/"><span>Next</span>Experiments</a></nav>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/reference/magi-limits/"><span>Previous</span>MAGI&#x27;s limits</a></nav>
     </div>
   </div>
 </section>
