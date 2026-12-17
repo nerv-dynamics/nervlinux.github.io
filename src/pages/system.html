@@ -637,7 +637,25 @@ nav:   system
       <p>Every program keeps its history its own way: a log file, a SQLite database, JSON in a dotfile. <span class="kw kw--tool">SQLite</span> is superb at what it is for, a program's own data in a file it owns. But a file belongs to whoever can write it. It cannot say who wrote a record, or whether one was changed afterwards, and two programs that need to trust the same history have nothing to stand on.</p>
       <p><span class="kw kw--nerv">MAGI</span> is that history, kept by the machine. One daemon writes every store and nothing else does. When a program connects, the kernel tells it which user and which program it is, never the program itself, and a program may write only the streams it declared. Each user has a store of their own that no one else can read.</p>
       <p>Records are hash-chained, so a change after the fact shows as a break. A batch is atomic across streams, and after a power cut the store comes back as a whole prefix of what was acknowledged. Packages install the schemas for their streams, and a record that does not match is refused. Views (indexes, filters and joins) are kept current in the same batch as the change and can be watched.</p>
-      <p>Today MAGI keeps <span class="kw kw--nerv">yui</span>'s conversations and <span class="kw kw--nerv">geofront</span>'s record of every change to a repository. What comes next is the reason it exists: facts derived from what was observed by declared rules, answers that say how far the record reaches and never guess beyond it, and a record that replicates so a fleet answers as one.</p>
+      <p>Today MAGI keeps <span class="kw kw--nerv">yui</span>'s conversations and <span class="kw kw--nerv">geofront</span>'s record of every change to a repository. Answers already say how far the record reaches and never guess beyond it. What comes next is the reason it exists: facts derived from what was observed by declared rules, and a record that replicates so a fleet answers as one.</p>
+      <p>Measured on a GB10, beside the stores a program would use instead. A dash means the store has no way to answer.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="data">
+        <thead><tr><th scope="col">What you want</th><th scope="col">MAGI</th><th scope="col">SQLite</th><th scope="col">RocksDB</th><th scope="col">LMDB</th></tr></thead>
+        <tbody>
+          <tr><td>64 programs saving durably at once, commits a second</td><td><strong>95,191</strong>, p99 2.2&nbsp;ms</td><td>28,400, p99 8.8&nbsp;ms</td><td>47,772, p99 3.0&nbsp;ms</td><td>9,434, p99 14.6&nbsp;ms</td></tr>
+          <tr><td>64 programs saving chat turns durably, turns a second</td><td><strong>75,905</strong></td><td>35,390</td><td>44,638</td><td>9,235</td></tr>
+          <tr><td>Saving records while 3 answers are kept current, per record</td><td><strong>2.50&nbsp;&micro;s</strong></td><td>4.92&nbsp;&micro;s</td><td>2.70&nbsp;&micro;s</td><td>3.77&nbsp;&micro;s</td></tr>
+          <tr><td>Another program sees a change, a journal at 20,000 entries a second with 2M behind it</td><td><strong>0.34&nbsp;ms</strong>, p99 0.72</td><td>0.56&nbsp;ms, p99 1.09</td><td>0.56&nbsp;ms, p99 1.08</td><td>0.55&nbsp;ms, p99 1.07</td></tr>
+          <tr><td>The eight best of 2M log lines for a common word</td><td><strong>27.7&nbsp;ms</strong></td><td>819&nbsp;ms</td><td>&mdash;</td><td>&mdash;</td></tr>
+          <tr><td>The same for a rare word</td><td><strong>0.030&nbsp;ms</strong></td><td>0.129&nbsp;ms</td><td>&mdash;</td><td>&mdash;</td></tr>
+          <tr><td>Nearest 10 of 1M vectors, 384 dimensions, exact</td><td><strong>15.2&nbsp;ms</strong>, 1.2&nbsp;ms on the GPU</td><td>611&nbsp;ms</td><td>892&nbsp;ms</td><td>215&nbsp;ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>And four things none of the others do. MAGI says where an answer is complete. It tells another program the moment an answer changes. It knows which program wrote every record, because the kernel says so, not the program. And it keeps an answer current from a declared question, with no code; on SQLite that takes triggers written by hand, and on RocksDB and LMDB the program does it all itself.</p>
     </div>
     <figure class="tui">
       <div class="term term--tui">
