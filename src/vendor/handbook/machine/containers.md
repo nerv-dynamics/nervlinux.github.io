@@ -2,6 +2,29 @@
 
 Running containers with podman, as yourself and without root: what every container gets by default, Nerv's two base images and how they arrive, building on them, time zones in a container, running a container as a service, tools that expect Docker, which registries a machine pulls from and how to allow one, Fedora's images, and the GPU inside a container.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- what every container gets by default, and why root inside one owns nothing on the machine
+- Nerv's two base images, how they arrive, and how to build on each
+- how to keep time zones in a container, and how to run a container as a service that updates itself
+- how tools that expect Docker, compose files and the Docker API work with podman
+- which registries the machine pulls from, how to allow another, and how to give a container your files and the GPU
+
+Before reading it, you should know:
+
+- how to install software: [Software](software.md)
+- that the GPU belongs to the operating system: [The GPU](compute-fabric.md)
+
+## Why it works this way
+
+A container is only as safe as what it runs as. Nerv runs every container as the person who asked for it, with no daemon and no root, and gives each one its own block of IDs, so root inside a container is nobody on the machine and no two containers can reach each other. Nothing inside gains privileges it did not start with.
+
+The base images are built from the same packages the machine installs and arrive with an update, so a container is as current as the system it runs on and nothing is fetched from a registry to start one. Images from elsewhere come only from registries the machine's operator has allowed.
+
+The GPU reaches a container the same way it reaches every other program, through the operating system, so a container gets it by being handed a socket rather than a device, and gets no more of the machine than that.
+
 ## Rootless podman
 
 `podman` runs containers as the user who asks, with no daemon and no root. The `nerv-containers` profile installs it with its runtime, its networking and Nerv's base images, and `nerv-dev` includes it.
@@ -386,3 +409,18 @@ print(torch.__version__, torch.cuda.get_device_name(0), (x @ x).shape)"'
 axon: attached to NVIDIA GB10 (124525 MiB) at unix:/run/axon/sock
 2.14.1+cu130 NVIDIA GB10 torch.Size([4096, 4096])
 ```
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `podman run --rm IMAGE COMMAND` | runs a command in a new container, as you |
+| `podman build -t NAME .` | builds an image from the Containerfile here |
+| `podman images` | lists your images, Nerv's two included |
+| `systemctl --user start NAME` | starts the service a `.container` file in `~/.config/containers/systemd/` describes |
+| `loginctl enable-linger` | starts your services at boot and keeps them after logout |
+| `podman auto-update` | moves services onto newer images; the machine runs it daily |
+| `podman compose up` | runs a compose file; `docker compose` is the same |
+| `podman run --device nerv.com/gpu=all --group-add keep-groups …` | gives a container the GPU |
+
+`podman --help` lists every command.

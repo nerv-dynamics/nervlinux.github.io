@@ -1,6 +1,28 @@
 # Networking
 
-Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall and SSH.
+Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall, SSH, and how connections are encrypted.
+
+## Synopsis
+
+After reading this chapter, you will know:
+
+- how the machine configures every link, and where your own settings go
+- how to get on a wired or Wi-Fi network, take IPv6 from your router, or set a fixed address
+- how names are answered, and what the ConnectX ports are for
+- how to set up a WireGuard tunnel of your own
+- what the firewall lets in, and how to open a port
+- how to log in over SSH, and how to make it accept keys only
+- how the machine's connections are encrypted, and how to see what a server agreed to
+
+Before reading it, you should know:
+
+- how to become root and edit a setting so an update keeps it: [The first hour](the-first-hour.md)
+
+## Why it works this way
+
+A machine on a network is reachable by whatever is on that network, so Nerv starts from nothing reachable. Every incoming connection is dropped unless a package that listens on a port opened it, and removing the package closes it again. SSH lets in a key or a password for one of the machine's own people, and never root.
+
+Every link is configured by one system, from plain files, with Nerv's defaults and yours kept apart: a file of yours replaces Nerv's of the same name, and an update never touches it. A cable, a Wi-Fi network you joined once, or a fabric cable between two machines needs no other setup.
 
 ## How the machine is configured
 
@@ -142,3 +164,36 @@ $ cat /etc/ssh/sshd_config.d/10-keys-only.conf
 PasswordAuthentication no
 $ doas systemctl reload sshd
 ```
+
+## How connections are encrypted
+
+Every connection the machine starts, over TLS or SSH, offers a hybrid key exchange first: a post-quantum one and a classical curve, combined, so that a recording of the session stays private unless both are broken. A server that offers no hybrid still connects, with the strongest classical exchange it has, and a server that speaks only TLS 1.2 connects as it always did. Ciphers with a 256-bit key come first.
+
+One policy decides this for every program that uses OpenSSL (curl, git over HTTPS, and glibc software you install) and for `ssh`. It updates with the machine, so a change to it reaches every program at once. Web browsers use their own TLS and already prefer a hybrid.
+
+To see what a server agreed to:
+
+```
+$ ssh -v you@192.168.1.20 true 2>&1 | grep 'kex: algorithm'
+debug1: kex: algorithm: sntrup761x25519-sha512
+$ openssl s_client -connect example.com:443 -brief </dev/null 2>&1 | grep group
+Negotiated TLS1.3 group: X25519MLKEM768
+```
+
+`sshd` also has a host key that combines ML-DSA with Ed25519, beside the classical ones; a client that does not know it uses the others.
+
+Your own choices go where each program already looks, and win over the policy: a file in `/etc/ssh/ssh_config.d/` or your `~/.ssh/config` for `ssh`, and for TLS, `ssl_conf` in `/etc/pki/tls/openssl.cnf` pointed at a section of your own.
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `networkctl`, `networkctl status LINK` | lists the links, or shows one |
+| `doas networkctl reload` | applies changed `.network` and `.netdev` files |
+| `iwctl station wlan0 connect NAME` | joins a Wi-Fi network |
+| `iwctl known-networks list` | lists the Wi-Fi networks the machine joins by itself |
+| `resolvectl status`, `resolvectl query NAME` | shows the name servers in use, or asks as a program would |
+| `doas wg show` | shows WireGuard interfaces, keys and peers |
+| `doas systemctl reload nerv-firewall` | applies your rules in `/etc/nerv-firewall.d/` |
+| `doas nft list table inet nerv` | shows what the firewall lets in |
+| `doas systemctl reload sshd` | applies your settings in `/etc/ssh/sshd_config.d/` |

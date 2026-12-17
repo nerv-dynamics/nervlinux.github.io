@@ -103,6 +103,8 @@
 </li>
 <li><a href="/handbook/machine/ai-development/" aria-current="page">AI development</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#s2">S2</a></li>
 <li><a href="#the-published-models">The published models</a></li>
 <li><a href="#fetching-a-model">Fetching a model</a></li>
@@ -110,6 +112,7 @@
 <li><a href="#the-dashboard">The dashboard</a></li>
 <li><a href="#serving-a-model">Serving a model</a></li>
 <li><a href="#pytorch-and-cuda">PyTorch and CUDA</a></li>
+<li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/agents/">Agents</a>
@@ -138,7 +141,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -152,12 +155,45 @@
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
 </li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">AI development</h1>
 <p>Running a language model on the machine with S2 and talking to it through OpenAI's API from any program, and PyTorch and CUDA in a container.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what S2 is, and which models are published for it</li>
+<li>how to fetch a model, prepare it for this GPU, and watch the engine on its dashboard</li>
+<li>how to serve a model through OpenAI's API to any program, and across several GPUs</li>
+<li>where PyTorch and CUDA programs run</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how the GPU is shared and reached: <a href="/handbook/machine/compute-fabric/">The GPU</a></li>
+<li>how to run a container: <a href="/handbook/machine/containers/">Containers</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>A language model is usually run by a server that brings its own copy of the GPU's runtime and takes the whole device for itself. S2 is a program on the GPU like any other, reached through the operating system, so it shares the GPU with everything else, shows up in <code>axon</code> beside it, and can reach a GPU in another machine as easily as this one.</p>
+<p>It is built for the machine it runs on. A model is published already converted for the GB10, checked byte for byte when it arrives, and laid out once for this GPU before it first runs, so every run after starts from a plan rather than from guesses.</p>
+<p>And it speaks the API programs already know. Anything written for OpenAI's API talks to S2 on this machine instead, with nothing changed but the address.</p>
 <h2 id="s2" class="section-title">S2</h2>
 <p>S2 is Nerv's inference engine. It runs a model on the GPU, reached through the compute fabric like any other program, and serves it to any number of programs at once: batched prefill and decode, speculative decoding with a drafter, a prefix cache that resumes a conversation where its last turn left off, and sampling on the device. It ships as one package:</p>
 <pre class="term term__body">$ doas dnf install nerv-s2</pre>
@@ -194,13 +230,51 @@ qwen3.8-flash-next         72.3 GB  Qwen3.8-Flash-Next (125B MoE) in NVFP4, with
     --draft ~/.local/share/s2/models/Qwen3.8-27B-dflash2-inco.s2w --ranks 2
 $ s2 serve --model ~/.local/share/s2/models/Qwen3.8-27B-s2v9dp.s2w \
     --draft ~/.local/share/s2/models/Qwen3.8-27B-dflash2-inco.s2w \
-    --peers eva-00 --openai 127.0.0.1:8000</pre>
+    --peers gpu2 --openai 127.0.0.1:8000</pre>
 <p>A plan for several parts is kept beside the one-GPU plan, and <code>serve</code> takes the one for itself and its peers.</p>
 <p>A dense model splits this way today; a mixture of experts, split by its experts, is on the roadmap.</p>
-<p>Every step crosses between the machines twice per layer, so this pays only over a direct link between them. Two GB10s joined by their ConnectX ports decoded Qwen3.8-27B with its drafter at 77.7 tokens a second, against 45.9 on one of them (eight held-out prompts of 255 tokens each, November 2026).</p>
+<p>Every step crosses between the machines twice per layer, so this pays only over a direct link between them. Two GB10s joined by their ConnectX ports decode Qwen3.8-27B with its drafter at 77.7 tokens a second, against 45.9 on one of them.</p>
 <p><code>s2 catalog</code> prints, as JSON, the models, drafters and plans this machine has and the GPUs it can reach, for scripts.</p>
 <h2 id="pytorch-and-cuda" class="section-title">PyTorch and CUDA</h2>
 <p>PyTorch, and anything else built on the CUDA runtime, runs in a container with the machine's GPU. <a href="/handbook/machine/containers/#the-gpu-in-a-container">The GPU in a container</a> shows PyTorch's own CUDA build training on it.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>s2</code></td><td>opens the dashboard</td>
+</tr>
+<tr>
+<td><code>s2 tcp:HOST:PORT</code></td><td>watches an engine running somewhere else</td>
+</tr>
+<tr>
+<td><code>s2 pull</code>, <code>s2 pull MODEL</code></td><td>lists the published models, or fetches one</td>
+</tr>
+<tr>
+<td><code>s2 plan --model FILE</code></td><td>prepares a model for this GPU; <code>--ranks N</code> for N GPUs</td>
+</tr>
+<tr>
+<td><code>s2 serve --model FILE --openai ADDRESS</code></td><td>serves a model through OpenAI's API</td>
+</tr>
+<tr>
+<td><code>s2 serve … --draft FILE</code></td><td>adds a drafter, for faster decoding</td>
+</tr>
+<tr>
+<td><code>s2 serve … --peers MACHINE…</code></td><td>runs the model across this GPU and those machines'</td>
+</tr>
+<tr>
+<td><code>s2 serve … --positions N</code>, <code>--sessions N</code></td><td>bounds the context, and the conversations served at once</td>
+</tr>
+<tr>
+<td><code>s2 catalog</code></td><td>the models, drafters, plans and reachable GPUs, as JSON</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>s2 --help</code> lists every command, and <code>tldr s2</code> shows the ones you use most.</p>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/compute-fabric/"><span>Previous</span>The GPU</a><a class="hb-pager__next" href="/handbook/machine/agents/"><span>Next</span>Agents</a></nav>
     </div>

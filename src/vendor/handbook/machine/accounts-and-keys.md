@@ -2,6 +2,26 @@
 
 The people on a machine and how each proves who they are: accounts, the groups that grant the GPU, the desktop and root, security keys, the passwords you keep, and the disk's passphrase.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- what the account the installer made can do
+- how to add and remove a person, and which groups to give them
+- how a security key stands in for your password, and holds your SSH key
+- how to keep passwords and SSH keys in Proton Pass
+- how to change the disk's passphrase, or add a second one
+
+Before reading it, you should know:
+
+- how to become root: [The first hour](the-first-hour.md#becoming-root)
+
+## Why it works this way
+
+Each group on the machine grants one thing, and says what it is: `wheel` runs the machine, `seat` starts a desktop, `video` uses the GPU. A person gets what their groups name and nothing else, and the devices a desktop needs are handed to the session rather than granted to the person.
+
+Proving who you are is best done with something you hold. A security key answers `doas` with a touch and keeps your SSH key where it cannot be copied, and a password remains for the console and for when the key is not there.
+
 ## Your account
 
 The installer makes one account: yours, with `fish` as its shell, in the groups `wheel`, `seat` and `video`, and with the SSH keys you gave it in `~/.ssh/authorized_keys`. That is everything an operator needs: [becoming root](the-first-hour.md#becoming-root), a desktop, and the GPU.
@@ -84,3 +104,15 @@ $ doas cryptsetup luksChangeKey /dev/nvme0n1p2
 ```
 
 `doas cryptsetup luksAddKey /dev/nvme0n1p2` adds a second passphrase beside the first, for a second person who may need to unlock the machine. Neither touches the TPM's own way in.
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `doas useradd --create-home --shell /usr/bin/fish --groups GROUPS NAME` | adds a person |
+| `doas userdel --remove NAME` | removes a person and their home |
+| `doas usermod -aG GROUP NAME` | adds a person to a group, from their next login |
+| `pamu2fcfg >> ~/.config/Yubico/u2f_keys` | registers a security key for `doas` |
+| `ssh-keygen -t ed25519-sk` | makes an SSH key that lives on a security key |
+| `doas cryptsetup luksChangeKey PARTITION` | changes the disk's passphrase |
+| `doas cryptsetup luksAddKey PARTITION` | adds a second passphrase |

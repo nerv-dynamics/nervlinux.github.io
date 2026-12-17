@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nerv Linux — Keeping a program's record</title>
+<meta name="description" content="How a program of yours, or a script, keeps its record in MAGI instead of a file of its own: declaring the shape of its records, declaring the streams it writes, writing them, and choosing how durable each write is before it is answered. What it gets for that is a record only it can write, kept whole across a crash, readable by any program you allow, and ready for questions that stay answered.">
+<link rel="canonical" href="https://nervlinux.org/handbook/machine/keeping-a-record/">
+<meta property="og:title" content="Nerv Linux — Keeping a program's record">
+<meta property="og:description" content="How a program of yours, or a script, keeps its record in MAGI instead of a file of its own: declaring the shape of its records, declaring the streams it writes, writing them, and choosing how durable each write is before it is answered. What it gets for that is a record only it can write, kept whole across a crash, readable by any program you allow, and ready for questions that stay answered.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nervlinux.org/handbook/machine/keeping-a-record/">
+<link rel="icon" href="/assets/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/nerv-square.png">
+<link rel="preload" href="/fonts/ashinoko-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/palette.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nerv-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__brand" href="/" aria-label="Nerv Linux — home">
+      <img class="logo" src="/assets/nerv-wordmark.png" alt="Nerv Linux" width="600" height="149">
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <div class="masthead__links" id="primary-links">
+      <a href="/system/">System</a>
+      <a href="/desktop/">Desktop</a>
+      <a href="/enterprise/">Enterprise</a>
+      <a href="/community/">Community</a>
+      <a href="/handbook/" aria-current="page">Handbook</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a8.7 8.7 0 1 0 11.3 11.3Z"/>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4"/>
+            <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+          </g>
+        </svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" type="button"
+              aria-label="Menu" aria-expanded="false" aria-controls="primary-links">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path class="menu-toggle__open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="menu-toggle__close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section section--head">
+  <div class="wrap hb">
+    <nav class="hb-nav" aria-label="Handbook">
+<details class="hb-nav__box" open>
+<summary class="hb-nav__summary">Contents</summary>
+<a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
+</li>
+<li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
+</li>
+<li><a href="/handbook/machine/install/">Install</a>
+</li>
+<li><a href="/handbook/machine/the-first-hour/">The first hour</a>
+</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/desktop/">The desktop</a>
+</li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
+</ol>
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/compute-fabric/">The GPU</a>
+</li>
+<li><a href="/handbook/machine/ai-development/">AI development</a>
+</li>
+<li><a href="/handbook/machine/agents/">Agents</a>
+</li>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
+</li>
+</ol>
+<p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/networking/">Networking</a>
+</li>
+<li><a href="/handbook/machine/plexus/">Plexus</a>
+</li>
+</ol>
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
+<li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
+</li>
+</ol>
+<p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
+<li><a href="/handbook/reference/yui/">yui</a>
+</li>
+<li><a href="/handbook/reference/magi-contract/">What MAGI promises</a>
+</li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
+</li>
+<li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/" aria-current="page">Keeping a program&#x27;s record</a>
+<ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
+<li><a href="#declaring-a-type">Declaring a type</a></li>
+<li><a href="#declaring-a-stream">Declaring a stream</a></li>
+<li><a href="#writing-a-state-stream">Writing a state stream</a></li>
+<li><a href="#writing-a-history">Writing a history</a></li>
+<li><a href="#choosing-how-durable-a-write-is">Choosing how durable a write is</a></li>
+<li><a href="#reading-what-you-wrote-from-elsewhere">Reading what you wrote, from elsewhere</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
+</ol>
+</details></nav>
+    <div class="hb__main">
+      <div class="essay">
+<h1 class="page-title">Keeping a program's record</h1>
+<p>How a program of yours, or a script, keeps its record in MAGI instead of a file of its own: declaring the shape of its records, declaring the streams it writes, writing them, and choosing how durable each write is before it is answered. What it gets for that is a record only it can write, kept whole across a crash, readable by any program you allow, and ready for questions that stay answered.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>how to declare a type, so a record's fields have names;</li>
+<li>how to declare a stream, and what each of its columns says;</li>
+<li>how to write a state stream and a history stream from a script;</li>
+<li>how to write a change only if nothing else changed the key first, and how to make a retried write harmless;</li>
+<li>how durable a write is when it is answered, and how to choose.</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>what a store, a stream and a view are: <a href="/handbook/machine/what-the-machine-remembers/">The machine's record</a>.</li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>A program that keeps its history in a file of its own has to solve the same problems every other program solved: writing atomically, surviving a crash halfway through, not growing forever, and letting someone else read it without corrupting it. Most solve some of them.</p>
+<p>In MAGI a program says once what it keeps, and the store holds it to that. A stream is declared with every property that matters stated, and none assumed: who writes it, how large it may grow, how sure a write must be before it is answered, and whether a retried write is a second record or the same one. magid refuses a declaration that leaves one out, and refuses a write that does not fit its declaration, before anything is written.</p>
+<p>The writer is the program, as the kernel names it, not a name the program claims. A stream declared by your backup program is written by your backup program and nothing else, so its record is evidence of what that program did. A stream declared from a script through <code>magi</code> is written through <code>magi</code>, by any script of yours: the right home for the record of a shell script, and the reason a long-lived program declares its own.</p>
+<p>A write is a batch, and a batch is kept whole or not at all, across every stream it touches. There is no half-written record to clean up after a crash, and no log file to rotate: a stream's retention says how much it keeps.</p>
+<h2 id="declaring-a-type" class="section-title">Declaring a type</h2>
+<p>A type gives a record's fields names and kinds. It is a file named <code>PROGRAM.TYPE.schema</code>, one field to a line: its number, its name and its kind, with <code>?</code> for a field a record may leave out. A state stream's type names its key.</p>
+<pre class="term term__body">$ cat magi.job.schema
+# a job a script runs
+key name
+1 name text
+2 state text
+3 owner text
+$ magi type magi.job.schema
+magi.job is at version 1</pre>
+<p>A program's types are named under it: a script's, written through <code>magi</code>, are <code>magi.TYPE</code>. The kinds are <code>bool</code>, the integers <code>i8</code> to <code>i64</code> and <code>u8</code> to <code>u64</code>, <code>f32</code>, <code>f64</code>, <code>text</code>, <code>bytes</code>, <code>time</code>, <code>blob</code> (a file taken into the store), <code>span</code> (a passage of one), <code>list&lt;T&gt;</code> and <code>map&lt;K,V&gt;</code>, and <code>vec&lt;f32,N&gt;</code> or <code>vec&lt;f16,N&gt;</code> for a vector.</p>
+<p>To grow a type, add fields at the end and run <code>magi type</code> again: the type is at version 2, and records of version 1 still read. A field is never renamed or given another kind; a change that would do either is refused. <code>magi schema</code> lists every type a store holds, and <code>magi schema --installed</code> the ones packages installed.</p>
+<h2 id="declaring-a-stream" class="section-title">Declaring a stream</h2>
+<p>A declaration states every column:</p>
+<pre class="term term__body">$ magi declare jobs/tasks --kind state --schema magi.job \
+    --trust native --signing unsigned --retention 64M \
+    --consumer jobs --idempotency none --durability group --witness engine
+declared jobs/tasks as stream 1, written by magi (uid 1000)</pre>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">column</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>--kind</code></td><td><code>history</code>, <code>state</code> or <code>view</code></td>
+</tr>
+<tr>
+<td><code>--schema</code></td><td>a type, or <code>bytes</code> for records without fields</td>
+</tr>
+<tr>
+<td><code>--trust</code></td><td>where the records come from: <code>native</code> (the program they describe wrote them), <code>upstream</code> (another program's own structured output), <code>parsed</code> (a reading of text), <code>inferred</code> (a model's proposal)</td>
+</tr>
+<tr>
+<td><code>--signing</code></td><td><code>unsigned</code>: the chain proves order and integrity</td>
+</tr>
+<tr>
+<td><code>--retention</code></td><td>the most bytes it keeps, and for a history <code>:RECORDS</code> the most records. A history drops its oldest records to stay under it; a state stream refuses a change past it</td>
+</tr>
+<tr>
+<td><code>--consumer</code></td><td>who reads it, in a word, for the person looking at the store</td>
+</tr>
+<tr>
+<td><code>--idempotency</code></td><td><code>none</code>, or <code>sequence</code> when the writer numbers its appends, so a retried one is recognised</td>
+</tr>
+<tr>
+<td><code>--durability</code></td><td>the least a write is held to before it is answered: <code>lazy</code>, <code>group</code> or <code>sync</code> (<a href="#choosing-how-durable-a-write-is">Choosing how durable a write is</a>)</td>
+</tr>
+<tr>
+<td><code>--witness</code></td><td><code>engine</code>: the stream is complete wherever its writer was attached. <code>source</code> is for an importer that marks completeness from its source's own numbering, as the journal does</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Declaring the same stream again, exactly, changes nothing, so a script can declare its streams every time it starts. Declaring it differently is refused. A view is declared the same way with <code>--plan</code>, which <a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a> covers.</p>
+<p>When it worked, the stream is in <code>magi status</code>, and on the dashboard's <strong>Overview</strong>.</p>
+<h2 id="writing-a-state-stream" class="section-title">Writing a state stream</h2>
+<p>A state stream holds keys and their current values. With a type, <code>magi put</code> takes the record's fields:</p>
+<pre class="term term__body">$ magi put jobs/tasks name=backup state=due owner=ops
+the record now at version 1
+$ magi get jobs/tasks backup
+1 name="backup" state="due" owner="ops"
+$ magi del jobs/tasks prune-cache
+prune-cache now at version 7</pre>
+<p>The key comes from the type's <code>key</code> field. A stream with no type takes a key and a value, <code>magi put STREAM KEY VALUE</code>, or the value on standard input. <code>magi add STREAM KEY N</code> adds to a counter.</p>
+<h3 id="changing-a-key-only-if-nothing-else-did" class="sub-title">Changing a key only if nothing else did</h3>
+<p>Two scripts that read a job, decide, and write it back can each undo the other. <code>--expect</code> makes the write conditional on the version you read:</p>
+<pre class="term term__body">$ magi put jobs/tasks name=backup state=running owner=ops --expect 1
+the record now at version 6
+$ magi put jobs/tasks name=backup state=running owner=ops --expect 1
+magi: conflict: key 6261636b75700000 is at version 6, not 1</pre>
+<p>The second write is refused and changes nothing, and the script reads the key again. <code>--expect</code> works on <code>put</code>, <code>del</code> and <code>add</code>.</p>
+<h2 id="writing-a-history" class="section-title">Writing a history</h2>
+<p>A history keeps every record in the order it was written. <code>magi append</code> takes standard input as one record, or, with <code>--lines</code>, each line as a record:</p>
+<pre class="term term__body">$ printf 'backup: started\nbackup: 41 GiB to copy\n' | magi append jobs/log --lines
+jobs/log 1..=2 (batch 11, durable)
+$ magi tail jobs/log -n 2
+     1 0de49761+10289.778156668s backup: started
+     2 0de49761+10289.778156668s backup: 41 GiB to copy</pre>
+<p>The lines of one <code>append</code> are one batch: all of them are kept, or none.</p>
+<p>A history written from a script holds records without fields. A program with a typed history, such as yui's conversations or the journal, writes its records through magid's client directly, and the fields of each are checked against the type before it is kept.</p>
+<h3 id="making-a-retried-write-harmless" class="sub-title">Making a retried write harmless</h3>
+<p>A script that is killed after it wrote, but before it heard the answer, cannot know whether its record was kept. A stream declared <code>--idempotency sequence</code> lets it simply try again: each append carries a token, and a token not above the last one kept is a duplicate, answered and not written.</p>
+<pre class="term term__body">$ echo "monday: 41 GiB, done in 12m" | magi append backup/runs --lines --token 1
+backup/runs 1..=1 (batch 26, durable)
+$ echo "monday: 41 GiB, done in 12m" | magi append backup/runs --lines --token 1
+backup/runs: nothing new (batch 26, durable, 1 duplicate)</pre>
+<p>The lines of one append take the token and the numbers after it.</p>
+<h2 id="choosing-how-durable-a-write-is" class="section-title">Choosing how durable a write is</h2>
+<p>A write is answered when it is as safe as asked, and never sooner:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">durability</th><th scope="col">answered</th><th scope="col">a power cut loses</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>lazy</code></td><td>once other programs can read it</td><td>at most the last second</td>
+</tr>
+<tr>
+<td><code>group</code></td><td>once it is on the disk, synced together with every write that arrived beside it</td><td>nothing that was answered</td>
+</tr>
+<tr>
+<td><code>sync</code></td><td>once it is on the disk, in a sync of its own</td><td>nothing that was answered</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The stream's declared durability is a floor: <code>--durability</code> on a write may ask for more, never for less. <code>group</code> is the one to choose for nearly everything. When many programs write at once, their writes share one sync, so each costs a fraction of a sync and none waits long: the machine takes tens of thousands of durable writes a second from many programs at once (<a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>). <code>lazy</code> is for a record that arrives continuously and can be sent again, such as the journal, which is synced at least once a second. <code>sync</code> is for a write whose own sync you need to see before anything else happens.</p>
+<p>The answer says which it got: <code>durable</code> once synced.</p>
+<h2 id="reading-what-you-wrote-from-elsewhere" class="section-title">Reading what you wrote, from elsewhere</h2>
+<p>Another program of yours reads the stream with the same commands, or watches a view over it (<a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>). Another account cannot read your store at all. Root can, with <code>doas magi</code>, and a service writing root's store is read the same way.</p>
+<p>Nothing on the machine can change a record once it is kept, the writer included. The ways a record goes are the ones you choose: its stream's retention dropping the oldest, a redaction, or retiring the stream (<a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>).</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>magi type FILE</code></td><td>declare a type, or its next version</td>
+</tr>
+<tr>
+<td><code>magi schema [TYPE]</code>, <code>magi schema --installed</code></td><td>the types a store holds, or the ones packages installed</td>
+</tr>
+<tr>
+<td><code>magi declare NAME --kind K --schema S --trust T --signing unsigned --retention SIZE[:N] --consumer WHO --idempotency I --durability D --witness W [--plan P]</code></td><td>declare a stream or a view</td>
+</tr>
+<tr>
+<td><code>magi put STREAM FIELD=VALUE... [--expect V] [--durability D]</code></td><td>set a typed state stream's record</td>
+</tr>
+<tr>
+<td><code>magi put STREAM KEY [VALUE] [--expect V] [--durability D]</code></td><td>set a key; standard input without VALUE</td>
+</tr>
+<tr>
+<td><code>magi del STREAM KEY [--expect V]</code></td><td>delete a key</td>
+</tr>
+<tr>
+<td><code>magi add STREAM KEY N [--expect V]</code></td><td>add N to a counter</td>
+</tr>
+<tr>
+<td><code>magi append STREAM [--lines] [--token N] [--durability D]</code></td><td>standard input, as records</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Every limit a declaration and a write are held to is in <a href="/handbook/reference/magi-limits/">MAGI's limits</a>; what an answer promises is in <a href="/handbook/reference/magi-contract/">What MAGI promises</a>. <code>magi --help</code> lists every command and flag.</p>
+      </div>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/how-fast-magi-is/"><span>Previous</span>How fast MAGI is</a><a class="hb-pager__next" href="/handbook/reference/casper/"><span>Next</span>Casper</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__base">
+      <p>Copyright &copy; 2026 Nerv Dynamics AB. Nerv Linux is free software under the
+         Apache License 2.0. Software from other projects keeps its upstream licence. <a href="https://codeberg.org/nerv-dynamics/nerv-linux">Source on Codeberg</a>.</p>
+      <p class="footer__tm">NVIDIA, CUDA, DGX, Grace Blackwell, GB10 and GB300 are
+         trademarks of NVIDIA Corporation. Linux is a registered trademark of
+         Linus Torvalds. Nerv Linux is not affiliated with, endorsed by, or
+         sponsored by either.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    function label() {
+      var dark = root.getAttribute('data-theme') !== 'light';
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    label();
+    btn.addEventListener('click', function () {
+      // Dark is the default, so anything that isn't explicitly light is dark.
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('nerv-theme', next); } catch (e) {}
+      label();
+    });
+  })();
+  (function () {
+    // Phone menu: the nav links fold into a panel under the masthead.
+    var btn = document.getElementById('menu-toggle');
+    var head = btn.closest('.masthead');
+    btn.addEventListener('click', function () {
+      var open = head.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+  (function () {
+    // On phones a tapped diagram opens full screen, large, to pan and zoom.
+    var narrow = window.matchMedia('(max-width: 760px)');
+    function close(z) { z.remove(); document.body.classList.remove('has-zoom'); }
+    document.querySelectorAll('.diagram').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var svg = fig.querySelector('svg');
+        if (!narrow.matches || !svg) return;
+        var z = document.createElement('div');
+        z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Diagram');
+        z.appendChild(svg.cloneNode(true));
+        var b = document.createElement('button');
+        b.className = 'zoom__close'; b.type = 'button'; b.setAttribute('aria-label', 'Close');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        b.addEventListener('click', function () { close(z); });
+        z.appendChild(b);
+        document.body.appendChild(z); document.body.classList.add('has-zoom');
+        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(z); document.removeEventListener('keydown', esc); } });
+      });
+    });
+  })();
+  (function () {
+    // The handbook contents start folded on narrow screens, open on wide ones.
+    if (window.matchMedia('(max-width: 960px)').matches)
+      document.querySelectorAll('.hb-nav__box').forEach(function (d) { d.open = false; });
+  })();
+  (function () {
+    // Narrow tables read as stacked cards; each cell carries its column name.
+    document.querySelectorAll('table.data').forEach(function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i]) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+
+<script data-goatcounter="https://stats.nervlinux.org/count" async src="https://stats.nervlinux.org/count.js"></script>
+<script>
+  // Clicks worth counting, as GoatCounter events: downloads, mail to sales, links off the site, and copying the install command.
+  (function () {
+    function count(path, title) {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+    document.addEventListener('click', function (e) {
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { count('copy/' + copy.dataset.copy); return; }
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.protocol === 'mailto:') { count('mail/' + a.pathname); return; }
+      if (a.host === location.host) return;
+      if (a.host === 'repo.nervlinux.org') { count('download' + a.pathname); return; }
+      count('out/' + a.host + a.pathname);
+    });
+  })();
+</script>
+
+</body>
+</html>

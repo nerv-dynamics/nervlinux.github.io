@@ -93,12 +93,15 @@
 </li>
 <li><a href="/handbook/machine/gaming/" aria-current="page">Gaming</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#not-ready-yet">Not ready yet</a></li>
 <li><a href="#what-is-there">What is there</a></li>
 <li><a href="#what-does-not-work-yet">What does not work yet</a></li>
 <li><a href="#quake">Quake</a></li>
 <li><a href="#hosting-a-game">Hosting a game</a></li>
 <li><a href="#borrowing-a-faster-gpu">Borrowing a faster GPU</a></li>
+<li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/containers/">Containers</a>
@@ -137,7 +140,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -151,12 +154,44 @@
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
 </li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">Gaming</h1>
 <p>Steam, titles built for x86, and borrowing a faster GPU from across the room.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what is in place for Steam and Windows games, and what does not work yet</li>
+<li>how to play Quake with Nerv's ray-traced renderer, on free content or your own copy</li>
+<li>how to host and join a game of nQuake Champions on your network</li>
+<li>how a game will borrow a GPU from another machine</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how the desktop is installed: <a href="/handbook/machine/desktop/">The desktop</a></li>
+<li>that the GPU belongs to the operating system: <a href="/handbook/machine/compute-fabric/">The GPU</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>Almost every game is built for x86 processors and Windows, and the GB10's processors are Arm. Translating a whole x86 system is slow, so Nerv translates only what has to be: the game's own code. Wine, the graphics translation and the driver underneath are native Arm, and FEX translates the rest as it runs.</p>
+<p>A game is a Vulkan program, and Vulkan on Nerv goes through the same GPU service as everything else, so a game is a governed program like any other, and the GPU it draws on need not be in the machine in front of you.</p>
 <h2 id="not-ready-yet" class="section-title">Not ready yet</h2>
 <p>Gaming on Nerv is in active development. The pieces below exist and are being proven one by one; Steam itself is not yet something to rely on. This chapter is written out in full once a Steam game runs from start to finish.</p>
 <h2 id="what-is-there" class="section-title">What is there</h2>
@@ -177,7 +212,8 @@ $ steam</pre>
 <pre class="term term__body">$ quake</pre>
 <p>nQuake is Nerv's own Quake renderer. It plays LibreQuake's free content, and your own copy of Quake too: install Quake through Steam, GOG or Epic and nQuake finds it. With more than one to choose from, it asks at start which to play, and an "Always" answer starts that one from then on; Options › Game › Game Data changes the choice or makes it ask again, from the next start. <code>quake -librequake</code> and <code>quake -nolibrequake</code> choose on the command line, and the launcher's right-click menu offers "Play LibreQuake" and "Play Quake". <code>-basedir</code> names a folder holding Quake outright.</p>
 <p>On a GB10, nQuake shows the first frame of a map about three seconds after it starts, and a change of map takes a little over a second.</p>
-<p>Its renderer has ray-traced shadows and ambient occlusion under Options › nQuake. The menu lists only what can be changed right now: a row that depends on another appears once that one is on, the lightmap rows give way to the ray-traced light's own, and with Classic lightmaps on, the preset and Classic lightmaps are all there is. Its Ray-traced light row lights every surface, ray-traced, from every light the map describes: its light entities, its sun, and every surface that glows, in that surface's own colour. That light is traced onto the map's surfaces when the map loads and kept there, so it holds still on a wall that holds still; the Light detail row sets how finely, a sample every 4, 8 or 16 units where Quake's own lightmaps had one every 16 (<code>nq_luxel</code>; a map too large to hold at the detail asked for gets the next coarser, and the row says which). What changes from frame to frame is traced in that frame: a monster or an opening door casts its shadow where it stands and leaves none behind, monsters and pickups take the light of the floor under them, and muzzle flashes and explosions are lit exactly; with nQuake particles, explosions, spikes and tracers cast their own light while smoke and blood take the light of the room they drift through, and explosions, bullets and blood leave marks on the walls that whatever lights the wall lights; the Bounce light row adds the light that bounces off every surface, however many times, and the sky's own light, so nothing of the map's baked lighting is used; the bounce settles over the first seconds on a map. Volumetric fog makes a map's fog a lit medium, with light falling through it in shafts. Water, slime and lava reflect what is above them and show what is under them through a body of their own colour -- water clear for yards, slime for a foot or two, lava opaque and glowing -- and the light that reaches the bottom of a pool came through its waves, which focus it into caustics; seen from inside a liquid, everything is seen through it. A texture pack's normal and gloss maps (DarkPlaces' <code>_norm</code> and <code>_gloss</code>, beside the textures in <code>textures/</code>) bend the light on the walls and give them highlights. HDR &amp; bloom keeps light brighter than a wall's own colour, adapts the exposure like an eye (or holds it at <code>nq_exposure</code>), puts a glow around the lights you can see, lets the brightest things bloom, and tone-maps the result. The High preset turns them on, all but the volumetric fog, and with them the anti-alias and upscale row: the scene is drawn with fewer pixels than the screen has, shifted a fraction of a pixel each frame, and its frames are gathered back into the screen's resolution, anti-aliased. On auto it draws about as many pixels as 1280×720 has, and fewer when the frame rate it aims for -- the lower of the display's refresh and <code>host_maxfps</code> -- is above 120 (half as many at 240), but never fewer than two thirds of the screen's resolution each way, and the gathered image is sharpened on its way to the screen (<code>nq_sharpen</code>, from 0 to 1); TAA anti-aliases at the screen's own resolution, and quality, balanced and performance draw the scene 1.5, 2 and 3 times smaller each way. A setting lives in one menu: while nQuake's renderer draws, Options › Graphics and Options › Video leave out what Options › nQuake decides -- anti-aliasing, ambient occlusion and dynamic-light shadows, and the render resolution while the anti-alias and upscale row is on -- and with Classic lightmaps they are vkQuake's own rows again. Options › Graphics › Show FPS puts the frame rate in the top left corner: frames a second, the mean frame time, and the longest frame of the last quarter of a second. With vsync on, Max FPS under Options › Graphics starts a little under the display's refresh rate, 224 on a 240 Hz display, where a display that varies its refresh shows each frame the moment it is drawn; it is the only frame cap, and what you set there stays. More of its ray-traced lighting is to come. On a machine without the desktop, <code>doas dnf install nerv-quake</code> brings it.</p>
+<p>Its renderer is under Options › nQuake, and lists only what can be changed right now. <strong>Ray-traced light</strong> lights every surface from every light the map describes, its sun and every surface that glows, and traces what moves in each frame: monsters and doors cast shadows where they stand, and muzzle flashes, explosions and particles light the room exactly. <strong>Bounce light</strong> adds the light reflected off every surface and the sky's own, so none of the map's baked lighting is used. <strong>Volumetric fog</strong> fills a map's fog with shafts of light. Water, slime and lava reflect what is above them, show what is below through a body of their own colour, and focus light into caustics on the bottom. A texture pack's normal and gloss maps (DarkPlaces' <code>_norm</code> and <code>_gloss</code>) bend the light on the walls. <strong>HDR &amp; bloom</strong> adapts the exposure like an eye and lets the brightest things glow.</p>
+<p>The <strong>High</strong> preset turns all of it on except the fog, with the <strong>anti-alias and upscale</strong> row: the scene is drawn with fewer pixels than the screen has and gathered back to the screen's resolution over several frames, anti-aliased and sharpened. On auto it draws about as many pixels as 1280×720, and fewer at high frame rates; TAA anti-aliases at the screen's own resolution, and quality, balanced and performance draw the scene 1.5, 2 and 3 times smaller each way. Options › Graphics › Show FPS puts the frame rate, the mean frame time and the longest recent frame in the corner. With vsync on, Max FPS starts a little under the display's refresh, 224 on a 240 Hz display, and is the only frame cap. On a machine without the desktop, <code>doas dnf install nerv-quake</code> brings it.</p>
 <p>nQuake Champions is deathmatch in which each player picks a champion, with a trait that is always on and an ability on a cooldown: <code>quake -game nchamps</code>, or "nQuake Champions" in the launcher, then a deathmatch on LibreQuake's <code>lqdm1</code> to <code>lqdm13</code>. The list opens when you first spawn on a map, and H opens it again. In deathmatch your first pick of a map is yours until the map changes, alive or dead, and the list and the HUD say so; a player who joins mid-match picks once too, and on the next map the list opens again with your last champion under the cursor. With deathmatch off, in single player or co-op, a pick takes effect at once and can change at any time. F uses the ability, and the HUD shows its cooldown. Both keys are in Options › Key Bindings, as Champion ability and Choose champion. Everyone moves as classic Quake does unless their champion says otherwise:</p>
 <div class="table-scroll">
 <table class="data">
@@ -223,9 +259,93 @@ $ steam</pre>
 <p>To join, choose Multiplayer › Join Game and type the host's address under Join game at, or type it in the console:</p>
 <pre class="term term__body">connect 192.168.1.20</pre>
 <p>Or choose Search for local games, which lists every game hosted on the networks the machine is on. It asks each network's broadcast address and lets the answers to that question back in for three seconds, from that network only. A game across a router answers no broadcast, so join it by address.</p>
-<p>The server decides each ability's cooldown, in seconds: <code>nchamps_cooldown_vector</code> 12, <code>nchamps_cooldown_lark</code> 8, <code>nchamps_cooldown_relay</code> 12, <code>nchamps_cooldown_tether</code> 6, <code>nchamps_cooldown_bastion</code> 10, <code>nchamps_cooldown_shade</code> 16, <code>nchamps_cooldown_static</code> 20 and <code>nchamps_cooldown_skid</code> 7. Change one in the host's console, where it applies from the next use, or set it as the server starts, with <code>+set nchamps_cooldown_lark 6</code> before <code>+map</code>.</p>
+<p>The server decides each ability's cooldown, in seconds; <a href="#reference">Reference</a> lists them. Change one in the host's console, where it applies from the next use, or as the server starts, with <code>+set nchamps_cooldown_lark 6</code> before <code>+map</code>.</p>
 <h2 id="borrowing-a-faster-gpu" class="section-title">Borrowing a faster GPU</h2>
 <p>A game is a Vulkan program, and Vulkan is the compute fabric's (<a href="/handbook/machine/compute-fabric/#graphics">Graphics</a>), so a game can draw on a GPU in another machine. Playing that way, with the frames rendered across the room and shown here, and splitting a game's rendering across two GB10s, are on the roadmap.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>quake</code></td><td>starts nQuake, asking which game data to play if there is a choice</td>
+</tr>
+<tr>
+<td><code>quake -librequake</code>, <code>quake -nolibrequake</code></td><td>plays LibreQuake, or your own copy of Quake</td>
+</tr>
+<tr>
+<td><code>quake -basedir DIR</code></td><td>plays the Quake in that folder</td>
+</tr>
+<tr>
+<td><code>quake -game nchamps</code></td><td>starts nQuake Champions</td>
+</tr>
+<tr>
+<td><code>quake -game nchamps -dedicated N +map lqdm1</code></td><td>runs a dedicated server for N players; <code>-port</code> moves it off 26000</td>
+</tr>
+<tr>
+<td><code>connect ADDRESS</code></td><td>joins a game, in the console</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The renderer's console settings:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">setting</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>nq_luxel</code></td><td>ray-traced light detail: a sample every 4, 8 or 16 units</td>
+</tr>
+<tr>
+<td><code>nq_exposure</code></td><td>holds the exposure instead of adapting it</td>
+</tr>
+<tr>
+<td><code>nq_sharpen</code></td><td>how much the upscaled image is sharpened, from 0 to 1</td>
+</tr>
+<tr>
+<td><code>host_maxfps</code></td><td>the frame cap</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>nQuake Champions' cooldowns, in seconds, as the server starts them:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">setting</th><th scope="col">default</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>nchamps_cooldown_vector</code></td><td>12</td>
+</tr>
+<tr>
+<td><code>nchamps_cooldown_lark</code></td><td>8</td>
+</tr>
+<tr>
+<td><code>nchamps_cooldown_relay</code></td><td>12</td>
+</tr>
+<tr>
+<td><code>nchamps_cooldown_tether</code></td><td>6</td>
+</tr>
+<tr>
+<td><code>nchamps_cooldown_bastion</code></td><td>10</td>
+</tr>
+<tr>
+<td><code>nchamps_cooldown_shade</code></td><td>16</td>
+</tr>
+<tr>
+<td><code>nchamps_cooldown_static</code></td><td>20</td>
+</tr>
+<tr>
+<td><code>nchamps_cooldown_skid</code></td><td>7</td>
+</tr>
+</tbody>
+</table>
+</div>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/software/"><span>Previous</span>Software</a><a class="hb-pager__next" href="/handbook/machine/containers/"><span>Next</span>Containers</a></nav>
     </div>

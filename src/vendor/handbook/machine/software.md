@@ -2,6 +2,28 @@
 
 Installing and removing programs with `dnf`: Nerv's own packages and the whole of Fedora's, the three kinds of package and what each allows, the stable and testing channels, where a package's settings live, and what happens to a package you install or a file you change once an update is waiting for its reboot.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- where packages come from, and how `dnf` chooses between Nerv's builds and Fedora's
+- how to run a program built for glibc that comes from neither
+- the three kinds of package, and why `dnf` refuses to remove some and change others
+- the stable and testing channels, and how to try testing for one boot
+- where a package's settings live, and what happens to what you install or change while an update waits for its reboot
+
+Before reading it, you should know:
+
+- how to become root and where the defaults live: [The first hour](the-first-hour.md)
+
+## Why it works this way
+
+Nerv builds its own system against its own C library, which keeps the base small, current and hardened. A distribution that stopped there would leave you with only the programs it had time to build. So Nerv puts the whole of Fedora beside it: tens of thousands of packages, in Fedora's own builds, running on a glibc runtime that never meets Nerv's libraries. You ask for a program by its usual name and get Nerv's build when there is one and Fedora's when there is not.
+
+Installing a program and updating the machine are different acts, and Nerv keeps them apart. Programs install and update live, with `dnf`, because nothing in them can stop the machine from booting. The few packages that can, the kernel, the GPU driver and what boots with them, only ever change through a new slot that has proved it boots. The base system cannot be removed by accident, and what you install never touches it.
+
+So you can install anything, from either source, and the machine still boots tomorrow.
+
 ## Two sources, one command
 
 `dnf` installs from two places, and both are on from the start:
@@ -202,3 +224,19 @@ $ find /etc -name '*.cage-running'
 ```
 
 Service state and databases in `/var` come with it. `/var/tmp` and `/var/cache` are not carried, and neither is anything outside `/etc` and `/var`. Your home directory and `/var/log` need nothing: every system mounts the same ones ([What a slot is](generations.md#what-a-slot-is)).
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `dnf search WORD`, `dnf info PACKAGE` | finds a package and says where it comes from |
+| `dnf provides FILE` | finds the package that holds a file or library |
+| `doas dnf install PACKAGE`, `doas dnf remove PACKAGE` | installs or removes a program, live |
+| `doas dnf upgrade` | updates everything outside the boot path, live |
+| `doas cage update` | updates everything, boot path included, in a new slot |
+| `doas cage update -- PACKAGE…` | upgrades only the packages named, in a new slot |
+| `rpm -q nerv-release-stable nerv-release-testing` | says which channel the machine is on |
+| `cage try --validate -- COMMAND` | runs a change in a new slot and boots it once |
+| `find /etc -name '*.cage-running'` | lists the files you and an update both changed |
+
+`dnf --help` and `cage --help` list every command; [Updates and generations](generations.md) covers `cage`.

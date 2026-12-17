@@ -1,6 +1,19 @@
 # Building your own
 
-Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up.
+Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up. Nerv is built with the same tools this chapter describes, so what you build is made the way the machine itself is: in a clean build root, with the same hardened flags, signed and served from a host you run.
+
+## Synopsis
+
+After reading this chapter, you will know:
+
+- how a package is built, and what record each build leaves
+- how a repository of your own serves packages and systems to your machines
+- how a whole system is composed and published
+- where Nerv's source is, and on what terms
+
+Before reading it, you should know:
+
+- how packages are installed and updated: [Software](software.md)
 
 ## Not ready yet
 

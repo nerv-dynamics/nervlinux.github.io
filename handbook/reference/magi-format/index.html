@@ -129,7 +129,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -161,6 +161,22 @@
 <li><a href="#verifying-a-store">Verifying a store</a></li>
 <li><a href="#exports">Exports</a></li>
 </ol>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
 </details></nav>
@@ -1095,7 +1111,7 @@ DIR/streams.jsonl         each stream: its name, its writer, the flags magi decl
 DIR/records/N.jsonl       its records, or a state stream's keys, one a line</pre>
 <p>A record is <code>{"seq", "time": {"boot", "ns"}, "token"}</code> and then its fields by name under <code>"record"</code>, or its bytes as <code>"text"</code> or <code>"hex"</code>. A redacted record says <code>"redacted": true</code> and nothing of what it held. A key is <code>"key_text"</code> or <code>"key_hex"</code>, its <code>"version"</code>, and its value the same way. Integers and floats are numbers, written exactly; text is a string; bytes are hex; a time is <code>{"boot", "ns"}</code>; lists and vectors are arrays; a map is an array of pairs. A stream's history and state streams come first, then its views, whose rows are not written: they come back when the view is declared again.</p>
       </div>
-      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/reference/magi-limits/"><span>Previous</span>MAGI&#x27;s limits</a></nav>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/reference/magi-limits/"><span>Previous</span>MAGI&#x27;s limits</a><a class="hb-pager__next" href="/handbook/reference/magi-code/"><span>Next</span>magi-code</a></nav>
     </div>
   </div>
 </section>

@@ -121,10 +121,13 @@
 </li>
 <li><a href="/handbook/machine/power/" aria-current="page">Power</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#the-power-profile">The power profile</a></li>
 <li><a href="#where-saver-caps-the-clock">Where saver caps the clock</a></li>
 <li><a href="#idle-cores">Idle cores</a></li>
 <li><a href="#while-something-moves-on-screen">While something moves on screen</a></li>
+<li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/recovery/">Recovery</a>
@@ -135,7 +138,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -149,12 +152,43 @@
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
 </li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">Power</h1>
 <p>How the machine spends power: one power profile that the kernel and every Nerv service follow, cores that sleep as deeply as the next wake-up allows, and a desktop that keeps the fast cores quick to wake only while something moves on screen. On an N1X laptop at an idle desktop on battery, Nerv draws the same power as the kernel's default settings and hands work between programs eight to eleven times faster.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what the power profile does, and how to set it by hand</li>
+<li>where <code>saver</code> caps each kind of core, and what that saves</li>
+<li>how idle cores choose how deeply to sleep</li>
+<li>how the desktop keeps frames on time while something moves, and how a program can do the same</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how to become root: <a href="/handbook/machine/the-first-hour/#becoming-root">The first hour</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>How much power a machine draws is decided in many places at once: the kernel's choice of clock, how deeply idle cores sleep, the firmware's fan and power modes. Left to themselves they disagree, so Nerv gives them one setting to follow, the power profile, which follows the power source.</p>
+<p>Saving power usually costs responsiveness, because a core asleep deep enough to save power is slow to wake. Nerv saves power where nobody is waiting, and stays quick where someone is: idle cores sleep as deeply as their recent wake-ups allow, and while something moves on screen, the cores that draw it stay ready.</p>
 <h2 id="the-power-profile" class="section-title">The power profile</h2>
 <p>The machine has one power profile, and everything that changes how much power it uses follows it. On battery the profile is <code>saver</code>, on mains <code>balanced</code>, and it changes the moment the power source does. A machine without a battery stays <code>balanced</code>.</p>
 <pre class="term term__body">$ power
@@ -202,7 +236,7 @@ $ doas power auto</pre>
 <p>Most of the time most cores have nothing to do, and how they sleep decides the battery. Two things set it.</p>
 <p><strong>The kernel is tickless.</strong> A core with nothing to run stops its timer tick and sleeps until something actually needs it. It is not woken a thousand times a second to find nothing to do.</p>
 <p><strong>Each sleep is as deep as the next wake-up allows.</strong> A core can doze, waking in microseconds, or power down further, saving more but taking longer to come back. Choosing between them is a guess about how long the core will stay idle. Nerv makes that guess from how this core was actually woken recently, by timers and by other work alike. The kernel's default guesses mainly from the next timer, and on a tickless machine much of what wakes a core is not a timer: a program handing work to another, such as a frame passing from the compositor to the GPU. Guessing from timers alone puts cores too deep for those hand-offs, and every one of them then waits for the core to power back up.</p>
-<p>On an N1X laptop at an idle desktop on battery, 2026-11-19, one hand-off from one process to another:</p>
+<p>On an N1X laptop at an idle desktop on battery, one hand-off from one process to another:</p>
 <div class="table-scroll">
 <table class="data">
 <thead><tr>
@@ -251,6 +285,28 @@ teo</pre>
 </table>
 </div>
 <p>0.6 W, paid only while something moves, buys a worst case fifteen times shorter.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>power</code></td><td>says which profile is in force, and why</td>
+</tr>
+<tr>
+<td><code>doas power PROFILE</code></td><td>sets <code>performance</code>, <code>balanced</code> or <code>saver</code> until the power source next changes</td>
+</tr>
+<tr>
+<td><code>doas power auto</code></td><td>hands the choice back to the power source</td>
+</tr>
+<tr>
+<td><code>power hold -- PROGRAM</code></td><td>keeps the fast cores quick to wake while the program runs</td>
+</tr>
+</tbody>
+</table>
+</div>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/firmware/"><span>Previous</span>Firmware</a><a class="hb-pager__next" href="/handbook/machine/recovery/"><span>Next</span>Recovery</a></nav>
     </div>

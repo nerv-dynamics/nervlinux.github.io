@@ -129,7 +129,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -142,6 +142,22 @@
 <li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
 </details></nav>
@@ -160,7 +176,7 @@
 <li><a href="/handbook/machine/software/">Software</a><p>Installing and removing programs with dnf: Nerv&#x27;s own packages and the whole of Fedora&#x27;s, the three kinds of package and what each allows, the stable and testing channels, where a package&#x27;s settings live, and what happens to a package you install or a file you change once an update is waiting for its reboot.</p></li>
 <li><a href="/handbook/machine/gaming/">Gaming</a><p>Steam, titles built for x86, and borrowing a faster GPU from across the room.</p></li>
 <li><a href="/handbook/machine/containers/">Containers</a><p>Running containers with podman, as yourself and without root: what every container gets by default, Nerv&#x27;s two base images and how they arrive, building on them, time zones in a container, running a container as a service, tools that expect Docker, which registries a machine pulls from and how to allow one, Fedora&#x27;s images, and the GPU inside a container.</p></li>
-<li><a href="/handbook/machine/building-your-own/">Building your own</a><p>Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up.</p></li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a><p>Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up. Nerv is built with the same tools this chapter describes, so what you build is made the way the machine itself is: in a clean build root, with the same hardened flags, signed and served from a host you run.</p></li>
 </ol>
 <h2 class="section-title">AI and the GPU</h2><ol class="hb-toc">
 <li><a href="/handbook/machine/compute-fabric/">The GPU</a><p>How every program on a Nerv machine reaches a GPU: through axon, one boundary that answers for the GPU here and for any GPU in your fleet, knows who is using it, and keeps a driver fault inside the program that caused it. axon is also the program that shows you all of it, live.</p></li>
@@ -169,7 +185,7 @@
 <li><a href="/handbook/machine/experiments/">Experiments</a><p>How to measure a change on the machine so the result says what it was measured on, and how to keep a claim about the machine honest: nerv-run records a command with the machine it ran on, and balthasar keeps claims of a fixed set of shapes, each tried by the control its shape demands.</p></li>
 </ol>
 <h2 class="section-title">Many machines</h2><ol class="hb-toc">
-<li><a href="/handbook/machine/networking/">Networking</a><p>Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall and SSH.</p></li>
+<li><a href="/handbook/machine/networking/">Networking</a><p>Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall, SSH, and how connections are encrypted.</p></li>
 <li><a href="/handbook/machine/plexus/">Plexus</a><p>Reaching your machines from anywhere: an organisation whose root key only you hold, machines that join it with one code, and access that exists only where you grant it. plexus is the program you do it with, and nearly all of it happens in its console.</p></li>
 </ol>
 <h2 class="section-title">Updates and recovery</h2><ol class="hb-toc">
@@ -181,14 +197,23 @@
 <h2 class="section-title">Trust and memory</h2><ol class="hb-toc">
 <li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a><p>The people on a machine and how each proves who they are: accounts, the groups that grant the GPU, the desktop and root, security keys, the passwords you keep, and the disk&#x27;s passphrase.</p></li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a><p>What is verified between power-on and a prompt, what holds the machine to its rules once it is up, and precisely what all of that does not defend against.</p></li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a><p>MAGI, the machine&#x27;s own record: one service that keeps what Nerv&#x27;s programs record and the machine&#x27;s journal, knows which program wrote each record, shows any record changed after the fact, and knows where its record is complete.</p></li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a><p>MAGI is the machine&#x27;s own record: one service, magid, that keeps what Nerv&#x27;s programs record and the machine&#x27;s journal, knows which program wrote every record, keeps the answers to questions current as records arrive, and knows where its record is complete. This chapter says what it keeps and how to read it; the chapters after it show how to write a record of your own, ask it questions, find things in it, and keep it safe.</p></li>
 <li><a href="/handbook/machine/the-journal/">The journal</a><p>The machine&#x27;s journal: what every service, the kernel and the initrd said, kept for every boot in MAGI, read with journalctl for the boot that is running and with magi journal for any boot at all, and how to go from a symptom to its cause with it.</p></li>
 </ol>
 <h2 class="section-title">Reference</h2><ol class="hb-toc">
 <li><a href="/handbook/reference/yui/">yui</a><p>Everything yui does, for when Agents is not enough: the files it reads, its commands for scripts, the rules a machine can set, and the tools, plugins, servers and channels an agent can be given. The chapter is where to start; this page is where to look something up.</p></li>
 <li><a href="/handbook/reference/magi-contract/">What MAGI promises</a><p>What an answer from magid means for the record it was about: when it is kept, what a crash, a power cut, a redaction, a retirement, a backup or a move to another store does to it, and every case in which something kept is lost or something less is known. What the machine remembers is the chapter on using MAGI; MAGI&#x27;s limits has the sizes and rates, and The MAGI store format the bytes on disk.</p></li>
-<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a><p>The sizes, counts and rates MAGI holds to, and everything it refuses, with what it says when it does. A limit here is a promise too: what is under it is taken, and what is over it is refused before anything is written, never cut short. What MAGI promises says what is kept; What the machine remembers is the chapter on using it.</p></li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a><p>The sizes, counts and rates MAGI holds to, and everything it refuses, with what it says when it does. A limit here is a promise too: what is under it is taken, and what is over it is refused before anything is written, never cut short. What MAGI promises says what is kept; The machine&#x27;s record is the chapter on using it.</p></li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a><p>This page specifies format 1 of a MAGI store, the files MAGI&#x27;s engine keeps on disk for each store, byte by byte: every file, every encoding, every hash with its exact key, every catalogue entry, and what a reader must refuse. Format 1 is frozen, and the page is written for someone building a reader or a verifier of a store without MAGI&#x27;s code. What MAGI promises says what the format guarantees a program, and MAGI&#x27;s limits has the sizes it holds to.</p></li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a><p>Everything magi-code does: reading a source tree into a MAGI store, asking where a name is defined and called, reading the tree again with new rules beside the facts you are reading, withdrawing a file&#x27;s facts, and following calls across trees. What the machine remembers is the chapter on MAGI itself.</p></li>
+</ol>
+<h2 class="section-title">More</h2><ol class="hb-toc">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a><p>A question you ask MAGI once and then read for as long as you like: which jobs are due, which units failed in each of the last three boots, how many times each one failed in every five seconds. It is a view, kept current by magid in the same batch as the records it reads, so its answer is never behind them and costs what the answer is, not what the history is. Every answer also says where it is complete, and a unit can start the moment an answer holds a row.</p></li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a><p>Keeping a MAGI store safe, and taking things out of it on purpose: backing a store up while programs go on writing it, putting a backup back, taking everything out as plain files and making a store from them again, checking a store with no daemon, removing a record that should never have been kept, and ending a stream nothing writes any more so its space comes back.</p></li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a><p>Finding records in MAGI by what they say, by how near their meaning lies to a question, and by what they connect to: searching a history by its words, retrieving passages of your documents, and asking a source tree what calls a function and what it calls. Every answer is exact as of the moment it is asked, says why each record was found, and never returns a record that was redacted.</p></li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a><p>What the machine&#x27;s record does, measured: how many durable writes it takes from many programs at once, how soon a program hears that an answer changed, what keeping answers current costs a write, and how quickly it finds records by their words, by a vector and by what they connect to. Every figure here is stated with the machine, the size and the durability it was measured at, and this chapter shows how to measure the first ones on your own machine.</p></li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a><p>How a program of yours, or a script, keeps its record in MAGI instead of a file of its own: declaring the shape of its records, declaring the streams it writes, writing them, and choosing how durable each write is before it is answered. What it gets for that is a record only it can write, kept whole across a crash, readable by any program you allow, and ready for questions that stay answered.</p></li>
+<li><a href="/handbook/reference/casper/">Casper</a><p>Casper is the part of MAGI that asks a model: it reads your documents and proposes what they state, in words you declare, about things your machine already records. Everything else in MAGI works without it, and removing it changes nothing else. This page is how to use it; What the machine remembers is where MAGI starts.</p></li>
 </ol>
       </div>
       

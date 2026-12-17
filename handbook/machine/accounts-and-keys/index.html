@@ -127,17 +127,20 @@
 <p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/accounts-and-keys/" aria-current="page">Accounts and keys</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#your-account">Your account</a></li>
 <li><a href="#adding-a-person">Adding a person</a></li>
 <li><a href="#groups">Groups</a></li>
 <li><a href="#security-keys">Security keys</a></li>
 <li><a href="#passwords-you-keep">Passwords you keep</a></li>
 <li><a href="#the-disk-passphrase">The disk passphrase</a></li>
+<li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -151,12 +154,44 @@
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
 </li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">Accounts and keys</h1>
 <p>The people on a machine and how each proves who they are: accounts, the groups that grant the GPU, the desktop and root, security keys, the passwords you keep, and the disk's passphrase.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what the account the installer made can do</li>
+<li>how to add and remove a person, and which groups to give them</li>
+<li>how a security key stands in for your password, and holds your SSH key</li>
+<li>how to keep passwords and SSH keys in Proton Pass</li>
+<li>how to change the disk's passphrase, or add a second one</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how to become root: <a href="/handbook/machine/the-first-hour/#becoming-root">The first hour</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>Each group on the machine grants one thing, and says what it is: <code>wheel</code> runs the machine, <code>seat</code> starts a desktop, <code>video</code> uses the GPU. A person gets what their groups name and nothing else, and the devices a desktop needs are handed to the session rather than granted to the person.</p>
+<p>Proving who you are is best done with something you hold. A security key answers <code>doas</code> with a touch and keeps your SSH key where it cannot be copied, and a password remains for the console and for when the key is not there.</p>
 <h2 id="your-account" class="section-title">Your account</h2>
 <p>The installer makes one account: yours, with <code>fish</code> as its shell, in the groups <code>wheel</code>, <code>seat</code> and <code>video</code>, and with the SSH keys you gave it in <code>~/.ssh/authorized_keys</code>. That is everything an operator needs: <a href="/handbook/machine/the-first-hour/#becoming-root">becoming root</a>, a desktop, and the GPU.</p>
 <h2 id="adding-a-person" class="section-title">Adding a person</h2>
@@ -208,6 +243,37 @@ $ pass-cli login</pre>
 <pre class="term term__body">$ lsblk -o NAME,FSTYPE | grep crypto_LUKS
 $ doas cryptsetup luksChangeKey /dev/nvme0n1p2</pre>
 <p><code>doas cryptsetup luksAddKey /dev/nvme0n1p2</code> adds a second passphrase beside the first, for a second person who may need to unlock the machine. Neither touches the TPM's own way in.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>doas useradd --create-home --shell /usr/bin/fish --groups GROUPS NAME</code></td><td>adds a person</td>
+</tr>
+<tr>
+<td><code>doas userdel --remove NAME</code></td><td>removes a person and their home</td>
+</tr>
+<tr>
+<td><code>doas usermod -aG GROUP NAME</code></td><td>adds a person to a group, from their next login</td>
+</tr>
+<tr>
+<td><code>pamu2fcfg &gt;&gt; ~/.config/Yubico/u2f_keys</code></td><td>registers a security key for <code>doas</code></td>
+</tr>
+<tr>
+<td><code>ssh-keygen -t ed25519-sk</code></td><td>makes an SSH key that lives on a security key</td>
+</tr>
+<tr>
+<td><code>doas cryptsetup luksChangeKey PARTITION</code></td><td>changes the disk's passphrase</td>
+</tr>
+<tr>
+<td><code>doas cryptsetup luksAddKey PARTITION</code></td><td>adds a second passphrase</td>
+</tr>
+</tbody>
+</table>
+</div>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/recovery/"><span>Previous</span>Recovery</a><a class="hb-pager__next" href="/handbook/machine/chain-of-trust/"><span>Next</span>The chain of trust</a></nav>
     </div>

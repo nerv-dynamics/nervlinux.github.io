@@ -42,7 +42,7 @@ A chapter marked *(stub)* is an outline, and the website skips it until it is wr
 
 | | |
 | --- | --- |
-| [**Networking**](machine/networking.md) | Wired and Wi-Fi, names, WireGuard, the firewall and SSH. *(old shape)* |
+| [**Networking**](machine/networking.md) | Wired and Wi-Fi, names, WireGuard, the firewall, SSH, and how connections are encrypted. *(old shape)* |
 | [**Plexus**](machine/plexus.md) | Reaching your machines from anywhere: an organisation whose root only you hold, machines that join with one code, the fleet network, grants and relays. |
 
 ## Part V — Updates and recovery
@@ -60,19 +60,26 @@ A chapter marked *(stub)* is an outline, and the website skips it until it is wr
 | --- | --- |
 | [**Accounts and keys**](machine/accounts-and-keys.md) | The people on a machine, groups, security keys, and the passwords you keep. *(old shape)* |
 | [**Security**](machine/chain-of-trust.md) | What is verified between power-on and a prompt, and precisely what that does not defend against. *(old shape)* |
-| [**The machine's record**](machine/what-the-machine-remembers.md) | MAGI: why the machine keeps a record of its own, who may write what, the journal it keeps, and how to read it. *(old shape)* |
+| [**The machine's record**](machine/what-the-machine-remembers.md) | MAGI: one service that keeps what every program records, knows who wrote each record and where the record is complete; its stores, streams and views, and reading them from the dashboard. |
+| [**Keeping a program's record**](machine/keeping-a-record.md) | Types and streams, writing from a script, writing only if nothing else did, retries that are harmless, and how durable a write is when it is answered. |
+| [**Answers that stay current**](machine/answers-that-stay-current.md) | Views: a question declared once and kept current with every write, read boot by boot, followed to its records, with where it is complete, and starting a unit when it holds a row. |
+| [**Finding things**](machine/finding-things.md) | Searching a history by its words, retrieving passages by words and vectors, the GPU, and asking a source tree what calls what. |
 | [**The journal**](machine/the-journal.md) | What every service, the kernel and the initrd said, kept for every boot in MAGI, read for any boot, even with magid broken, and how to go from a symptom to its cause. |
+| [**Backup, redaction and retirement**](machine/backup-and-redaction.md) | A store backed up while it is written, put back, exported and imported, checked with nothing running; a record removed from everything that read it; a stream ended. |
+| [**How fast MAGI is**](machine/how-fast-magi-is.md) | What the machine's record does on a GB10 workstation, measured, with the conditions of each figure. |
 | [**Your files**](machine/yours-and-not-yours.md) | Seele: your work, rebuildable residue and unexplained bytes, and what follows you to the next machine. *(stub)* |
 
 ## Part VII — Reference
 
 | | |
 | --- | --- |
+| [**Casper**](reference/casper.md) | What a model may add to MAGI: facts read from your documents in words you declare, claims and identities proposed for you to adopt, and what removing it leaves. |
 | [**yui**](reference/yui.md) | Everything yui does that the Agents chapter leaves out: scripts, the board, the sandbox in full, the approver, the machine's policy, secrets and brokers, plugins, MCP servers, Telegram. |
 | **The other programs** | One page for each of Nerv's own programs — cage, axon, plexus, S2, magi, geofront — with its screen, its keys and its commands. Planned; until then, `<tool> --help` lists every flag and `tldr <tool>` the commands you use most. |
 | [**What MAGI promises**](reference/magi-contract.md) | What an answer from magid means for a record: durability at each level, crashes and power cuts, redaction, retirement, backup, export, updates and rollbacks, and every case in which something kept is lost. |
 | [**MAGI's limits**](reference/magi-limits.md) | The sizes, counts and rates a store holds to, and what it refuses. |
 | [**The MAGI store format**](reference/magi-format.md) | Format 1, frozen: every byte of a store, enough to read and verify one without MAGI. |
+| [**magi-code**](reference/magi-code.md) | Reading a source tree into MAGI: where every name is defined and called, new rules read beside the old, and calls followed across trees. |
 | **Glossary** | Slot, generation, grant, stream and the other words the handbook uses before the chapter that explains them. Planned. |
 | [**Lineage**](machine/lineage.md) | Where Nerv's ideas came from — Unix, Plan 9, the BSDs, Arch, NixOS, Fedora, musl, id Software — and what each gave it. *(stub)* |
 
@@ -93,7 +100,7 @@ Each chapter moves to the shape in its own change, in this order: the chapters w
 5. The first hour, with what is not about the first hour moved to the parts it belongs to
 6. Games, with nQuake as one section of its own
 7. AI development (S2), once its screen can be captured
-8. The machine's record (MAGI), once its screen can be captured
+8. The machine's record (MAGI), with what it covered split into the chapters after it — done
 9. The rest, in table order
 
 When a chapter's file is renamed to match its title, the website keeps a page at the old address that sends the reader on.

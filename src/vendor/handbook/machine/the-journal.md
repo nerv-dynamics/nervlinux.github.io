@@ -90,10 +90,10 @@ shows the processors, memory, disks, network and the GPU in one screen. `procs` 
 The store is read from its files, with no magid:
 
 ```
-$ doas magi journal --store /var/lib/magi/stores/0 -b -1 -p err
+$ doas magi journal --store /var/lib/magi/stores/system -b -1 -p err
 ```
 
-Whatever magid did not take before it broke is in the spool, `/var/lib/magi-journal`, as journald's own export format, a text file `grep` reads; magid takes it in first when it runs again. A boot of another slot is in that slot's own store: `--store` names that slot's `var/lib/magi/stores/0`.
+Whatever magid did not take before it broke is in the spool, `/var/lib/magi-journal`, as journald's own export format, a text file `grep` reads; magid takes it in first when it runs again. A boot of another slot is in that slot's own store: `--store` names that slot's `var/lib/magi/stores/system`.
 
 ## Checking the journal against journald
 

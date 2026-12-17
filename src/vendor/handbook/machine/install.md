@@ -65,7 +65,7 @@ A dashboard opens. Its header shows the two ways a target can reach it, over IPv
 │  A machine joins this fleet by netbooting from the address above.  │
 │  Nothing is written to any machine until you say so.               │
 └────────────────────────────────────────────────────────────────────┘
-  ↑↓ select   ⏎ configure   r reboot   s settings   q quit
+  ↑↓ select · enter configure · r reboot · s settings · q quit
 ```
 
 ### From Windows
@@ -155,7 +155,7 @@ Press `⏎` on the machine. The pane shows what the machine reported about itsel
 │ keymap      us                                                     │
 │ subvol      @nerv                                                  │
 └────────────────────────────────────────────────────────────────────┘
-  ↑↓ field   ⏎ edit/toggle   i INSTALL   esc back
+  ↑↓ field · enter edit/toggle · i INSTALL · esc back
 ```
 
 Set at least a **hostname** and an **account**: a user with a password, an SSH key, or both. An account with neither is refused, because nobody could log into the machine.
@@ -273,7 +273,7 @@ The dashboard's keys:
 | key | what it does |
 | --- | --- |
 | `↑` `↓` | selects a machine, or a field in the configure pane |
-| `⏎` | configures the selected machine, or edits or toggles a field |
+| `enter` | configures the selected machine, or edits or toggles a field |
 | `i` | installs, in the configure pane: the only step that writes to the disk |
 | `r` | reboots the selected machine into what was installed |
 | `s` | opens the settings: the profile and the upstream |

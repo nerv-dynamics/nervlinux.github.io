@@ -129,7 +129,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/" aria-current="page">The journal</a>
 <ol class="hb-nav__sections">
@@ -156,6 +156,22 @@
 <li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
 </details></nav>
@@ -217,8 +233,8 @@ $ journalctl -b -u myservice</pre>
 <p>shows the processors, memory, disks, network and the GPU in one screen. <code>procs</code> sorts processes, <code>dust</code> shows where the disk went, and <code>axon</code> shows who is using the GPU, here and across the fleet. A program that is waiting on memory rather than computing shows as pressure: <code>cat /proc/pressure/memory</code>.</p>
 <h2 id="when-magid-is-broken" class="section-title">When magid is broken</h2>
 <p>The store is read from its files, with no magid:</p>
-<pre class="term term__body">$ doas magi journal --store /var/lib/magi/stores/0 -b -1 -p err</pre>
-<p>Whatever magid did not take before it broke is in the spool, <code>/var/lib/magi-journal</code>, as journald's own export format, a text file <code>grep</code> reads; magid takes it in first when it runs again. A boot of another slot is in that slot's own store: <code>--store</code> names that slot's <code>var/lib/magi/stores/0</code>.</p>
+<pre class="term term__body">$ doas magi journal --store /var/lib/magi/stores/system -b -1 -p err</pre>
+<p>Whatever magid did not take before it broke is in the spool, <code>/var/lib/magi-journal</code>, as journald's own export format, a text file <code>grep</code> reads; magid takes it in first when it runs again. A boot of another slot is in that slot's own store: <code>--store</code> names that slot's <code>var/lib/magi/stores/system</code>.</p>
 <h2 id="checking-the-journal-against-journald" class="section-title">Checking the journal against journald</h2>
 <p><code>--compare</code> takes entries in journald's export format and says which of them MAGI does not hold, or holds otherwise. For the boot that is running:</p>
 <pre class="term term__body">$ doas journalctl -D /run/log/journal -o export &gt; /tmp/now.export
@@ -267,7 +283,7 @@ every one of 10000 entries is in MAGI, as journald holds it</pre>
 </div>
 <p>Every option is in <code>magi --help</code> and <code>tldr magi</code>.</p>
       </div>
-      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/what-the-machine-remembers/"><span>Previous</span>What the machine remembers</a><a class="hb-pager__next" href="/handbook/reference/yui/"><span>Next</span>yui</a></nav>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/what-the-machine-remembers/"><span>Previous</span>The machine&#x27;s record</a><a class="hb-pager__next" href="/handbook/reference/yui/"><span>Next</span>yui</a></nav>
     </div>
   </div>
 </section>

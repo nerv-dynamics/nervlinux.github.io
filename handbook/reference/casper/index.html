@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nerv Linux — Casper</title>
+<meta name="description" content="Casper is the part of MAGI that asks a model: it reads your documents and proposes what they state, in words you declare, about things your machine already records. Everything else in MAGI works without it, and removing it changes nothing else. This page is how to use it; What the machine remembers is where MAGI starts.">
+<link rel="canonical" href="https://nervlinux.org/handbook/reference/casper/">
+<meta property="og:title" content="Nerv Linux — Casper">
+<meta property="og:description" content="Casper is the part of MAGI that asks a model: it reads your documents and proposes what they state, in words you declare, about things your machine already records. Everything else in MAGI works without it, and removing it changes nothing else. This page is how to use it; What the machine remembers is where MAGI starts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nervlinux.org/handbook/reference/casper/">
+<link rel="icon" href="/assets/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/nerv-square.png">
+<link rel="preload" href="/fonts/ashinoko-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/palette.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nerv-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__brand" href="/" aria-label="Nerv Linux — home">
+      <img class="logo" src="/assets/nerv-wordmark.png" alt="Nerv Linux" width="600" height="149">
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <div class="masthead__links" id="primary-links">
+      <a href="/system/">System</a>
+      <a href="/desktop/">Desktop</a>
+      <a href="/enterprise/">Enterprise</a>
+      <a href="/community/">Community</a>
+      <a href="/handbook/" aria-current="page">Handbook</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a8.7 8.7 0 1 0 11.3 11.3Z"/>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4"/>
+            <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+          </g>
+        </svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" type="button"
+              aria-label="Menu" aria-expanded="false" aria-controls="primary-links">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path class="menu-toggle__open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="menu-toggle__close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section section--head">
+  <div class="wrap hb">
+    <nav class="hb-nav" aria-label="Handbook">
+<details class="hb-nav__box" open>
+<summary class="hb-nav__summary">Contents</summary>
+<a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
+</li>
+<li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
+</li>
+<li><a href="/handbook/machine/install/">Install</a>
+</li>
+<li><a href="/handbook/machine/the-first-hour/">The first hour</a>
+</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/desktop/">The desktop</a>
+</li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
+</ol>
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/compute-fabric/">The GPU</a>
+</li>
+<li><a href="/handbook/machine/ai-development/">AI development</a>
+</li>
+<li><a href="/handbook/machine/agents/">Agents</a>
+</li>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
+</li>
+</ol>
+<p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/networking/">Networking</a>
+</li>
+<li><a href="/handbook/machine/plexus/">Plexus</a>
+</li>
+</ol>
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
+<li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
+</li>
+</ol>
+<p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
+<li><a href="/handbook/reference/yui/">yui</a>
+</li>
+<li><a href="/handbook/reference/magi-contract/">What MAGI promises</a>
+</li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
+</li>
+<li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/" aria-current="page">Casper</a>
+<ol class="hb-nav__sections">
+<li><a href="#what-it-promises">What it promises</a></li>
+<li><a href="#installing-it">Installing it</a></li>
+<li><a href="#adding-a-model">Adding a model</a></li>
+<li><a href="#declaring-a-vocabulary">Declaring a vocabulary</a></li>
+<li><a href="#reading-documents">Reading documents</a></li>
+<li><a href="#proposed-claims-and-identities">Proposed claims and identities</a></li>
+<li><a href="#a-new-model-or-a-new-vocabulary">A new model, or a new vocabulary</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</li>
+</ol>
+</details></nav>
+    <div class="hb__main">
+      <div class="essay">
+<h1 class="page-title">Casper</h1>
+<p>Casper is the part of MAGI that asks a model: it reads your documents and proposes what they state, in words you declare, about things your machine already records. Everything else in MAGI works without it, and removing it changes nothing else. This page is how to use it; <a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a> is where MAGI starts.</p>
+<h2 id="what-it-promises" class="section-title">What it promises</h2>
+<ul class="list">
+<li><strong>A model's answer is kept as it was given.</strong> Each answer is a record in <code>casper/raw</code>, with the question it answers, and a question that has an answer is never asked again. Run Casper over the same documents a second time and it asks nothing.</li>
+<li><strong>What Casper makes, it makes from those answers alone.</strong> Facts, proposed claims and proposed identities are made by a program that asks no model, so a better version of that program, or a new vocabulary's reading of answers already kept, costs no model time.</li>
+<li><strong>Nothing it writes is the machine's own word.</strong> Every stream it writes is marked <em>inferred</em>. A proposed claim waits for you to adopt it with <code>balthasar claim --from</code>; a proposed identity waits for your <code>magi same … yes</code>. Casper cannot write either.</li>
+<li><strong>Only words you declared.</strong> A model is held to your vocabulary while it answers, and every fact must name things a program on your machine already records: a function or a file of a tree <code>magi-code</code> read. Anything else is refused, and counted.</li>
+<li><strong>Only a model that keeps to the vocabulary while it answers.</strong> Casper checks this itself when you add a model, and again on every answer.</li>
+<li><strong>Removing it changes nothing else.</strong> <code>doas dnf remove nerv-casper</code> leaves <code>magi-code</code>, the journal, <code>magi search</code> and <code>magi reach</code> as they were, and what Casper made stays readable. <code>doas dnf install nerv-casper</code> brings it back with nothing asked or made again.</li>
+</ul>
+<h2 id="installing-it" class="section-title">Installing it</h2>
+<p>No profile installs Casper; a machine has it when you ask for it:</p>
+<pre class="term term__body">$ doas dnf install nerv-casper</pre>
+<h2 id="adding-a-model" class="section-title">Adding a model</h2>
+<p>A model is the files it is made of. Give Casper the <code>sha256sum</code> of every file in its directory, wherever the model is served from, and the endpoint that serves it:</p>
+<pre class="term term__body">$ ssh models 'cd ~/models/Qwen3.8-27B &amp;&amp; sha256sum *' &gt; qwen.manifest
+$ casper model add qwen --endpoint http://192.168.7.25:18020/v1 --served qwen3.8-27b --manifest qwen.manifest
+qwen is model 2d69666c0a6b, 17 files at http://192.168.7.25:18020/v1; its endpoint constrains decoding to a schema: the probe answered {"predicate": "requires"}</pre>
+<p>The endpoint is any server that speaks OpenAI's API and holds its answers to a JSON schema (<code>response_format</code>); vLLM does. A key the endpoint needs goes in <code>~/.config/casper/keys/HOST:PORT</code>, readable by you alone. S2 does not yet hold its answers to a schema, and Casper does not ask a model served by it.</p>
+<h2 id="declaring-a-vocabulary" class="section-title">Declaring a vocabulary</h2>
+<p>A vocabulary says what kinds of thing a fact may be about and how they relate. Each kind is found among what a program on the machine records: <code>code-name</code> is a name a tree defines, <code>code-file</code> a file it holds, in the trees <code>magi-code</code> read, tried in the order given. A predicate may name a check, which <code>casper check</code> holds its facts to:</p>
+<pre class="term term__body">kind function code-name code/nerv-linux/ code/axon/ -- a function, method or type, as the code names it
+kind file code-file code/nerv-linux/ code/axon/ -- a source file, by its name or path
+predicate defined-in function file check=defines -- the passage says the function is defined in the file
+predicate calls function function check=calls -- the passage says the first function calls the second</pre>
+<pre class="term term__body">$ casper vocab add code code.vocab
+vocabulary code 734409385522: 2 kinds, 2 predicates (declared; the next extract asks its questions)</pre>
+<h2 id="reading-documents" class="section-title">Reading documents</h2>
+<p><code>casper extract</code> reads the Markdown under each path, cuts it into passages, and asks the model about each passage it has not asked about before. <code>--jobs N</code> keeps N questions in flight:</p>
+<pre class="term term__body">$ casper extract --jobs 4 ~/notes ~/Code/nerv-linux/handbook
+57 documents, 1397 passages, 1594 questions (1 effects to propose claims about); model qwen 2d69666c0a6b, vocabulary code 734409385522</pre>
+<p>It then prints what it asked, how long the model took, and what the answers made, and <code>casper check</code> holds each fact to what the code says. Run it again after editing a document and it asks only about the passages that changed; a document removed takes its facts with it.</p>
+<h2 id="proposed-claims-and-identities" class="section-title">Proposed claims and identities</h2>
+<p>Where <a href="/handbook/machine/experiments/">Experiments</a> has effects recorded, Casper also asks of each passage that names a setting which effect it says the setting is required for. A proposal is not a claim until you adopt it:</p>
+<pre class="term term__body">$ magi range casper/live/proposals
+$ balthasar claim --from casper/live/proposals 'setting-required-for(kernelcore=16G, context-creation-under-load)'</pre>
+<p>balthasar shows the claim and the passages it was read from, and asks before recording it as yours, unverified.</p>
+<p><code>casper same</code> asks, for each rule of <code>magi same code.same/</code>, which definition in one tree a name the other uses and defines nowhere is. A match goes among the proposals that <code>magi same code.same/ ask</code> shows, marked <code>candidate:casper:MODEL</code>, and joins nothing until you answer <code>yes</code>.</p>
+<h2 id="a-new-model-or-a-new-vocabulary" class="section-title">A new model, or a new vocabulary</h2>
+<p>What Casper makes is kept in two copies, and readers see one, <code>casper/live/</code>. A run with another model or another vocabulary makes the other copy beside it. <code>casper diff</code> shows what would change, and <code>casper promote</code> makes it the one readers see, all at once; <code>casper promote</code> again switches back. A new vocabulary asks its questions again; a new version of Casper reads the answers already kept, with no model.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>`casper model add NAME --endpoint URL --served ID --manifest FILE\</td><td>-`</td><td>a model, by its files, and whether its endpoint holds answers to a schema</td>
+</tr>
+<tr>
+<td><code>casper model list</code></td><td>the models</td>
+</tr>
+<tr>
+<td><code>casper vocab add NAME FILE</code></td><td>a vocabulary; the newest of a name is used</td>
+</tr>
+<tr>
+<td><code>casper extract [--jobs N] [--max N] PATH...</code></td><td>ask about every passage of the Markdown under PATH</td>
+</tr>
+<tr>
+<td><code>casper same</code></td><td>ask which definition a name used and defined nowhere is</td>
+</tr>
+<tr>
+<td><code>casper check</code></td><td>each fact held to what the code says</td>
+</tr>
+<tr>
+<td><code>casper status</code></td><td>the models, the answers kept, the two copies</td>
+</tr>
+<tr>
+<td><code>casper diff</code>, <code>casper promote</code></td><td>compare the copy beside the live one, and switch to it</td>
+</tr>
+<tr>
+<td><code>magi range casper/live/facts</code></td><td>the facts, each with the answers and passages it was read from</td>
+</tr>
+<tr>
+<td><code>balthasar claim --from casper/live/proposals CLAIM</code></td><td>adopt a proposed claim</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>--model</code> and <code>--vocab</code> choose another than the one added last. <code>tldr casper</code> has the commands you use most.</p>
+      </div>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/keeping-a-record/"><span>Previous</span>Keeping a program&#x27;s record</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__base">
+      <p>Copyright &copy; 2026 Nerv Dynamics AB. Nerv Linux is free software under the
+         Apache License 2.0. Software from other projects keeps its upstream licence. <a href="https://codeberg.org/nerv-dynamics/nerv-linux">Source on Codeberg</a>.</p>
+      <p class="footer__tm">NVIDIA, CUDA, DGX, Grace Blackwell, GB10 and GB300 are
+         trademarks of NVIDIA Corporation. Linux is a registered trademark of
+         Linus Torvalds. Nerv Linux is not affiliated with, endorsed by, or
+         sponsored by either.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    function label() {
+      var dark = root.getAttribute('data-theme') !== 'light';
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    label();
+    btn.addEventListener('click', function () {
+      // Dark is the default, so anything that isn't explicitly light is dark.
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('nerv-theme', next); } catch (e) {}
+      label();
+    });
+  })();
+  (function () {
+    // Phone menu: the nav links fold into a panel under the masthead.
+    var btn = document.getElementById('menu-toggle');
+    var head = btn.closest('.masthead');
+    btn.addEventListener('click', function () {
+      var open = head.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+  (function () {
+    // On phones a tapped diagram opens full screen, large, to pan and zoom.
+    var narrow = window.matchMedia('(max-width: 760px)');
+    function close(z) { z.remove(); document.body.classList.remove('has-zoom'); }
+    document.querySelectorAll('.diagram').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var svg = fig.querySelector('svg');
+        if (!narrow.matches || !svg) return;
+        var z = document.createElement('div');
+        z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Diagram');
+        z.appendChild(svg.cloneNode(true));
+        var b = document.createElement('button');
+        b.className = 'zoom__close'; b.type = 'button'; b.setAttribute('aria-label', 'Close');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        b.addEventListener('click', function () { close(z); });
+        z.appendChild(b);
+        document.body.appendChild(z); document.body.classList.add('has-zoom');
+        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(z); document.removeEventListener('keydown', esc); } });
+      });
+    });
+  })();
+  (function () {
+    // The handbook contents start folded on narrow screens, open on wide ones.
+    if (window.matchMedia('(max-width: 960px)').matches)
+      document.querySelectorAll('.hb-nav__box').forEach(function (d) { d.open = false; });
+  })();
+  (function () {
+    // Narrow tables read as stacked cards; each cell carries its column name.
+    document.querySelectorAll('table.data').forEach(function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i]) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+
+<script data-goatcounter="https://stats.nervlinux.org/count" async src="https://stats.nervlinux.org/count.js"></script>
+<script>
+  // Clicks worth counting, as GoatCounter events: downloads, mail to sales, links off the site, and copying the install command.
+  (function () {
+    function count(path, title) {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+    document.addEventListener('click', function (e) {
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { count('copy/' + copy.dataset.copy); return; }
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.protocol === 'mailto:') { count('mail/' + a.pathname); return; }
+      if (a.host === location.host) return;
+      if (a.host === 'repo.nervlinux.org') { count('download' + a.pathname); return; }
+      count('out/' + a.host + a.pathname);
+    });
+  })();
+</script>
+
+</body>
+</html>

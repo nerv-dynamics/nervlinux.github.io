@@ -1,6 +1,6 @@
 # MAGI's limits
 
-The sizes, counts and rates MAGI holds to, and everything it refuses, with what it says when it does. A limit here is a promise too: what is under it is taken, and what is over it is refused before anything is written, never cut short. [What MAGI promises](magi-contract.md) says what is kept; [What the machine remembers](../machine/what-the-machine-remembers.md) is the chapter on using it.
+The sizes, counts and rates MAGI holds to, and everything it refuses, with what it says when it does. A limit here is a promise too: what is under it is taken, and what is over it is refused before anything is written, never cut short. [What MAGI promises](magi-contract.md) says what is kept; [The machine's record](../machine/what-the-machine-remembers.md) is the chapter on using it.
 
 ## A store
 

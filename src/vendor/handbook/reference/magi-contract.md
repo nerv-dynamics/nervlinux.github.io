@@ -114,7 +114,7 @@ A name both define with nothing else in common stays two things, and is not aske
 
 ## Redaction
 
-[Removing something recorded by accident](../machine/what-the-machine-remembers.md#removing-something-recorded-by-accident) says what `magi redact` removes, and that the views over the stream no longer know the redacted record's instant. What else it costs, and what it cannot reach:
+[Removing something recorded by accident](../machine/backup-and-redaction.md#removing-something-recorded-by-accident) says what `magi redact` removes, and that the views over the stream no longer know the redacted record's instant. What else it costs, and what it cannot reach:
 
 - **The record's batch-mates leave the views too.** On a stream whose records take their time from their batch, the other records of that batch share the instant, so they are withdrawn from the views with it. They stay in the stream.
 - **A file's bytes go with the last record that names them.** Redacting every record that names bytes of a file taken in removes the file from the store before `magi redact` returns. While any other record still names it, it stays.
@@ -125,7 +125,7 @@ A name both define with nothing else in common stays two things, and is not aske
 
 ## Retirement
 
-[Ending a stream](../machine/what-the-machine-remembers.md#ending-a-stream) says how. The streams named are retired together, or none is. A stream `magi retire` ends is no stream: a program writing to it is told no stream has that name, a writer attached to it is detached and the store says it was retired, and a stream declared under the name afterwards is a new one, empty. A view another view reads is retired after that view, or with it, named before it.
+[Ending a stream](../machine/backup-and-redaction.md#ending-a-stream) says how. The streams named are retired together, or none is. A stream `magi retire` ends is no stream: a program writing to it is told no stream has that name, a writer attached to it is detached and the store says it was retired, and a stream declared under the name afterwards is a new one, empty. A view another view reads is retired after that view, or with it, named before it.
 
 - **The views over it know nothing of it from then on.** A view says it does not know wherever the retired stream was its source, rather than answer as if nothing had been there, and a view of a state stream loses the keys it took from it. Neither reads a new stream declared under the name. What a view of a history stream had already found stays in it, as when a stream's retention lets records go.
 
@@ -138,14 +138,14 @@ A name both define with nothing else in common stays two things, and is not aske
 
 ## Backup
 
-[Backing up a store](../machine/what-the-machine-remembers.md#backing-up-a-store) says how. A backup is the store at one moment, every record and key of it, verified before `magi backup` returns.
+[Backing up a store](../machine/backup-and-redaction.md#backing-up-a-store) says how. A backup is the store at one moment, every record and key of it, verified before `magi backup` returns.
 
 - **The indexes are not in it.** Searches, column scans and connections between records are built again from the copy when they are first asked, which takes the time building them takes.
 - **What happens after is not in it**, a redaction included: a redaction made after a backup does not reach the backup.
 
 ## Export and import
 
-[Taking the data out, and putting it in](../machine/what-the-machine-remembers.md#taking-the-data-out-and-putting-it-in) says how. An export holds every record, every key and every type exactly, floats to the bit; a store made again from it is the store it was to every reader, and its writers carry on where they were. What does not come across:
+[Taking the data out, and putting it in](../machine/backup-and-redaction.md#taking-the-data-out-and-putting-it-in) says how. An export holds every record, every key and every type exactly, floats to the bit; a store made again from it is the store it was to every reader, and its writers carry on where they were. What does not come across:
 
 - **A view's rows.** A view is declared again in the new store and built from the records the export holds, so what it had kept of records its sources had already let go is not in it. A view's id is new.
 - **The catalogue's length.** The new store's catalogue counts what the import itself wrote, one entry for each redaction repeated and each view declared again.
@@ -160,7 +160,7 @@ A name both define with nothing else in common stays two things, and is not aske
 
 ## The machine's journal
 
-[The machine's journal](../machine/what-the-machine-remembers.md#the-machines-journal) says what is kept of each entry. What is not:
+[The journal](../machine/the-journal.md#what-it-keeps) says what is kept of each entry. What is not:
 
 - **The text of an entry with no message id.** Who logged it, from which unit, at what priority and when are kept; its words are not.
 - **A field's value over 64 KiB**, such as a core dump. The entry records that the value was left out, and its length.

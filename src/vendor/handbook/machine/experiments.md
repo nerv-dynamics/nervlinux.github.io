@@ -75,6 +75,12 @@ setting-required-for(kernelcore=16G, context-creation-under-load) recorded, unve
 
 Recording a claim opens its first trial, on the machine it was recorded on, with the plan its shape derives. `--recheck-by YYYY-MM-DD` sets when it is due again, no later than its shape allows.
 
+A claim [Casper](../reference/casper.md) proposed from a document is adopted the same way, with `--from`: balthasar shows the claim and the passages it was read from, asks, and records it as yours, unverified, with where it was proposed.
+
+```
+$ balthasar claim --from casper/live/proposals 'setting-required-for(kernelcore=16G, context-creation-under-load)'
+```
+
 ## Running its trial
 
 ```
@@ -124,7 +130,7 @@ $ magi tail claim/trials
 
 ## Promoting a rebuilt tree
 
-A source tree read by new rules into the partition beside the live one ([The machine's record](what-the-machine-remembers.md#asking-about-your-source-code)) is promoted through a trial:
+A source tree read by new rules into the partition beside the live one ([magi-code](../reference/magi-code.md#new-rules-beside-the-old)) is promoted through a trial:
 
 ```
 $ balthasar promote --name nerv-linux
@@ -141,6 +147,7 @@ The standby partition is judged as `magi-code promote` judges it, the judgement 
 | `balthasar effect NAME --holds TEST [--given TEST] -- PROBE...` | record an effect |
 | `balthasar effects` | every effect |
 | `balthasar claim CLAIM [--recheck-by YYYY-MM-DD]` | record a claim and open its first trial |
+| `balthasar claim --from STREAM CLAIM [--yes]` | adopt a claim something proposed, as yours |
 | `balthasar claims` | every claim, its standing, when its falsifier last ran, when it is due |
 | `balthasar plan CLAIM` | a claim's open trial, and the runs that count so far |
 | `balthasar judge CLAIM` | close the open trial if its runs decide it |

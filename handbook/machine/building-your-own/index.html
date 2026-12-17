@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nerv Linux — Building your own</title>
-<meta name="description" content="Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up.">
+<meta name="description" content="Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up. Nerv is built with the same tools this chapter describes, so what you build is made the way the machine itself is: in a clean build root, with the same hardened flags, signed and served from a host you run.">
 <link rel="canonical" href="https://nervlinux.org/handbook/machine/building-your-own/">
 <meta property="og:title" content="Nerv Linux — Building your own">
-<meta property="og:description" content="Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up.">
+<meta property="og:description" content="Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up. Nerv is built with the same tools this chapter describes, so what you build is made the way the machine itself is: in a clean build root, with the same hardened flags, signed and served from a host you run.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nervlinux.org/handbook/machine/building-your-own/">
 <link rel="icon" href="/assets/favicon.png" sizes="32x32">
@@ -97,6 +97,7 @@
 </li>
 <li><a href="/handbook/machine/building-your-own/" aria-current="page">Building your own</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
 <li><a href="#not-ready-yet">Not ready yet</a></li>
 <li><a href="#packaging-a-program">Packaging a program</a></li>
 <li><a href="#a-repository-of-your-own">A repository of your own</a></li>
@@ -136,7 +137,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -150,12 +151,40 @@
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
 </li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">Building your own</h1>
-<p>Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up.</p>
+<p>Packaging software for your machine, a repository to serve it from, systems of your own, and owning the stack from the source up. Nerv is built with the same tools this chapter describes, so what you build is made the way the machine itself is: in a clean build root, with the same hardened flags, signed and served from a host you run.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>how a package is built, and what record each build leaves</li>
+<li>how a repository of your own serves packages and systems to your machines</li>
+<li>how a whole system is composed and published</li>
+<li>where Nerv's source is, and on what terms</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how packages are installed and updated: <a href="/handbook/machine/software/">Software</a></li>
+</ul>
 <h2 id="not-ready-yet" class="section-title">Not ready yet</h2>
 <p>The tools Nerv builds itself with ship in <code>nerv-dev</code>, and the repository server is ready to use. Building your own packages and systems with them is still shaped around Nerv's own build machines, and this chapter is written out in full once it is not. What follows is the shape of it.</p>
 <pre class="term term__body">$ doas dnf install nerv-dev</pre>

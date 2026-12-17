@@ -178,6 +178,10 @@ colors  doc  init.lua  lsp  lua
 
 Its plugins come with the system, already built, in `/usr/share/nvim/site/pack/nerv/opt/`, so the editor works offline from the first start and the plugins update with the rest of the machine. Plugins of your own can be added with `vim.pack.add()` in your `init.lua`.
 
+## Nerv's own full-screen programs
+
+yui, cage's dashboard, the installer's and MAGI's draw in Myelin on Myelin's own background, whatever your terminal's colours are, so each looks the same in any terminal and on the console. They are Myelin dark; `NERV_THEME=light` in the environment makes them Myelin light. What opens, changes or asks for you moves briefly as it does; `NERV_MOTION=off` stops that. A paste arrives whole, and a crash gives the terminal back as it found it.
+
 ## Where the defaults live, and how to change one
 
 | what | where |
@@ -300,7 +304,7 @@ machine smtp.example.org login you@example.org password …
 $ echo "The build finished." | mailx -s "build" you@example.org
 ```
 
-Without it, `mailx` asks for the password at the terminal. With the password in `~/.netrc`, scripts can send mail too, and `lp -m` mails you once a job has printed. `mailx` also reads mailboxes, Maildir folders and IMAP; `man mailx` covers all of it.
+Without it, `mailx` asks for the password at the terminal. With the password in `~/.netrc`, scripts can send mail too, and `lp -m` mails you once a job has printed. `mailx` also reads mailboxes, Maildir folders and IMAP.
 
 ## The machine keeps its last memory
 

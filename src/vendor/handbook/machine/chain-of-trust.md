@@ -2,6 +2,28 @@
 
 What is verified between power-on and a prompt, what holds the machine to its rules once it is up, and precisely what all of that does not defend against.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- what is checked at each step from power-on to a prompt, and by what
+- what the signed boot image holds, and whose keys sign it
+- when the TPM unlocks the disk, and when it asks for the passphrase instead
+- what holds the machine to its rules once it is up
+- how to use a trust root of your own
+- what all of this does not defend against
+
+Before reading it, you should know:
+
+- how the machine is installed: [Install](install.md)
+- what a slot is: [Updates and generations](generations.md)
+
+## Why it works this way
+
+Each step of a boot can only be as trustworthy as the one that checked it. Nerv makes every step check the next with keys that belong to this machine, made on it at install, rather than with a vendor's keys that sign everyone's software. The firmware boots only what this machine signed, and the TPM unlocks the disk only for a boot image this machine signed a policy for, so an image built anywhere else does not boot and does not unlock the disk.
+
+Once the system is up, the rules hold even for root: SELinux confines every process, and the kernel refuses unsigned code. And because a chain is only useful if you know where it ends, this chapter ends with what it does not defend against.
+
 ## From power-on to a prompt
 
 | step | what is checked | by |
@@ -60,3 +82,12 @@ Generations are signed by Nerv, and the installer checks each one against Nerv's
 - **Someone with your passphrase,** or with the fleet recovery key.
 - **Root on a running machine, beyond the policy.** SELinux limits what root's processes can reach, but an operator who is root can install software and change the system, which is what root is for.
 - **A mirror that holds back an update.** A mirror cannot forge a generation, since each one is signed, but it can withhold a newer one or offer an older one.
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `doas nerv-install secureboot` | shows the firmware's Secure Boot state and this machine's keys |
+| `doas nerv-install secureboot --enrol --yes` | enrols this machine's keys into the firmware |
+| `doas cage seal` | signs a slot's boot image with this machine's key |
+| `journalctl -g 'avc: +denied'` | lists what SELinux refused |

@@ -1,0 +1,94 @@
+# How fast MAGI is
+
+What the machine's record does, measured: how many durable writes it takes from many programs at once, how soon a program hears that an answer changed, what keeping answers current costs a write, and how quickly it finds records by their words, by a vector and by what they connect to. Every figure here is stated with the machine, the size and the durability it was measured at, and this chapter shows how to measure the first ones on your own machine.
+
+## Synopsis
+
+After reading this chapter, you will know:
+
+- what MAGI does on a GB10 workstation, for each kind of question it answers;
+- what each figure was measured at: the machine, the sizes, the durability;
+- why a store shared by every program is fast where a file per program is not;
+- how to measure many writers, and the GPU's searches, on your own machine.
+
+Before reading it, you should know:
+
+- what streams and views are, and how durable a write is when it is answered: [Keeping a program's record](keeping-a-record.md) and [Answers that stay current](answers-that-stay-current.md).
+
+## Why it works this way
+
+Four things in MAGI's design are where its speed comes from, and each is a consequence of one service writing every store.
+
+**Many writers share one sync.** A durable write is answered once it is on the disk, and the disk's sync is the expensive part. magid commits whatever has arrived together under one sync, so when many programs write at once, each pays a fraction of one. A program on its own pays one sync, about what the disk costs.
+
+**An answer moves by the difference.** A view is never computed again from the history. Each write changes each answer by what that write contributes, in the same batch, so keeping an answer costs a write what the write changes, and reading it costs the answer's size, however long the history behind it.
+
+**A change is pushed, not polled.** A program following an answer is sent each change as the batch that made it is kept. It hears sooner than any program asking on a timer, and spends nothing while nothing changes.
+
+**Searches read what they need.** A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, with the same answers to the bit.
+
+## The figures
+
+Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex-A725 cores, 128 GB of memory, ext4 on NVMe, the processes on the X925 cores. The GPU figures are from a second GB10 the same day, through axon. Each figure is the median of two or three runs, and every answer was checked against the records before it was timed.
+
+**Many programs writing at once.**
+
+| | |
+| --- | --- |
+| 64 programs each saving a 200-byte record, each answered once synced | 95,000 writes a second, p99 2.2 ms |
+| 64 programs each saving a 400-byte session turn, synced | 76,000 a second, p99 2.6 ms |
+| one program on its own, synced | 140 µs at the median, 1.07 times a bare sync of the same bytes on the same disk (measured 23 November 2026) |
+
+**Answers kept current.**
+
+| | |
+| --- | --- |
+| saving 200,000 records with three answers kept current, synced in batches of 1,024 | 2.5 µs a record, wall time |
+| a journal arriving at 20,000 entries a second with four answers kept, 2,000,000 entries behind it: from a failure's arrival to another program holding it | 0.34 ms at the median, 0.72 ms p99 |
+| which units failed in each of the last three boots, over 25 boots kept, and where that list is complete | 0.39 ms |
+
+**Finding things.**
+
+| | |
+| --- | --- |
+| the best 8 of 2,000,000 lines for a common word | 28 ms |
+| the same for a rare word | 0.03 ms |
+| taking a line in, its words indexed when first searched | 1.2 µs a line |
+| the 10 nearest of 1,000,000 vectors of 384 dimensions, exactly, one core | 15 ms |
+| the same on the GPU | 1.2 ms (NVFP4 codes), 1.8 ms (int8) |
+| the 10 nearest of 1,000,000 vectors of 1,024 dimensions, on the GPU | 2.5 ms (NVFP4), 4.1 ms (int8) |
+| what 1,000 functions call, two calls deep, in a call graph of 2,000,000 calls | 33 ms |
+
+**Recovery.** After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).
+
+## Measuring many writers on your machine
+
+`magi load` runs a seeded workload through magid into streams of its own, `load/…`, in your store, and says what it cost:
+
+```
+$ magi load --clients 64 --records 64000 --size 200 --durability group
+64000 records of 200 B in batches of 1, 64 clients, group: 131010 records/s; per call p50 474.7 us, p99 889.0 us
+```
+
+This one ran on a store in memory, so its syncs cost nothing; on your disk the figure is your disk's. `--clients 1` shows what one program pays, and `--durability sync` what a sync of its own costs. Afterwards, end the streams it made: `magi status` lists them, and `magi retire load/s1-0 load/s1-1 …` removes them ([Ending a stream](backup-and-redaction.md#ending-a-stream)).
+
+## Measuring the GPU on your machine
+
+Searches go to the GPU only once magid has measured, on this machine, from what size it is faster:
+
+```
+$ doas /usr/libexec/magid profile
+$ doas systemctl restart magid
+```
+
+The line it prints says, for a text search and for each code of a vector search, the size from which the GPU is used; `never` means the processors are faster at every size it tried. [Searching on the GPU](finding-things.md#searching-on-the-gpu) says when to measure again.
+
+## Reference
+
+| what it measures | command |
+| --- | --- |
+| many writers, one writer, each durability | `magi load [--clients N] [--records N] [--size B] [--batch N] [--durability D]` |
+| the same in this process, with no magid | `magi load --store DIR` |
+| where the GPU pays | `doas /usr/libexec/magid profile` |
+
+What an answer promises is in [What MAGI promises](../reference/magi-contract.md); the sizes and rates a store holds to are in [MAGI's limits](../reference/magi-limits.md).

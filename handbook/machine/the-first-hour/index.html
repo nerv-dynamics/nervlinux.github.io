@@ -95,6 +95,7 @@
 <li><a href="#the-prompt-history-and-jumping-about">The prompt, history and jumping about</a></li>
 <li><a href="#tmux">tmux</a></li>
 <li><a href="#the-editor">The editor</a></li>
+<li><a href="#nervs-own-full-screen-programs">Nerv's own full-screen programs</a></li>
 <li><a href="#where-the-defaults-live-and-how-to-change-one">Where the defaults live, and how to change one</a></li>
 <li><a href="#becoming-root">Becoming root</a></li>
 <li><a href="#swap">Swap</a></li>
@@ -150,7 +151,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -163,6 +164,22 @@
 <li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
 </details></nav>
@@ -365,6 +382,8 @@ $ axon --help              # the field list</pre>
 colors  doc  init.lua  lsp  lua</pre>
 <p><code>lsp/</code> holds one file per language server. The configuration is <strong>yours</strong>: it was copied, not linked, so edit it freely and nothing will overwrite it.</p>
 <p>Its plugins come with the system, already built, in <code>/usr/share/nvim/site/pack/nerv/opt/</code>, so the editor works offline from the first start and the plugins update with the rest of the machine. Plugins of your own can be added with <code>vim.pack.add()</code> in your <code>init.lua</code>.</p>
+<h2 id="nervs-own-full-screen-programs" class="section-title">Nerv's own full-screen programs</h2>
+<p>yui, cage's dashboard, the installer's and MAGI's draw in Myelin on Myelin's own background, whatever your terminal's colours are, so each looks the same in any terminal and on the console. They are Myelin dark; <code>NERV_THEME=light</code> in the environment makes them Myelin light. What opens, changes or asks for you moves briefly as it does; <code>NERV_MOTION=off</code> stops that. A paste arrives whole, and a crash gives the terminal back as it found it.</p>
 <h2 id="where-the-defaults-live-and-how-to-change-one" class="section-title">Where the defaults live, and how to change one</h2>
 <div class="table-scroll">
 <table class="data">
@@ -446,7 +465,7 @@ set netrc-lookup</pre>
 <p><code>netrc-lookup</code> takes the password from <code>~/.netrc</code>, which only you may read (<code>chmod 600</code>):</p>
 <pre class="term term__body">machine smtp.example.org login you@example.org password …</pre>
 <pre class="term term__body">$ echo "The build finished." | mailx -s "build" you@example.org</pre>
-<p>Without it, <code>mailx</code> asks for the password at the terminal. With the password in <code>~/.netrc</code>, scripts can send mail too, and <code>lp -m</code> mails you once a job has printed. <code>mailx</code> also reads mailboxes, Maildir folders and IMAP; <code>man mailx</code> covers all of it.</p>
+<p>Without it, <code>mailx</code> asks for the password at the terminal. With the password in <code>~/.netrc</code>, scripts can send mail too, and <code>lp -m</code> mails you once a job has printed. <code>mailx</code> also reads mailboxes, Maildir folders and IMAP.</p>
 <h2 id="the-machine-keeps-its-last-memory" class="section-title">The machine keeps its last memory</h2>
 <p>Everything you run shares one memory limit: your programs, and the GPU memory they use, whoever asked for it. On a GB10 the limit is 90% of the machine, so about 12 GiB is always left for the system itself — the kernel, logins, <code>ssh</code>, the journal. Past the limit, a GPU allocation fails with an ordinary out-of-memory error, which is what a full GPU says, and a program growing its own memory past it is stopped. You can always still log in and stop whatever asked.</p>
 <pre class="term term__body">$ systemctl show user.slice -p MemoryMax

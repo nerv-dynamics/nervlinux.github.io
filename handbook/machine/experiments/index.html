@@ -139,7 +139,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -152,6 +152,22 @@
 <li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
 </details></nav>
@@ -201,6 +217,8 @@
 <pre class="term term__body">$ balthasar claim 'setting-required-for(kernelcore=16G, context-creation-under-load)'
 setting-required-for(kernelcore=16G, context-creation-under-load) recorded, unverified, due again by 2027-02-21 13:46 UTC; trial 1 opened on this machine (balthasar plan shows it)</pre>
 <p>Recording a claim opens its first trial, on the machine it was recorded on, with the plan its shape derives. <code>--recheck-by YYYY-MM-DD</code> sets when it is due again, no later than its shape allows.</p>
+<p>A claim <a href="/handbook/reference/casper/">Casper</a> proposed from a document is adopted the same way, with <code>--from</code>: balthasar shows the claim and the passages it was read from, asks, and records it as yours, unverified, with where it was proposed.</p>
+<pre class="term term__body">$ balthasar claim --from casper/live/proposals 'setting-required-for(kernelcore=16G, context-creation-under-load)'</pre>
 <h2 id="running-its-trial" class="section-title">Running its trial</h2>
 <pre class="term term__body">$ balthasar plan 'setting-required-for(kernelcore=16G, context-creation-under-load)'</pre>
 <p>shows what the trial needs: the host, generation and kernel every run must be on, the command line they must share apart from the setting, the probe, the two arms, how many runs each needs, and how many reboots the trial costs. It also says which arm this boot is in, and the command for the next run:</p>
@@ -226,7 +244,7 @@ $ magi facts claim/pending
 $ magi tail claim/trials</pre>
 <p><code>claim/unverified</code> holds the claims no trial has decided, and <code>claim/pending</code> those with a trial open.</p>
 <h2 id="promoting-a-rebuilt-tree" class="section-title">Promoting a rebuilt tree</h2>
-<p>A source tree read by new rules into the partition beside the live one (<a href="/handbook/machine/what-the-machine-remembers/#asking-about-your-source-code">The machine's record</a>) is promoted through a trial:</p>
+<p>A source tree read by new rules into the partition beside the live one (<a href="/handbook/reference/magi-code/#new-rules-beside-the-old">magi-code</a>) is promoted through a trial:</p>
 <pre class="term term__body">$ balthasar promote --name nerv-linux</pre>
 <p>The standby partition is judged as <code>magi-code promote</code> judges it, the judgement is recorded in <code>balthasar/promotions</code> whether it holds or not, and only then is the partition promoted. <code>--force</code> promotes a partition that reads files worse than the live one, and the record says it was forced.</p>
 <h2 id="reference" class="section-title">Reference</h2>
@@ -250,6 +268,9 @@ $ magi tail claim/trials</pre>
 </tr>
 <tr>
 <td><code>balthasar claim CLAIM [--recheck-by YYYY-MM-DD]</code></td><td>record a claim and open its first trial</td>
+</tr>
+<tr>
+<td><code>balthasar claim --from STREAM CLAIM [--yes]</code></td><td>adopt a claim something proposed, as yours</td>
 </tr>
 <tr>
 <td><code>balthasar claims</code></td><td>every claim, its standing, when its falsifier last ran, when it is due</td>

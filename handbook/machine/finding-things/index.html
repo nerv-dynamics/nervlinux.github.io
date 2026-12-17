@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nerv Linux — Finding things</title>
+<meta name="description" content="Finding records in MAGI by what they say, by how near their meaning lies to a question, and by what they connect to: searching a history by its words, retrieving passages of your documents, and asking a source tree what calls a function and what it calls. Every answer is exact as of the moment it is asked, says why each record was found, and never returns a record that was redacted.">
+<link rel="canonical" href="https://nervlinux.org/handbook/machine/finding-things/">
+<meta property="og:title" content="Nerv Linux — Finding things">
+<meta property="og:description" content="Finding records in MAGI by what they say, by how near their meaning lies to a question, and by what they connect to: searching a history by its words, retrieving passages of your documents, and asking a source tree what calls a function and what it calls. Every answer is exact as of the moment it is asked, says why each record was found, and never returns a record that was redacted.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nervlinux.org/handbook/machine/finding-things/">
+<link rel="icon" href="/assets/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/nerv-square.png">
+<link rel="preload" href="/fonts/ashinoko-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/palette.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nerv-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__brand" href="/" aria-label="Nerv Linux — home">
+      <img class="logo" src="/assets/nerv-wordmark.png" alt="Nerv Linux" width="600" height="149">
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <div class="masthead__links" id="primary-links">
+      <a href="/system/">System</a>
+      <a href="/desktop/">Desktop</a>
+      <a href="/enterprise/">Enterprise</a>
+      <a href="/community/">Community</a>
+      <a href="/handbook/" aria-current="page">Handbook</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a8.7 8.7 0 1 0 11.3 11.3Z"/>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4"/>
+            <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+          </g>
+        </svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" type="button"
+              aria-label="Menu" aria-expanded="false" aria-controls="primary-links">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path class="menu-toggle__open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="menu-toggle__close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section section--head">
+  <div class="wrap hb">
+    <nav class="hb-nav" aria-label="Handbook">
+<details class="hb-nav__box" open>
+<summary class="hb-nav__summary">Contents</summary>
+<a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
+</li>
+<li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
+</li>
+<li><a href="/handbook/machine/install/">Install</a>
+</li>
+<li><a href="/handbook/machine/the-first-hour/">The first hour</a>
+</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/desktop/">The desktop</a>
+</li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
+</ol>
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/compute-fabric/">The GPU</a>
+</li>
+<li><a href="/handbook/machine/ai-development/">AI development</a>
+</li>
+<li><a href="/handbook/machine/agents/">Agents</a>
+</li>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
+</li>
+</ol>
+<p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/networking/">Networking</a>
+</li>
+<li><a href="/handbook/machine/plexus/">Plexus</a>
+</li>
+</ol>
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
+<li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
+</li>
+</ol>
+<p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
+<li><a href="/handbook/reference/yui/">yui</a>
+</li>
+<li><a href="/handbook/reference/magi-contract/">What MAGI promises</a>
+</li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
+</li>
+<li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/" aria-current="page">Finding things</a>
+<ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
+<li><a href="#searching-a-history-by-its-words">Searching a history by its words</a></li>
+<li><a href="#finding-passages-of-your-documents">Finding passages of your documents</a></li>
+<li><a href="#searching-on-the-gpu">Searching on the GPU</a></li>
+<li><a href="#reading-a-source-tree-into-your-store">Reading a source tree into your store</a></li>
+<li><a href="#asking-a-tree-where-what-calls-it-and-what-it-calls">Asking a tree where, what calls it, and what it calls</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
+</ol>
+</details></nav>
+    <div class="hb__main">
+      <div class="essay">
+<h1 class="page-title">Finding things</h1>
+<p>Finding records in MAGI by what they say, by how near their meaning lies to a question, and by what they connect to: searching a history by its words, retrieving passages of your documents, and asking a source tree what calls a function and what it calls. Every answer is exact as of the moment it is asked, says why each record was found, and never returns a record that was redacted.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>how to search a history by its words, within the values of a field, from the dashboard and from a script;</li>
+<li>how to keep documents in the store without copying them, and retrieve passages of them by words and by vectors together;</li>
+<li>how searches use the GPU, and how to let them;</li>
+<li>how to read a source tree into your store, and ask it where a name is defined, what calls it, and what it calls;</li>
+<li>how to change the rules a tree is read by without disturbing the answers you are reading.</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>what a view is, and how to declare one: <a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>.</li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>Search usually lives beside the data: an index another program builds from a copy, behind it by however long the copy takes, answering with scores that mean nothing outside the one search. A passage it finds may be from a file that has changed since, and a record you deleted may still be in it.</p>
+<p>In MAGI a search is a view like any other. A text view, a vector view and a graph view are declared over a history stream, follow it when a question asks, and answer from exactly what the stream holds at that moment. What was redacted from the stream is gone from every view over it. And instead of a score, each record found comes with why: its place in each ranking, the words of your question it holds and which it does not, and for a passage of a file, whether the file still holds it. A number from one search means nothing beside a number from another, so none is printed.</p>
+<p>The same holds for code. A source tree read into the store is a set of facts, each the definition or the reference a grammar found, with the bytes it was read from. A question about the tree is answered from those facts, by rule, so the answer is what the code says and nothing is guessed.</p>
+<h2 id="searching-a-history-by-its-words" class="section-title">Searching a history by its words</h2>
+<p>A text view ranks a history's records by the words in their text fields, best first. yui declares one over its conversations, <code>yui/search</code>; a program of yours declares one with <code>--plan "text SOURCE FIELD[*WEIGHT],.. [keys FIELD,..]"</code>, where a weight counts a field's words more than once and <code>keys</code> names the fields a search may be narrowed by.</p>
+<ol class="list">
+<li>Press <code>7</code> for <strong>Ask</strong>. The text views of your store are listed on the left, with each one's plan.</li>
+<li>Select one, press <code>/</code>, type your words and press <code>enter</code>.</li>
+<li>The <strong>output</strong> pane shows the command the dashboard ran, and the best records.</li>
+</ol>
+<p>From a script:</p>
+<pre class="term term__body">$ magi search yui/search "rollback slot" --where project=nerv-linux -n 5</pre>
+<p>Each record found is printed as a numbered entry: its sequence in the stream and its place in the ranking (<code>1. seq 48121: lexical 1</code>), then <code>words:</code>, each word of yours it holds with the fields it is in, and after <code>not found:</code> any it does not, then the record itself. <code>--where FIELD=VALUE</code> keeps only records with that value in a key field, <code>--not FIELD=VALUE</code> leaves them out, and <code>-n</code> says how many.</p>
+<p>A text view's index follows its stream when a search first asks, so the first search after many records arrive takes longer than the ones after it.</p>
+<h2 id="finding-passages-of-your-documents" class="section-title">Finding passages of your documents</h2>
+<p>A document can be kept in the store without copying it. <code>magi blob</code> takes a file in:</p>
+<pre class="term term__body">$ magi blob rollback.md
+7984e06be7748a1261732217420d8a23e9524342290d744c29b0f679237cd45a 63 copied rollback.md</pre>
+<p>The line is the file's hash, its length, and how it was taken in. On btrfs, as Nerv installs <code>/home</code>, it says <code>shared</code>: the store's copy shares the file's bytes and costs no space of its own. On another filesystem, such as the <code>tmpfs</code> this one was on, it says <code>copied</code>. A record then names a passage by its blob and where the passage lies in it, a field of kind <code>span</code>, and a text view over those records searches the passages' words.</p>
+<p>A vector view finds the records whose vectors lie nearest one you give it, by cosine similarity, if a program gave each record a vector: <code>--plan "vectors SOURCE FIELD"</code>, the field a <code>vec&lt;f32,N&gt;</code> or <code>vec&lt;f16,N&gt;</code>. Nothing on the machine makes vectors yet; finding passages by their words needs no model.</p>
+<p><code>magi retrieve</code> asks a text view, a vector view or both, ranked together:</p>
+<pre class="term term__body">$ magi retrieve --text notes/search "rollback slot" --vector notes/near query.vec -n 5 \
+    --current notes/files</pre>
+<p>The query vector is a file of numbers separated by spaces, or <code>-</code> for standard input. Each passage found says its place in each ranking (<code>lexical 2, vector 1</code>), the words it holds, and <code>source:</code> the file and lines it came from and whether the file still holds them. With <code>--current FILES</code>, a state stream that says which blob each file holds now, a passage of a file taken in again since is left out.</p>
+<h2 id="searching-on-the-gpu" class="section-title">Searching on the GPU</h2>
+<p>A search that reads enough to be faster on the GPU runs there, and answers with the same records in the same order, to the bit. Until magid knows from what size that is on this machine, everything runs on the processors. To measure it:</p>
+<pre class="term term__body">$ doas /usr/libexec/magid profile</pre>
+<p>It measures, writes <code>/var/lib/magi/gpu-profile</code>, and prints one line saying from what size each kind of search goes to the GPU: a text search from so many postings read, a nearest-vector search from so many bytes of vectors scanned. magid reads the profile when it starts, so restart it afterwards: <code>doas systemctl restart magid</code>. Measure again after the GPU driver changes. A profile measured on another machine, or by another version of MAGI, is not used, and magid says so in the journal.</p>
+<p>The GPU is reached through axon, like any other program's (<a href="/handbook/machine/compute-fabric/">The GPU</a>), so it shows there as magid's while a search runs. <a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a> says what it buys.</p>
+<h2 id="reading-a-source-tree-into-your-store" class="section-title">Reading a source tree into your store</h2>
+<p><code>magi-code</code> reads a source tree into your store: every function, type and module it defines, every call and import, and the function each one is in. It reads Rust and shell scripts by tree-sitter grammars and rule files.</p>
+<pre class="term term__body">$ cd ~/src/magi
+$ magi-code index
+292 files in 0.6s: 271 read (271 indexed, 0 partial, 0 failed), 0 unchanged, 21 not parsed, 0 gone
+62886 facts written, 0 retracted, in code.a/magi/facts: 62886 facts there
+readers see it as code/magi/
+not parsed, no grammar: 8 toml, 4 captures, 3 facts, 3 ptx, 2 scm, 1 lock</pre>
+<p>The tree is named for its directory, here <code>magi</code>, unless <code>--name</code> says otherwise. A tree in git is read as <code>git ls-files</code> lists it. Run <code>magi-code index</code> again after a change: it reads only the files that changed, and a file's facts follow it, so an edited or deleted file leaves nothing stale behind. <code>magi facts code/magi/uncovered</code> lists every file whose facts are not all in, and why: a language with no grammar, a syntax error the parse recovered from, or a file the parser could not read.</p>
+<h2 id="asking-a-tree-where-what-calls-it-and-what-it-calls" class="section-title">Asking a tree where, what calls it, and what it calls</h2>
+<p>Where a name is defined and used:</p>
+<pre class="term term__body">$ magi facts code/magi/names block_stop
+55774 path="crates/magid/src/sys.rs" start=3159 rule="definition.function" name="block_stop" end=3464 line=95 scope="" blob=0xec11… lang="rust"
+51449 path="crates/magid/src/bin/magid.rs" start=3407 rule="reference.call" name="block_stop" end=3431 line=76 scope="main" blob=0x9f1d… lang="rust"</pre>
+<p>Each line is one fact: the file and line, the bytes it was read from, the rule that found it, and in <code>scope</code> the function it is in. <code>block_stop,reference.call</code> asks for the calls alone. A name is matched as it is written, so two functions of one name in different modules are both answered. <code>blob</code> is the hash of the file when it was read, and <code>magi-code show PATH START END BLOB</code> prints those bytes and says whether the file still holds them.</p>
+<p>On the dashboard, the same is <strong>Facts</strong> (<code>3</code>): select <code>code/magi/names</code>, press <code>/</code> and type the name, then <code>enter</code> on a fact to follow it to the file that held it and its bytes:</p>
+<figure class="tui"><div class="term term--tui"><div class="term__bar">magi</div><pre class="term__body"><span style="color:#282828;background:#6ebdff;font-weight:700"> MAGI </span><span style="color:#a2a2a2;background:#282828"> 1 Overview  2 Log </span><span style="color:#282828;background:#6ebdff;font-weight:700"> 3 Facts </span><span style="color:#a2a2a2;background:#282828"> 4 Views  5 Claims  6 Peers  7 Ask                 uid 1000  store 355f4c98</span>
+<span style="color:#333333;background:#1e1e1e">╭─ </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">views with rows</span><span style="color:#333333;background:#1e1e1e"> ──────── 6 ─╮</span><span style="color:#6ebdff;background:#1e1e1e">╭─ </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">provenance</span><span style="color:#6ebdff;background:#1e1e1e"> ──────────────────────────────────────────────────── Esc back ─╮</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/nerv-wip/names</span><span style="background:#1e1e1e">        </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">row of code.a/nerv-linux/names</span><span style="background:#1e1e1e">                                             </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/nerv-wip/uncovered</span><span style="background:#1e1e1e">    </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">record in code.a/nerv-linux/facts</span><span style="background:#1e1e1e">                                          </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">claim/unverified</span><span style="background:#1e1e1e">             </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  path="src/cage/src/cmdline.rs" start=1272 rule="definition.function"</span><span style="background:#1e1e1e">     </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">claim/pending</span><span style="background:#1e1e1e">                </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  name="base_cmdline" end=1377 line=22 scope=""</span><span style="background:#1e1e1e">                            </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#333333;font-weight:700">code.a/nerv-linux/names     </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  blob=0x7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7ecb8a63d27f5dd</span><span style="background:#1e1e1e">  </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/nerv-linux/uncovered</span><span style="background:#1e1e1e">  </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d6</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  2b9b lang="rust"</span><span style="background:#1e1e1e">                                                         </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">taken in by code.a/nerv-linux/files</span><span style="background:#1e1e1e">                                        </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  path="src/cage/src/cmdline.rs"</span><span style="background:#1e1e1e">                                           </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  blob=0x7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7ecb8a63d27f5dd</span><span style="background:#1e1e1e">  </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  size=13906 lang="rust" state="indexed"</span><span style="background:#1e1e1e">                                   </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d6</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  2b9b facts=128</span><span style="background:#1e1e1e">                                                           </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  digest=0xc643166463166015fd2d22a9e93196d18e750c4869ab66a4f62d363bfadd8ae</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  e</span><span style="background:#1e1e1e">                                                                        </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#92c56c;background:#1e1e1e">  holds the blob this record was read from</span><span style="background:#1e1e1e">                                 </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">bytes</span><span style="background:#1e1e1e">                                                                      </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">  src/cage/src/cmdline.rs [1272, 1377) of blob 7a34cac21365268e</span><span style="background:#1e1e1e">            </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">  Enter: magi-code show, if the file still holds them</span><span style="background:#1e1e1e">                      </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                            </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                            </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                            </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">╰──────────────────────────────╯</span><span style="color:#6ebdff;background:#1e1e1e">╰────────────────────────────────────────────────────────────────────────────╯</span>
+<span style="color:#333333;background:#1e1e1e">╭─ </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">output</span><span style="color:#333333;background:#1e1e1e"> ───────────────────────────────────────────────────────────────────────────────────────────────────╮</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">$ magi-code show src/cage/src/cmdline.rs 1272 1377 7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7ecb..</span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">src/cage/src/cmdline.rs:22: bytes 1272..1377 of blob 7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7e..</span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">pub fn base_cmdline() -&gt; String {</span><span style="background:#1e1e1e">                                                                          </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">    base_cmdline_from(&amp;read_opt("/proc/cmdline").unwrap_or_default())</span><span style="background:#1e1e1e">                                      </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">}</span><span style="background:#1e1e1e">                                                                                                          </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#92c56c;background:#1e1e1e">- done in 0s</span><span style="background:#1e1e1e">                                                                                               </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</span>
+<span style="color:#282828;background:#a2a2a2;font-weight:700"> 1-7 </span><span style="color:#a2a2a2;background:#1e1e1e">screen </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> ↑↓ </span><span style="color:#a2a2a2;background:#1e1e1e">select </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> Enter </span><span style="color:#a2a2a2;background:#1e1e1e">open </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> Esc </span><span style="color:#a2a2a2;background:#1e1e1e">back </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> r </span><span style="color:#a2a2a2;background:#1e1e1e">region </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> / </span><span style="color:#a2a2a2;background:#1e1e1e">query </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> ? </span><span style="color:#a2a2a2;background:#1e1e1e">help </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> q </span><span style="color:#a2a2a2;background:#1e1e1e">quit</span></pre></div></figure>
+<p>What calls a function, and what it calls, is a graph: <code>code/NAME/calls</code> holds the tree's calls as edges, from each function to what it calls, and <code>magi reach</code> follows them to any depth.</p>
+<pre class="term term__body">$ magi reach code/magi/calls block_stop --in --depth 2
+block_stop: 2 reached, in 1 of 1 graph
+    0  code/magi/calls           block_stop
+    1  code/magi/calls           main</pre>
+<p>Each line is how many calls away a function is, the graph it is in, and its name. <code>--in</code> follows calls backwards, to what calls the seed; without it, forwards, to what the seed calls; <code>--both</code> both ways. Several seeds are asked at once by naming them all. <code>--depth N</code> stops after N calls.</p>
+<p>Two trees are two graphs, and one rule joins them, so calls are followed across both. Reading a tree again by new rules beside the live copy, withdrawing a file, and joining trees are all in <a href="/handbook/reference/magi-code/">magi-code</a>.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>magi search VIEW WORDS [-n N] [--where F=V] [--not F=V]</code></td><td>a text view's best records for the words</td>
+</tr>
+<tr>
+<td><code>magi retrieve [--text VIEW WORDS] [--vector VIEW FILE] [-n N] [--where F=V] [--current FILES]</code></td><td>a text view, a vector view or both, ranked together</td>
+</tr>
+<tr>
+<td><code>magi blob FILE...</code></td><td>take files in, for records to name passages of</td>
+</tr>
+<tr>
+<td>`magi reach VIEW[,VIEW..] SEED... [--in \</td><td>--both] [--depth N] [--same VIEW]`</td><td>what each seed reaches along graph views</td>
+</tr>
+<tr>
+<td><code>magi same NS rule NAME A B BY</code>, <code>ask</code>, <code>yes</code>, <code>no</code></td><td>join two trees' names, and answer what a rule could not settle</td>
+</tr>
+<tr>
+<td><code>magi-code index [DIR] [--name NAME] [--rules DIR]</code></td><td>read a source tree into your store</td>
+</tr>
+<tr>
+<td><code>magi-code show PATH START END BLOB</code></td><td>the bytes a fact was read from, if the file still holds them</td>
+</tr>
+<tr>
+<td><code>doas /usr/libexec/magid profile</code></td><td>measure where the GPU is faster, for searches to use it</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>magi --help</code> and <code>magi-code</code> with no arguments list every flag.</p>
+      </div>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/backup-and-redaction/"><span>Previous</span>Backup, redaction and retirement</a><a class="hb-pager__next" href="/handbook/machine/how-fast-magi-is/"><span>Next</span>How fast MAGI is</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__base">
+      <p>Copyright &copy; 2026 Nerv Dynamics AB. Nerv Linux is free software under the
+         Apache License 2.0. Software from other projects keeps its upstream licence. <a href="https://codeberg.org/nerv-dynamics/nerv-linux">Source on Codeberg</a>.</p>
+      <p class="footer__tm">NVIDIA, CUDA, DGX, Grace Blackwell, GB10 and GB300 are
+         trademarks of NVIDIA Corporation. Linux is a registered trademark of
+         Linus Torvalds. Nerv Linux is not affiliated with, endorsed by, or
+         sponsored by either.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    function label() {
+      var dark = root.getAttribute('data-theme') !== 'light';
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    label();
+    btn.addEventListener('click', function () {
+      // Dark is the default, so anything that isn't explicitly light is dark.
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('nerv-theme', next); } catch (e) {}
+      label();
+    });
+  })();
+  (function () {
+    // Phone menu: the nav links fold into a panel under the masthead.
+    var btn = document.getElementById('menu-toggle');
+    var head = btn.closest('.masthead');
+    btn.addEventListener('click', function () {
+      var open = head.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+  (function () {
+    // On phones a tapped diagram opens full screen, large, to pan and zoom.
+    var narrow = window.matchMedia('(max-width: 760px)');
+    function close(z) { z.remove(); document.body.classList.remove('has-zoom'); }
+    document.querySelectorAll('.diagram').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var svg = fig.querySelector('svg');
+        if (!narrow.matches || !svg) return;
+        var z = document.createElement('div');
+        z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Diagram');
+        z.appendChild(svg.cloneNode(true));
+        var b = document.createElement('button');
+        b.className = 'zoom__close'; b.type = 'button'; b.setAttribute('aria-label', 'Close');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        b.addEventListener('click', function () { close(z); });
+        z.appendChild(b);
+        document.body.appendChild(z); document.body.classList.add('has-zoom');
+        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(z); document.removeEventListener('keydown', esc); } });
+      });
+    });
+  })();
+  (function () {
+    // The handbook contents start folded on narrow screens, open on wide ones.
+    if (window.matchMedia('(max-width: 960px)').matches)
+      document.querySelectorAll('.hb-nav__box').forEach(function (d) { d.open = false; });
+  })();
+  (function () {
+    // Narrow tables read as stacked cards; each cell carries its column name.
+    document.querySelectorAll('table.data').forEach(function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i]) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+
+<script data-goatcounter="https://stats.nervlinux.org/count" async src="https://stats.nervlinux.org/count.js"></script>
+<script>
+  // Clicks worth counting, as GoatCounter events: downloads, mail to sales, links off the site, and copying the install command.
+  (function () {
+    function count(path, title) {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+    document.addEventListener('click', function (e) {
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { count('copy/' + copy.dataset.copy); return; }
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.protocol === 'mailto:') { count('mail/' + a.pathname); return; }
+      if (a.host === location.host) return;
+      if (a.host === 'repo.nervlinux.org') { count('download' + a.pathname); return; }
+      count('out/' + a.host + a.pathname);
+    });
+  })();
+</script>
+
+</body>
+</html>

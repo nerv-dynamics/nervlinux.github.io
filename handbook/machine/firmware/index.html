@@ -119,6 +119,8 @@
 </li>
 <li><a href="/handbook/machine/firmware/" aria-current="page">Firmware</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#what-the-firmware-reports">What the firmware reports</a></li>
 <li><a href="#before-an-update">Before an update</a></li>
 <li><a href="#updating">Updating</a></li>
@@ -126,6 +128,7 @@
 <li><a href="#taking-it-back">Taking it back</a></li>
 <li><a href="#firmware-settings">Firmware settings</a></li>
 <li><a href="#where-updates-come-from">Where updates come from</a></li>
+<li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/power/">Power</a>
@@ -138,7 +141,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -152,12 +155,45 @@
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
 </li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">Firmware</h1>
 <p>Updating the board's own firmware — the UEFI, the embedded controller, the USB power controller — from the vendor's releases on LVFS, as one step that is checked before it starts, applied by the firmware during a reboot you choose, and reported after it, including whether the update reset the machine's Secure Boot keys or its TPM.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what the firmware can update, and how a release is matched to this exact machine</li>
+<li>what is checked before an update, and how to stage one</li>
+<li>how to read what the reboot did, and what to do when it reset the Secure Boot keys or the TPM</li>
+<li>how to take a staged update back</li>
+<li>how Nerv sets the firmware settings it needs</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>what a slot is: <a href="/handbook/machine/generations/">Updates and generations</a></li>
+<li>how the disk is unlocked, and the fleet recovery key: <a href="/handbook/machine/chain-of-trust/">The chain of trust</a> and <a href="/handbook/machine/recovery/#a-forgotten-passphrase">Recovery</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>A firmware update is the one update a slot cannot take back. It can also reset the two things the machine trusts at boot: the Secure Boot keys, after which the firmware refuses everything this machine signed, and the TPM, after which the disk will not unlock by itself.</p>
+<p>So Nerv makes a firmware update one deliberate step. Before anything is staged, it checks that there is a way back for each of those: a recovery key for the disk, the machine's own keys ready to go back in, and no other change waiting at the same reboot, so that whatever happens next has one cause. The firmware applies the update at a reboot you choose, and afterwards Nerv says what changed, in plain terms, and what to do about it.</p>
 <h2 id="what-the-firmware-reports" class="section-title">What the firmware reports</h2>
 <p><code>cage firmware</code> lists every component the firmware can update, the version installed, the newest version LVFS offers this machine, and how the last update of it went:</p>
 <pre class="term term__body">$ doas cage firmware
@@ -228,6 +264,34 @@ firmware update 20261106T143144Z (staged in slot @nerv):
 <p><code>cage firmware</code> lists each setting and its state. A setting is written only over the exact value the firmware ships. Anything else, such as a different firmware release or a value you chose yourself, is reported and left alone. A setting lives in the firmware, so reinstalling or switching slots does not change it back.</p>
 <h2 id="where-updates-come-from" class="section-title">Where updates come from</h2>
 <p>Releases come from LVFS, the Linux Vendor Firmware Service, where vendors publish them. cage believes LVFS's list of releases only once its signature checks against the LVFS certificate built into cage; each download must match the checksum in that signed list, and so must the update inside it. The update itself is signed by its vendor, and the firmware checks that signature before it applies anything.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>doas cage firmware</code></td><td>lists every component, what LVFS offers it, and how the last update went</td>
+</tr>
+<tr>
+<td><code>doas cage firmware update [GUID…]</code></td><td>checks, then stages every update offered, or the ones named; <code>--dry-run</code> stages nothing</td>
+</tr>
+<tr>
+<td><code>doas cage firmware result</code></td><td>says what the last reboot did</td>
+</tr>
+<tr>
+<td><code>doas cage firmware cancel</code></td><td>removes a staged update before the reboot</td>
+</tr>
+<tr>
+<td><code>doas cage firmware set</code></td><td>writes the firmware settings Nerv wants, for the next boot</td>
+</tr>
+<tr>
+<td><code>doas nerv-secureboot stage-auth /efi/loader/keys/nerv</code></td><td>stages the machine's Secure Boot keys before an update</td>
+</tr>
+</tbody>
+</table>
+</div>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/generations/"><span>Previous</span>Updates and generations</a><a class="hb-pager__next" href="/handbook/machine/power/"><span>Next</span>Power</a></nav>
     </div>

@@ -386,5 +386,5 @@ A file dropped onto the terminal, or a pasted path, is attached to your message.
 
 In the composer, `ctrl+z` undoes and `ctrl+shift+z` redoes, what you sent and what `ctrl+u` or `ctrl+w` took included, and `ctrl+left` and `ctrl+right` move by word.
 
-yui draws in Myelin, Nerv's palette, on Myelin's own background, whatever your terminal's colours are. It is Myelin dark; `NERV_THEME=light` in yui's environment makes it Myelin light. What opens, changes or asks for you moves briefly as it does; `NERV_MOTION=off` stops that.
+yui draws in Myelin, dark unless `NERV_THEME=light`, and moves briefly where something opens, changes or asks for you unless `NERV_MOTION=off`, as [Nerv's own full-screen programs](../machine/the-first-hour.md#nervs-own-full-screen-programs) all do.
 

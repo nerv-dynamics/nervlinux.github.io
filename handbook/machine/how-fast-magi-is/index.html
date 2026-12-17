@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nerv Linux — How fast MAGI is</title>
+<meta name="description" content="What the machine's record does, measured: how many durable writes it takes from many programs at once, how soon a program hears that an answer changed, what keeping answers current costs a write, and how quickly it finds records by their words, by a vector and by what they connect to. Every figure here is stated with the machine, the size and the durability it was measured at, and this chapter shows how to measure the first ones on your own machine.">
+<link rel="canonical" href="https://nervlinux.org/handbook/machine/how-fast-magi-is/">
+<meta property="og:title" content="Nerv Linux — How fast MAGI is">
+<meta property="og:description" content="What the machine's record does, measured: how many durable writes it takes from many programs at once, how soon a program hears that an answer changed, what keeping answers current costs a write, and how quickly it finds records by their words, by a vector and by what they connect to. Every figure here is stated with the machine, the size and the durability it was measured at, and this chapter shows how to measure the first ones on your own machine.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nervlinux.org/handbook/machine/how-fast-magi-is/">
+<link rel="icon" href="/assets/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/nerv-square.png">
+<link rel="preload" href="/fonts/ashinoko-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/palette.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nerv-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__brand" href="/" aria-label="Nerv Linux — home">
+      <img class="logo" src="/assets/nerv-wordmark.png" alt="Nerv Linux" width="600" height="149">
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <div class="masthead__links" id="primary-links">
+      <a href="/system/">System</a>
+      <a href="/desktop/">Desktop</a>
+      <a href="/enterprise/">Enterprise</a>
+      <a href="/community/">Community</a>
+      <a href="/handbook/" aria-current="page">Handbook</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a8.7 8.7 0 1 0 11.3 11.3Z"/>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4"/>
+            <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+          </g>
+        </svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" type="button"
+              aria-label="Menu" aria-expanded="false" aria-controls="primary-links">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path class="menu-toggle__open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="menu-toggle__close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section section--head">
+  <div class="wrap hb">
+    <nav class="hb-nav" aria-label="Handbook">
+<details class="hb-nav__box" open>
+<summary class="hb-nav__summary">Contents</summary>
+<a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
+</li>
+<li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
+</li>
+<li><a href="/handbook/machine/install/">Install</a>
+</li>
+<li><a href="/handbook/machine/the-first-hour/">The first hour</a>
+</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/desktop/">The desktop</a>
+</li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
+</ol>
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/compute-fabric/">The GPU</a>
+</li>
+<li><a href="/handbook/machine/ai-development/">AI development</a>
+</li>
+<li><a href="/handbook/machine/agents/">Agents</a>
+</li>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
+</li>
+</ol>
+<p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/networking/">Networking</a>
+</li>
+<li><a href="/handbook/machine/plexus/">Plexus</a>
+</li>
+</ol>
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
+<li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
+</li>
+</ol>
+<p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
+<li><a href="/handbook/reference/yui/">yui</a>
+</li>
+<li><a href="/handbook/reference/magi-contract/">What MAGI promises</a>
+</li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
+</li>
+<li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/" aria-current="page">How fast MAGI is</a>
+<ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
+<li><a href="#the-figures">The figures</a></li>
+<li><a href="#measuring-many-writers-on-your-machine">Measuring many writers on your machine</a></li>
+<li><a href="#measuring-the-gpu-on-your-machine">Measuring the GPU on your machine</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
+</ol>
+</details></nav>
+    <div class="hb__main">
+      <div class="essay">
+<h1 class="page-title">How fast MAGI is</h1>
+<p>What the machine's record does, measured: how many durable writes it takes from many programs at once, how soon a program hears that an answer changed, what keeping answers current costs a write, and how quickly it finds records by their words, by a vector and by what they connect to. Every figure here is stated with the machine, the size and the durability it was measured at, and this chapter shows how to measure the first ones on your own machine.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what MAGI does on a GB10 workstation, for each kind of question it answers;</li>
+<li>what each figure was measured at: the machine, the sizes, the durability;</li>
+<li>why a store shared by every program is fast where a file per program is not;</li>
+<li>how to measure many writers, and the GPU's searches, on your own machine.</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>what streams and views are, and how durable a write is when it is answered: <a href="/handbook/machine/keeping-a-record/">Keeping a program's record</a> and <a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>.</li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>Four things in MAGI's design are where its speed comes from, and each is a consequence of one service writing every store.</p>
+<p><strong>Many writers share one sync.</strong> A durable write is answered once it is on the disk, and the disk's sync is the expensive part. magid commits whatever has arrived together under one sync, so when many programs write at once, each pays a fraction of one. A program on its own pays one sync, about what the disk costs.</p>
+<p><strong>An answer moves by the difference.</strong> A view is never computed again from the history. Each write changes each answer by what that write contributes, in the same batch, so keeping an answer costs a write what the write changes, and reading it costs the answer's size, however long the history behind it.</p>
+<p><strong>A change is pushed, not polled.</strong> A program following an answer is sent each change as the batch that made it is kept. It hears sooner than any program asking on a timer, and spends nothing while nothing changes.</p>
+<p><strong>Searches read what they need.</strong> A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, with the same answers to the bit.</p>
+<h2 id="the-figures" class="section-title">The figures</h2>
+<p>Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex-A725 cores, 128 GB of memory, ext4 on NVMe, the processes on the X925 cores. The GPU figures are from a second GB10 the same day, through axon. Each figure is the median of two or three runs, and every answer was checked against the records before it was timed.</p>
+<p><strong>Many programs writing at once.</strong></p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>64 programs each saving a 200-byte record, each answered once synced</td><td>95,000 writes a second, p99 2.2 ms</td>
+</tr>
+<tr>
+<td>64 programs each saving a 400-byte session turn, synced</td><td>76,000 a second, p99 2.6 ms</td>
+</tr>
+<tr>
+<td>one program on its own, synced</td><td>140 µs at the median, 1.07 times a bare sync of the same bytes on the same disk (measured 23 November 2026)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Answers kept current.</strong></p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>saving 200,000 records with three answers kept current, synced in batches of 1,024</td><td>2.5 µs a record, wall time</td>
+</tr>
+<tr>
+<td>a journal arriving at 20,000 entries a second with four answers kept, 2,000,000 entries behind it: from a failure's arrival to another program holding it</td><td>0.34 ms at the median, 0.72 ms p99</td>
+</tr>
+<tr>
+<td>which units failed in each of the last three boots, over 25 boots kept, and where that list is complete</td><td>0.39 ms</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Finding things.</strong></p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>the best 8 of 2,000,000 lines for a common word</td><td>28 ms</td>
+</tr>
+<tr>
+<td>the same for a rare word</td><td>0.03 ms</td>
+</tr>
+<tr>
+<td>taking a line in, its words indexed when first searched</td><td>1.2 µs a line</td>
+</tr>
+<tr>
+<td>the 10 nearest of 1,000,000 vectors of 384 dimensions, exactly, one core</td><td>15 ms</td>
+</tr>
+<tr>
+<td>the same on the GPU</td><td>1.2 ms (NVFP4 codes), 1.8 ms (int8)</td>
+</tr>
+<tr>
+<td>the 10 nearest of 1,000,000 vectors of 1,024 dimensions, on the GPU</td><td>2.5 ms (NVFP4), 4.1 ms (int8)</td>
+</tr>
+<tr>
+<td>what 1,000 functions call, two calls deep, in a call graph of 2,000,000 calls</td><td>33 ms</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Recovery.</strong> After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).</p>
+<h2 id="measuring-many-writers-on-your-machine" class="section-title">Measuring many writers on your machine</h2>
+<p><code>magi load</code> runs a seeded workload through magid into streams of its own, <code>load/…</code>, in your store, and says what it cost:</p>
+<pre class="term term__body">$ magi load --clients 64 --records 64000 --size 200 --durability group
+64000 records of 200 B in batches of 1, 64 clients, group: 131010 records/s; per call p50 474.7 us, p99 889.0 us</pre>
+<p>This one ran on a store in memory, so its syncs cost nothing; on your disk the figure is your disk's. <code>--clients 1</code> shows what one program pays, and <code>--durability sync</code> what a sync of its own costs. Afterwards, end the streams it made: <code>magi status</code> lists them, and <code>magi retire load/s1-0 load/s1-1 …</code> removes them (<a href="/handbook/machine/backup-and-redaction/#ending-a-stream">Ending a stream</a>).</p>
+<h2 id="measuring-the-gpu-on-your-machine" class="section-title">Measuring the GPU on your machine</h2>
+<p>Searches go to the GPU only once magid has measured, on this machine, from what size it is faster:</p>
+<pre class="term term__body">$ doas /usr/libexec/magid profile
+$ doas systemctl restart magid</pre>
+<p>The line it prints says, for a text search and for each code of a vector search, the size from which the GPU is used; <code>never</code> means the processors are faster at every size it tried. <a href="/handbook/machine/finding-things/#searching-on-the-gpu">Searching on the GPU</a> says when to measure again.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">what it measures</th><th scope="col">command</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>many writers, one writer, each durability</td><td><code>magi load [--clients N] [--records N] [--size B] [--batch N] [--durability D]</code></td>
+</tr>
+<tr>
+<td>the same in this process, with no magid</td><td><code>magi load --store DIR</code></td>
+</tr>
+<tr>
+<td>where the GPU pays</td><td><code>doas /usr/libexec/magid profile</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>What an answer promises is in <a href="/handbook/reference/magi-contract/">What MAGI promises</a>; the sizes and rates a store holds to are in <a href="/handbook/reference/magi-limits/">MAGI's limits</a>.</p>
+      </div>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/finding-things/"><span>Previous</span>Finding things</a><a class="hb-pager__next" href="/handbook/machine/keeping-a-record/"><span>Next</span>Keeping a program&#x27;s record</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__base">
+      <p>Copyright &copy; 2026 Nerv Dynamics AB. Nerv Linux is free software under the
+         Apache License 2.0. Software from other projects keeps its upstream licence. <a href="https://codeberg.org/nerv-dynamics/nerv-linux">Source on Codeberg</a>.</p>
+      <p class="footer__tm">NVIDIA, CUDA, DGX, Grace Blackwell, GB10 and GB300 are
+         trademarks of NVIDIA Corporation. Linux is a registered trademark of
+         Linus Torvalds. Nerv Linux is not affiliated with, endorsed by, or
+         sponsored by either.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    function label() {
+      var dark = root.getAttribute('data-theme') !== 'light';
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    label();
+    btn.addEventListener('click', function () {
+      // Dark is the default, so anything that isn't explicitly light is dark.
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('nerv-theme', next); } catch (e) {}
+      label();
+    });
+  })();
+  (function () {
+    // Phone menu: the nav links fold into a panel under the masthead.
+    var btn = document.getElementById('menu-toggle');
+    var head = btn.closest('.masthead');
+    btn.addEventListener('click', function () {
+      var open = head.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+  (function () {
+    // On phones a tapped diagram opens full screen, large, to pan and zoom.
+    var narrow = window.matchMedia('(max-width: 760px)');
+    function close(z) { z.remove(); document.body.classList.remove('has-zoom'); }
+    document.querySelectorAll('.diagram').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var svg = fig.querySelector('svg');
+        if (!narrow.matches || !svg) return;
+        var z = document.createElement('div');
+        z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Diagram');
+        z.appendChild(svg.cloneNode(true));
+        var b = document.createElement('button');
+        b.className = 'zoom__close'; b.type = 'button'; b.setAttribute('aria-label', 'Close');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        b.addEventListener('click', function () { close(z); });
+        z.appendChild(b);
+        document.body.appendChild(z); document.body.classList.add('has-zoom');
+        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(z); document.removeEventListener('keydown', esc); } });
+      });
+    });
+  })();
+  (function () {
+    // The handbook contents start folded on narrow screens, open on wide ones.
+    if (window.matchMedia('(max-width: 960px)').matches)
+      document.querySelectorAll('.hb-nav__box').forEach(function (d) { d.open = false; });
+  })();
+  (function () {
+    // Narrow tables read as stacked cards; each cell carries its column name.
+    document.querySelectorAll('table.data').forEach(function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i]) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+
+<script data-goatcounter="https://stats.nervlinux.org/count" async src="https://stats.nervlinux.org/count.js"></script>
+<script>
+  // Clicks worth counting, as GoatCounter events: downloads, mail to sales, links off the site, and copying the install command.
+  (function () {
+    function count(path, title) {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+    document.addEventListener('click', function (e) {
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { count('copy/' + copy.dataset.copy); return; }
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.protocol === 'mailto:') { count('mail/' + a.pathname); return; }
+      if (a.host === location.host) return;
+      if (a.host === 'repo.nervlinux.org') { count('download' + a.pathname); return; }
+      count('out/' + a.host + a.pathname);
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -2,6 +2,31 @@
 
 Umbriel, Noctalia and foot, for machines that install one: getting a desktop, logging in, the keys you use, the shell around your windows, the live background and the screensaver, the browser, X11 programs, sound, the power profile and the keyboard.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- how to install a desktop, log in, and find your way around Umbriel's windows and Noctalia's bar
+- what the live background and the screensaver do, and how to turn them off
+- how light and dark, the displays, the terminal, the browser and the file manager are set up
+- how X11 programs, sound, the power profile and the keyboard layout work on the desktop
+- where each setting lives, so that your changes outlast every update
+
+Before reading it, you should know:
+
+- how to install software and become root: [The first hour](the-first-hour.md)
+- that the GPU belongs to the operating system: [What Nerv is](what-nerv-is.md#where-it-departs)
+
+## Why it works this way
+
+A Linux desktop is usually assembled piece by piece, with a theme that covers some programs and not others. Nerv ships one desktop, made as a whole. The compositor, the shell, the terminal, the browser, the file manager and every GTK program share one set of colours, one typeface and one light or dark mode, and change together when you change it.
+
+Everything on the screen is drawn by the GPU, through the same service every other program uses, video included.
+
+Your settings are kept apart from Nerv's: what you choose lives in your home and wins over Nerv's defaults, so an update never undoes it.
+
+And the desktop sends nothing anywhere unless you ask: no telemetry, no downloads at start, and no indexing of your files.
+
 ## Installing a desktop
 
 The `workstation-gui` profile installs one, from the start or onto a console machine later:
@@ -26,51 +51,34 @@ $ umbriel-session
 
 Umbriel is the compositor: it draws the windows and decides where they go. Windows sit in columns on a strip that scrolls sideways, each new one opening at half the screen's width, and every display has its own workspaces.
 
-| keys | |
-| --- | --- |
-| `Mod` alone | the launcher |
-| `Mod+Return` | a terminal |
-| `Mod+Q` | close the window |
-| `Mod+Arrows`, `Mod+H/J/K/L` | move focus |
-| `Mod+Shift+Left/Right` | move the column |
-| `Mod+Shift+Up/Down` | move the window within its column |
-| `Mod+R`, `Mod+Shift+R` | cycle the column's width |
-| `Mod+F` | fullscreen |
-| `Mod+T` | float the window |
-| `Mod+O` | the overview of every workspace; the top-left corner opens it too |
-| `Mod+1`…`9` | go to a workspace |
-| `Mod+Shift+1`…`9` | send the window there |
-| `Mod+Space` | the scratchpad |
-| `Mod+Escape` | end the session |
+`Mod` is the key with the logo on it; [Reference](#reference) lists the keys. Umbriel reads its settings from `~/.config/umbriel/config.toml`, which a new account starts with. That file includes `/usr/share/umbriel/config.toml`, upstream's annotated example of every setting, which carries the keys above, and anything you set in your own file wins over it; a `[keybinds]` entry there adds to the packaged ones. Umbriel applies a change the moment you save it. `umbriel outputs` lists the displays it drives.
 
-`Mod` is the key with the logo on it. Umbriel reads its settings from `~/.config/umbriel/config.toml`, which a new account starts with. That file includes `/usr/share/umbriel/config.toml`, upstream's annotated example of every setting, which carries the keys above, and anything you set in your own file wins over it; a `[keybinds]` entry there adds to the packaged ones. Umbriel applies a change the moment you save it. `umbriel outputs` lists the displays it drives.
-
-An account whose `config.toml` predates the include has no keys at all, because a config file replaces Umbriel's built-in keys rather than adding to them. Adding these lines to the top of `~/.config/umbriel/config.toml` brings them back as soon as it is saved:
+An account whose `config.toml` predates the include has no keys at all; these lines at its top bring them back:
 
 ```
 [include]
 files = ["/usr/share/umbriel/config.toml"]
 ```
 
-The pointer is Phinger, light on Nerv's dark surfaces, and the login screen uses the same one. `[input.cursor] theme` in your config picks another by the name of its directory under `/usr/share/icons`, such as `phinger-cursors-dark` or the left-handed `phinger-cursors-light-left`, and `size` sets how large it is drawn.
+The pointer is Phinger, light on Nerv's dark surfaces; `[input.cursor] theme` and `size` in your config choose another from `/usr/share/icons`, such as `phinger-cursors-dark`.
 
 ## Minimized windows
 
-A window's own minimize button, or a click on its icon in the taskbar while it has the focus, hides it. Its icon stays in the taskbar, marked with a minus, and a click on that icon brings it back; right-click an icon for *Minimize* and *Restore*. A window in a column leaves the strip while it is minimized, and the columns beside it close up; it comes back in a column of its own, after the one you are working in. Pinned and fullscreen windows do not minimize.
+A window's minimize button, or a click on its taskbar icon while it has the focus, hides it; its icon stays in the taskbar, marked with a minus, and a click brings it back, in a column of its own after the one you are working in. Pinned and fullscreen windows do not minimize.
 
 ## Noctalia
 
 Noctalia is the shell around your windows: the bar, the launcher, notifications, the wallpaper and the lock screen. Its wallpaper is the one you see while the [live background](#the-live-background-and-the-screensaver) is off. It comes in Myelin, Nerv's colours, set in Nerv's own typeface, Ashinoko, and dark.
 
-Nerv's settings for it are in `/etc/xdg/noctalia/nerv.toml`, which the shell reads first, for every account, old or new. What you choose in its Settings panel is saved in `~/.local/state/noctalia/settings.toml`, and anything you put in `~/.config/noctalia/` yourself, and both win over Nerv's. An update to the desktop reaches your account without touching either.
+Nerv's settings for it are in `/etc/xdg/noctalia/nerv.toml`. What you choose in its Settings panel, saved in `~/.local/state/noctalia/settings.toml`, and anything you put in `~/.config/noctalia/` win over Nerv's, and an update never touches either.
 
-Umbriel's borders, title bars and overview wear the same colours, and change with them when the shell switches between dark and light. The shell writes them to `~/.config/umbriel/noctalia.toml`, which Umbriel's config includes when `"noctalia.toml"` is in the `files` list under `[include.optional]` in `~/.config/umbriel/config.toml`, as it is for every account the desktop made.
+Umbriel's borders, title bars and overview wear the same colours, and change with them when the shell switches between dark and light.
 
 ## The live background and the screensaver
 
 The desktop's background is drift: a slow flight through a field of light, drawn on the GPU for every display, at most 24 frames a second and at half the display's resolution, which the compositor scales up. After five minutes without input the same flight comes to the front of every display as the screensaver, and the first key or click puts the desktop back; that key or click reaches no window. A program that asks the compositor to keep the display awake, as video players do and as the caffeine button on the bar does, keeps the screensaver away. The screensaver never locks the machine and never turns a display off.
 
-`drift off` gives the background back to Noctalia's wallpaper, which then shows the frame that was on screen, saved at the display's full resolution; `drift on` brings the flight back. `drift pause` holds the background still on the frame it shows, and `drift resume` sets it moving again. Pausing and turning off apply to the background only: the screensaver flies regardless. Each choice outlasts a logout, and a paused background comes back on the frame it was paused on.
+`drift off` gives the background back to Noctalia's wallpaper, which then shows the frame that was on screen, saved at the display's full resolution; `drift on` brings the flight back. `drift pause` holds the background still on the frame it shows, `drift resume` sets it moving again, and `drift toggle` does whichever applies. Pausing and turning off apply to the background only: the screensaver flies regardless. Each choice outlasts a logout, and a paused background comes back on the frame it was paused on.
 
 ```
 $ drift off
@@ -81,27 +89,13 @@ desktop=off motion=running screensaver=waiting outputs=1
 
 With the background off, the wallpaper is Noctalia's to change in its Settings like any other. The stills drift hands it are kept in `~/.local/state/drift/snapshots`, the latest for each display. While drift draws the background, the lock screen is plain black; with it off, the lock screen shows Noctalia's wallpaper. `systemctl --user mask drift` turns off both the background and the screensaver for your account.
 
-| command | |
-| --- | --- |
-| `drift on`, `drift off` | the live background, or Noctalia's wallpaper showing its last frame |
-| `drift pause`, `drift resume` | hold the background still, or set it moving |
-| `drift toggle` | pause if moving, resume if paused |
-| `drift status` | the state, as one line |
-
-The drift button on the bar shows the same state: a ripple while the background moves, a pause sign while it holds still, a struck-through ripple while it is off. Click it to pause or resume, right-click to turn the background off or on. It follows `drift` commands and the screensaver at once, and is dimmed while drift is not running.
+The drift button on the bar shows the same state, a ripple, a pause sign or a struck-through ripple; click it to pause or resume, and right-click to turn the background off or on.
 
 ## Light and dark
 
 The desktop is dark, and the shell's dark or light mode is every program's. Programs ask the desktop which one it is, through the desktop portal, and are told when it changes, so Browser and GTK 4 programs already open turn with the shell, in Myelin's accent colour for that mode. Choosing light, dark or automatic is done in Noctalia's Settings panel or the control center, and stays chosen.
 
-Before the shell has said anything, at a first login or in a program started before it, everything is dark: the portal answers dark, and GTK's machine-wide settings in `/etc/xdg/gtk-3.0` and `/etc/xdg/gtk-4.0` choose the dark theme. The login screen, Luciole and foot start dark too. The shell writes the mode and the accent to `~/.local/state/nerv-portal-settings/appearance` whenever either changes.
-
-To see what programs are told, ask the portal; `1` is dark and `2` is light:
-
-```
-$ busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme
-v u 1
-```
+Before the shell has said anything, at a first login or in a program started before it, everything is dark: the portal answers dark, and GTK's machine-wide settings in `/etc/xdg/gtk-3.0` and `/etc/xdg/gtk-4.0` choose the dark theme. The login screen, Luciole and foot start dark too.
 
 ## The bar
 
@@ -133,7 +127,7 @@ The displays button on the bar sets each display's resolution, refresh rate and 
 
 ## Plugins
 
-The layout, displays and drift buttons are Noctalia plugins, and they come installed with the desktop. Noctalia's plugin store is off: Settings → Plugins lists its two sources, *official* and *community*, and turning one on lets you browse it and install from it. The shell downloads nothing else at start either: its community templates and the calculator's currency exchange rates are off until you turn them on in Settings.
+The layout, displays and drift buttons are Noctalia plugins, and they come installed with the desktop. Noctalia's plugin store, its community templates and the calculator's exchange rates are off, so the shell downloads nothing at start; each is turned on in Settings, the store under Settings → Plugins.
 
 ## foot
 
@@ -143,19 +137,19 @@ The layout, displays and drift buttons are Noctalia plugins, and they come insta
 
 Browser is the web browser that comes with the desktop: `browser` from a terminal, *Browser* in the launcher. It is built from Firefox's source, so pages work as they do in Firefox, and it runs on Nerv's own C library and allocator. It is not called Firefox, because Mozilla's name and logos belong to Mozilla's own builds.
 
-It follows the desktop's [light or dark](#light-and-dark) scheme in Myelin's colours, and pages are shown in the same scheme; an open window changes when the shell does. About Browser opens over the window it came from. The window is two rows: the tabs, ending in the window's buttons, and the address bar with back, forward, reload, downloads and the extensions menu. Toolbars hide only in fullscreen. The interface is set in Ashinoko, and so is any page that does not choose its own fonts. A new tab is a blank page with the cursor in the address bar.
+It follows the desktop's [light or dark](#light-and-dark) scheme in Myelin's colours, and pages are shown in the same scheme; an open window changes when the shell does. The interface is set in Ashinoko, and so is any page that does not choose its own fonts. A new tab is a blank page with the cursor in the address bar.
 
-It starts where you left off: the last session's tabs come back, and each loads when you first look at it. Searches go to DuckDuckGo.
+It starts where you left off, and searches go to DuckDuckGo.
 
-Video is decoded by the GPU's video engine: H.264, HEVC, VP8, VP9 and AV1, in 8 and 10 bits, which covers what YouTube and the other video sites serve, and the video of a call in VP8, VP9 or AV1. The frames go from the video engine to the screen without passing through the processor: the compositor draws each one itself, in the colours the video declares, so a film costs the processor a small part of what decoding it there would, high-resolution video plays smoothly, and nothing caps its frame rate. Seeking does not restart the video engine. A call whose VP9 carries several sizes at once is decoded by the processor. Tabs you are not looking at run on the machine's efficiency cores at a low clock, however busy their pages are; a tab playing sound is not slowed.
+Video is decoded by the GPU's video engine: H.264, HEVC, VP8, VP9 and AV1, in 8 and 10 bits, which covers what YouTube and the other video sites serve, and the video of a call in VP8, VP9 or AV1. The frames go from the video engine to the screen without passing through the processor, in the colours the video declares, so high-resolution video plays smoothly at a small part of the processor's effort. A call whose VP9 carries several sizes at once is decoded by the processor. Tabs you are not looking at run on the machine's efficiency cores at a low clock, however busy their pages are; a tab playing sound is not slowed.
 
-Video a site encrypts for DRM, as Vimeo and the subscription services do, plays once you allow it. Playing it takes Widevine, Google's DRM module, which is proprietary, so Browser has none until a site asks for it. Browser then asks whether to play DRM-controlled content; when you choose *Enable DRM*, it downloads Widevine from Google, checks that the download is the one Google signed, and plays the video once you reload the page. Widevine only decrypts such video, and the GPU decodes it as it decodes any other. A few services require that Widevine decode their video itself, usually at HD sizes; that video is decoded on the processor. *Settings → General → Play DRM-controlled content* turns DRM off again and removes Widevine.
+Video a site encrypts for DRM, as Vimeo and the subscription services do, plays once you allow it. It takes Widevine, Google's proprietary DRM module, which Browser does not have until a site asks: choose *Enable DRM*, and Browser downloads Widevine from Google, checks Google's signature on it, and plays the video once you reload the page. Widevine only decrypts such video, and the GPU decodes it as it decodes any other. A few services require that Widevine decode their video itself, usually at HD sizes; that video is decoded on the processor. *Settings → General → Play DRM-controlled content* turns DRM off again and removes Widevine.
 
 It sends nothing you did not ask it to, and fetches no plugin you did not ask for. Once DRM is on, it asks Google once a day whether Widevine has a newer version, naming the module, the platform and the architecture and nothing else. There is no telemetry, no studies or experiments, no crash reporting, no sponsored tiles or suggestions, and no Pocket. Tracking protection is on Strict, every page is loaded over HTTPS, and names are looked up by the system's own resolver. uBlock Origin is installed and on for every user; you can switch it off in *Settings → Extensions*, but not remove it. Browser never offers to save a password or to translate a page.
 
 Every download asks where to go, in the desktop's file chooser. Sync is in *Settings → Sync*, for a Mozilla account, and nothing else asks you to sign in.
 
-Browser uses the profile in `~/.mozilla/firefox`, or in `~/.config/mozilla/firefox` where a newer Firefox made it, so a profile from Firefox carries over as it is. Pages see Browser as Firefox, which is what its engine is.
+Browser uses Firefox's profile folders, so a profile from Firefox carries over as it is, and pages see it as Firefox.
 
 ## Files
 
@@ -190,12 +184,7 @@ A program may hold power-saver or performance while it runs, and the bar shows t
 
 GTK programs, GTK 3 and GTK 4 alike, come in Myelin and in Ashinoko Sans, dark or light with the shell. The shell writes their colours to `noctalia.css` and their settings to `settings.ini` in `~/.config/gtk-3.0` and `~/.config/gtk-4.0` whenever its palette or mode changes. A GTK 4 program already open turns with the shell, since it also asks the desktop for [light or dark](#light-and-dark); a GTK 3 program takes the new mode when it is next opened. `gtk.css` in the same folders is yours: it imports the colours, and CSS you add below that line applies on top of them.
 
-`settings.ini` is the shell's and is written again on every change. To set something of your own there, copy `/usr/share/nerv-noctalia-config/gtk-settings.ini` into `~/.config/noctalia/`, edit the copy, and point the shell at it in `~/.config/noctalia/noctalia.toml`, which wins over Nerv's settings:
-
-```
-[theme.templates.user.gtk-settings]
-input_path = "~/.config/noctalia/gtk-settings.ini"
-```
+`settings.ini` is the shell's and is written again on every change; to set something there yourself, edit a copy of `/usr/share/nerv-noctalia-config/gtk-settings.ini` in `~/.config/noctalia/` and name it as `input_path` under `[theme.templates.user.gtk-settings]` in `~/.config/noctalia/noctalia.toml`.
 
 ## Icons
 
@@ -215,6 +204,34 @@ $ nerv-keymap                        # what is set now
 
 ## What is still in progress
 
-- **Screenshots and the clipboard from the command line.** No tools for them ship yet.
-- **The Trash, network locations and removable drives in Luciole.** Luciole shows the folders on your disks; it does not list these yet.
-- **Thumbnails of videos.** Luciole shows a video as its icon.
+Command-line tools for screenshots and the clipboard, and the Trash, network locations, removable drives and video thumbnails in Luciole, are on the roadmap.
+
+## Reference
+
+Umbriel's keys:
+
+| keys | |
+| --- | --- |
+| `Mod` alone | the launcher |
+| `Mod+Return` | a terminal |
+| `Mod+Q` | close the window |
+| `Mod+Arrows`, `Mod+H/J/K/L` | move focus |
+| `Mod+Shift+Left/Right` | move the column |
+| `Mod+Shift+Up/Down` | move the window within its column |
+| `Mod+R`, `Mod+Shift+R` | cycle the column's width |
+| `Mod+F` | fullscreen |
+| `Mod+T` | float the window |
+| `Mod+O` | the overview of every workspace; the top-left corner opens it too |
+| `Mod+1`…`9` | go to a workspace |
+| `Mod+Shift+1`…`9` | send the window there |
+| `Mod+Space` | the scratchpad |
+| `Mod+Escape` | end the session |
+
+The commands:
+
+| command | what it does |
+| --- | --- |
+| `umbriel outputs` | lists the displays Umbriel drives |
+| `doas nerv-keymap LAYOUT` | sets the keyboard layout for the console and the desktop |
+| `doas power PROFILE` | sets the power profile; `power` alone says which is in force and why |
+| `wpctl status`, `wpctl set-default ID` | lists the sound outputs and inputs, or picks one |

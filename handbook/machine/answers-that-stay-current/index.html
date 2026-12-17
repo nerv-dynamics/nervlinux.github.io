@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nerv Linux — Answers that stay current</title>
+<meta name="description" content="A question you ask MAGI once and then read for as long as you like: which jobs are due, which units failed in each of the last three boots, how many times each one failed in every five seconds. It is a view, kept current by magid in the same batch as the records it reads, so its answer is never behind them and costs what the answer is, not what the history is. Every answer also says where it is complete, and a unit can start the moment an answer holds a row.">
+<link rel="canonical" href="https://nervlinux.org/handbook/machine/answers-that-stay-current/">
+<meta property="og:title" content="Nerv Linux — Answers that stay current">
+<meta property="og:description" content="A question you ask MAGI once and then read for as long as you like: which jobs are due, which units failed in each of the last three boots, how many times each one failed in every five seconds. It is a view, kept current by magid in the same batch as the records it reads, so its answer is never behind them and costs what the answer is, not what the history is. Every answer also says where it is complete, and a unit can start the moment an answer holds a row.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nervlinux.org/handbook/machine/answers-that-stay-current/">
+<link rel="icon" href="/assets/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/nerv-square.png">
+<link rel="preload" href="/fonts/ashinoko-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/palette.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nerv-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__brand" href="/" aria-label="Nerv Linux — home">
+      <img class="logo" src="/assets/nerv-wordmark.png" alt="Nerv Linux" width="600" height="149">
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <div class="masthead__links" id="primary-links">
+      <a href="/system/">System</a>
+      <a href="/desktop/">Desktop</a>
+      <a href="/enterprise/">Enterprise</a>
+      <a href="/community/">Community</a>
+      <a href="/handbook/" aria-current="page">Handbook</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a8.7 8.7 0 1 0 11.3 11.3Z"/>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4"/>
+            <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+          </g>
+        </svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" type="button"
+              aria-label="Menu" aria-expanded="false" aria-controls="primary-links">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path class="menu-toggle__open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="menu-toggle__close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section section--head">
+  <div class="wrap hb">
+    <nav class="hb-nav" aria-label="Handbook">
+<details class="hb-nav__box" open>
+<summary class="hb-nav__summary">Contents</summary>
+<a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
+</li>
+<li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
+</li>
+<li><a href="/handbook/machine/install/">Install</a>
+</li>
+<li><a href="/handbook/machine/the-first-hour/">The first hour</a>
+</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/desktop/">The desktop</a>
+</li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
+</ol>
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/compute-fabric/">The GPU</a>
+</li>
+<li><a href="/handbook/machine/ai-development/">AI development</a>
+</li>
+<li><a href="/handbook/machine/agents/">Agents</a>
+</li>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
+</li>
+</ol>
+<p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/networking/">Networking</a>
+</li>
+<li><a href="/handbook/machine/plexus/">Plexus</a>
+</li>
+</ol>
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
+<li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
+</li>
+</ol>
+<p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
+<li><a href="/handbook/reference/yui/">yui</a>
+</li>
+<li><a href="/handbook/reference/magi-contract/">What MAGI promises</a>
+</li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
+</li>
+<li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/" aria-current="page">Answers that stay current</a>
+<ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
+<li><a href="#the-questions-a-view-can-be">The questions a view can be</a></li>
+<li><a href="#declaring-a-view">Declaring a view</a></li>
+<li><a href="#reading-an-answer">Reading an answer</a></li>
+<li><a href="#where-an-answer-is-complete">Where an answer is complete</a></li>
+<li><a href="#starting-a-unit-when-something-becomes-true">Starting a unit when something becomes true</a></li>
+<li><a href="#a-program-told-when-an-answer-changes">A program told when an answer changes</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
+</ol>
+</details></nav>
+    <div class="hb__main">
+      <div class="essay">
+<h1 class="page-title">Answers that stay current</h1>
+<p>A question you ask MAGI once and then read for as long as you like: which jobs are due, which units failed in each of the last three boots, how many times each one failed in every five seconds. It is a view, kept current by magid in the same batch as the records it reads, so its answer is never behind them and costs what the answer is, not what the history is. Every answer also says where it is complete, and a unit can start the moment an answer holds a row.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>what a view is, and the questions a view can be;</li>
+<li>how to declare one, read its rows, and follow a row back to the record it stands for;</li>
+<li>how to read where an answer is complete, and what a hole means;</li>
+<li>how to start a systemd unit when an answer holds a row, with nothing polling.</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how to declare a stream and write it: <a href="/handbook/machine/keeping-a-record/">Keeping a program's record</a>.</li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>A program that wants to know something about its history usually asks again: reads the log, filters it, counts it, and does it every time the answer is wanted, or every second in case it changed. The cost grows with the history, and between two asks the answer is stale.</p>
+<p>A view turns that around. You declare the question once. From then on, every batch that changes a record the question reads changes the answer in the same batch, by exactly the difference that record makes: a job set to <code>due</code> adds one row, set to <code>done</code> takes it away. No batch is answered before the views it touches have moved, so a reader never sees a record without its consequences, and a program watching the view is told as the batch is kept. A question costs a write what that write changes, and reading the answer costs the answer's size.</p>
+<p>The second half is what an answer leaves out. A list of failed units is only worth something if you know it is the whole list. MAGI keeps, for every stream and every view, where it is complete, where it is not known yet, and where records are missing and always will be, and every answer carries it. The journal, for one, knows from journald's own numbering exactly which entries it holds, so "these units failed in the last boot" comes with whether that is every one.</p>
+<h2 id="the-questions-a-view-can-be" class="section-title">The questions a view can be</h2>
+<p>Over a state stream, whose keys hold current values:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">plan</th><th scope="col">the view holds</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>index S FIELD,..</code></td><td>S's keys ordered by those fields, so a value finds its records</td>
+</tr>
+<tr>
+<td>`filter S COND [and\</td><td>or COND].. [keep FIELD,..]`</td><td>the keys of the records COND holds for. A COND is <code>FIELD OP VALUE</code> with <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, or <code>has FIELD</code>, or <code>not COND</code></td>
+</tr>
+<tr>
+<td><code>project S FIELD,..</code></td><td>each record with only those fields</td>
+</tr>
+<tr>
+<td><code>join L FIELD R [keep FIELD,..] [with FIELD,..]</code></td><td>each record of L with the record of R its FIELD names, if there is one</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Over a history stream, whose records arrive in order, every row keyed by its time:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">plan</th><th scope="col">the view holds</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>hfilter S KEEP [where COND..]</code></td><td>the records COND holds for, with the fields KEEP names</td>
+</tr>
+<tr>
+<td><code>hband L R L=R,.. WITHIN LKEEP RKEEP</code></td><td>each record of L with every record of R that matches it within a span of time, such as a failure and the restart that followed it</td>
+</tr>
+<tr>
+<td><code>hanti L R L=R,.. WITHIN KEEP</code></td><td>each record of L that no record of R matched within the span: a failure that nothing restarted within 100 ms</td>
+</tr>
+<tr>
+<td><code>hcount S BY PER [where COND..]</code></td><td>how many records there were for each value of the BY fields, in each window of PER</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>WITHIN</code> and <code>PER</code> are durations, <code>500ms</code>, <code>5s</code>, <code>2m</code>. A view may read another view, so a count of the failures a filter keeps is one view over the other. A text view, a vector view and a graph view are views too, which <a href="/handbook/machine/finding-things/">Finding things</a> covers.</p>
+<h2 id="declaring-a-view" class="section-title">Declaring a view</h2>
+<p>A view is declared as any stream is, with <code>--kind view</code> and its question as <code>--plan</code>:</p>
+<pre class="term term__body">$ magi declare jobs/due --kind view --schema bytes \
+    --plan "filter jobs/tasks state == due" \
+    --trust native --signing unsigned --retention 1M \
+    --consumer jobs --idempotency none --durability group --witness engine
+declared jobs/due as stream 2, written by magi (uid 1000)</pre>
+<p>Fields are named as the source's type names them. A view declared over a stream that already holds records is filled from them in the batch that declares it, so it is current from the moment the command returns. When it worked, it is on the dashboard's <strong>Views</strong> screen with its plan.</p>
+<h2 id="reading-an-answer" class="section-title">Reading an answer</h2>
+<ol class="list">
+<li>Press <code>3</code> for <strong>Facts</strong>. Every view that holds rows is listed on the left.</li>
+<li>Select a view. Its rows fill the right, each as the record it stands for.</li>
+<li>Press <code>/</code> and type what the rows' keys begin with, to narrow them.</li>
+</ol>
+<figure class="tui"><div class="term term--tui"><div class="term__bar">magi-facts</div><pre class="term__body"><span style="color:#282828;background:#6ebdff;font-weight:700"> MAGI </span><span style="color:#a2a2a2;background:#282828"> 1 Overview  2 Log </span><span style="color:#282828;background:#6ebdff;font-weight:700"> 3 Facts </span><span style="color:#a2a2a2;background:#282828"> 4 Views  5 Claims  6 Peers  7 Ask                         uid 1000  store 1bd1189b</span>
+<span style="color:#333333;background:#1e1e1e">╭─ </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">views with rows</span><span style="color:#333333;background:#1e1e1e"> ──────── 4 ─╮</span><span style="color:#6ebdff;background:#1e1e1e">╭─ </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">jobs/due</span><span style="color:#6ebdff;background:#1e1e1e"> ──────────────────────────────────────────────────────────────── 2 rows ─╮</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#333333;font-weight:700">jobs/due                    </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#333333;font-weight:700">1 name="backup" state="due" owner="ops"                                           </span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">jobs/by-owner</span><span style="background:#1e1e1e">                </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">3 name="reindex" state="due" owner="build"</span><span style="background:#1e1e1e">                                         </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/magi/names</span><span style="background:#1e1e1e">            </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/magi/uncovered</span><span style="background:#1e1e1e">        </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                    </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">╰──────────────────────────────╯</span><span style="color:#6ebdff;background:#1e1e1e">╰────────────────────────────────────────────────────────────────────────────────────╯</span>
+<span style="color:#333333;background:#1e1e1e">╭─ </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">output</span><span style="color:#333333;background:#1e1e1e"> ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">each action runs the magi command; its output is shown here                                                       </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">                                                                                                                  </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">                                                                                                                  </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">                                                                                                                  </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">                                                                                                                  </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">                                                                                                                  </span><span style="background:#1e1e1e"> </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</span>
+<span style="color:#282828;background:#a2a2a2;font-weight:700"> 1-7 </span><span style="color:#a2a2a2;background:#1e1e1e">screen </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> ↑↓ </span><span style="color:#a2a2a2;background:#1e1e1e">select </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> Enter </span><span style="color:#a2a2a2;background:#1e1e1e">open </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> Esc </span><span style="color:#a2a2a2;background:#1e1e1e">back </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> r </span><span style="color:#a2a2a2;background:#1e1e1e">region </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> / </span><span style="color:#a2a2a2;background:#1e1e1e">query </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> ? </span><span style="color:#a2a2a2;background:#1e1e1e">help </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> q </span><span style="color:#a2a2a2;background:#1e1e1e">quit</span></pre></div></figure>
+<p>Each row is the record as it is now. Set the backup to <code>running</code> from another terminal, press <code>ctrl+r</code> to read the store again, and its row is gone.</p>
+<p>From a script:</p>
+<pre class="term term__body">$ magi facts jobs/due
+1 name="backup" state="due" owner="ops"
+3 name="reindex" state="due" owner="build"
+$ magi facts jobs/by-owner build
+3 name="reindex" state="due" owner="build"</pre>
+<p><code>magi facts VIEW KEY</code> gives only the rows whose key begins with KEY: for an index, the value you are looking up.</p>
+<h3 id="an-answer-over-boots" class="sub-title">An answer over boots</h3>
+<p>A history view's rows are keyed by time, so <code>magi facts</code> asks it boot by boot: the rows of each of the last three boots, or <code>--boots N</code>, each boot with where its rows are complete.</p>
+<pre class="term term__body">$ doas magi facts journal/failed-units
+$ doas magi facts journal/failed-units --boots 10</pre>
+<p>A boot marked complete had no other failures. A boot with a hole says between which times it cannot say, and a row is never shown as missing when it is only unknown.</p>
+<h3 id="following-a-row-to-its-record" class="sub-title">Following a row to its record</h3>
+<p>On <strong>Facts</strong>, press <code>→</code> to move into the rows, select one, and press <code>enter</code>. The pane shows the chain behind it: the view's row, the record in its source, and, for a record that names a file, the record that took the file in and the bytes it was read from. <code>esc</code> goes back up. Every row of every view can be followed this way: nothing in an answer is without the record that made it.</p>
+<h2 id="where-an-answer-is-complete" class="section-title">Where an answer is complete</h2>
+<p>Every stream and every view knows, for every span of time, one of three things:</p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>complete</td><td>it holds every record there is</td>
+</tr>
+<tr>
+<td>pending</td><td>not known yet: nothing has said whether every record is there</td>
+</tr>
+<tr>
+<td>hole</td><td>records are missing, and always will be</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A view's region follows its sources: a filter is complete where its source is, a band where both sides are within its span, a count over a window where its source covers the whole window. Intersecting a complete span with a hole gives a hole; with pending, pending.</p>
+<ol class="list">
+<li>Press <code>4</code> for <strong>Views</strong>, and select a view. The pane shows its plan and where it is complete.</li>
+<li>Press <code>r</code> to ask again; the <strong>output</strong> pane shows the command and its answer.</li>
+</ol>
+<figure class="tui"><div class="term term--tui"><div class="term__bar">magi-views</div><pre class="term__body"><span style="color:#282828;background:#6ebdff;font-weight:700"> MAGI </span><span style="color:#a2a2a2;background:#282828"> 1 Overview  2 Log  3 Facts </span><span style="color:#282828;background:#6ebdff;font-weight:700"> 4 Views </span><span style="color:#a2a2a2;background:#282828"> 5 Claims  6 Peers  7 Ask                         uid 1000  store 1bd1189b</span>
+<span style="color:#6ebdff;background:#1e1e1e">╭─ </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">views</span><span style="color:#6ebdff;background:#1e1e1e"> ──────────────────── 5 ─╮</span><span style="color:#333333;background:#1e1e1e">╭─ </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">jobs/due</span><span style="color:#333333;background:#1e1e1e"> ─────────────────────────────────────── Enter: magi facts | r: region ─╮</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#333333;font-weight:700">jobs/due                      </span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">holds     </span><span style="color:#dea0f1;background:#1e1e1e">rows</span><span style="background:#1e1e1e">                                                                   </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">jobs/by-owner</span><span style="background:#1e1e1e">                  </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">plan</span><span style="background:#1e1e1e">                                                                             </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/magi/names</span><span style="background:#1e1e1e">              </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">  filter jobs/tasks state == due</span><span style="background:#1e1e1e">                                                 </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/magi/uncovered</span><span style="background:#1e1e1e">          </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#a2a2a2;background:#1e1e1e">complete over</span><span style="background:#1e1e1e">                                                                    </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dea0f1;background:#1e1e1e">code.a/magi/calls</span><span style="background:#1e1e1e">              </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#fda06b;background:#1e1e1e">  0de49761  0..10290722093465  hole</span><span style="background:#1e1e1e">                                              </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#e1af4a;background:#1e1e1e">  0de49761  10290722093465..end  pending</span><span style="background:#1e1e1e">                                         </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                </span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                  </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#6ebdff;background:#1e1e1e">╰────────────────────────────────╯</span><span style="color:#333333;background:#1e1e1e">╰──────────────────────────────────────────────────────────────────────────────────╯</span>
+<span style="color:#333333;background:#1e1e1e">╭─ </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">output</span><span style="color:#333333;background:#1e1e1e"> ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">$ magi region jobs/due</span><span style="background:#1e1e1e">                                                                                             </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">0de497612521413dae4be744b602c135  0..10290722093465  hole</span><span style="background:#1e1e1e">                                                          </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#dfdfdf;background:#1e1e1e">0de497612521413dae4be744b602c135  10290722093465..end  pending</span><span style="background:#1e1e1e">                                                     </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e"> </span><span style="color:#92c56c;background:#1e1e1e">- done in 0s</span><span style="background:#1e1e1e">                                                                                                       </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                                                    </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">│</span><span style="background:#1e1e1e">                                                                                                                    </span><span style="color:#333333;background:#1e1e1e">│</span>
+<span style="color:#333333;background:#1e1e1e">╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</span>
+<span style="color:#282828;background:#a2a2a2;font-weight:700"> 1-7 </span><span style="color:#a2a2a2;background:#1e1e1e">screen </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> ↑↓ </span><span style="color:#a2a2a2;background:#1e1e1e">select </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> Enter </span><span style="color:#a2a2a2;background:#1e1e1e">open </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> Esc </span><span style="color:#a2a2a2;background:#1e1e1e">back </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> r </span><span style="color:#a2a2a2;background:#1e1e1e">region </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> / </span><span style="color:#a2a2a2;background:#1e1e1e">query </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> ? </span><span style="color:#a2a2a2;background:#1e1e1e">help </span><span style="color:#282828;background:#a2a2a2;font-weight:700"> q </span><span style="color:#a2a2a2;background:#1e1e1e">quit</span></pre></div></figure>
+<p>Each line is a boot, a span of nanoseconds into it, and what is known there. Here the jobs were declared ten thousand seconds into the boot, so the time before is a hole: no record from then can ever be in the view.</p>
+<p>From a script: <code>magi region STREAM</code>.</p>
+<blockquote class="note"><p><strong>Note.</strong> Who says a stream is complete depends on how it was declared. A stream declared <code>--witness source</code> is complete only where its writer marks it so from its source's own numbering, which is how the journal knows a gap from a quiet hour. <a href="/handbook/machine/the-journal/">The journal</a> shows it at work.</p></blockquote>
+<h2 id="starting-a-unit-when-something-becomes-true" class="section-title">Starting a unit when something becomes true</h2>
+<p>systemd starts a unit when a socket is connected to, a path appears, a device is plugged in or a time comes. MAGI adds what a store knows: a view that holds a row is a file, and a path unit starts a unit on it. The unit says which fact it starts on; nothing that writes the store can name a unit, and nothing polls.</p>
+<ul class="list">
+<li><strong>While a view holds at least one row,</strong> <code>/run/magi/views/STORE/VIEW</code> exists, with each <code>/</code> in the view's name written <code>:</code>. <code>STORE</code> is your uid, or <code>system</code> for root's store.</li>
+<li><strong>It appears once the change is kept:</strong> a batch written <code>group</code> or <code>sync</code> once it is on the disk, a <code>lazy</code> one once it is visible, and before the program that wrote it is answered. It goes when the view is empty again.</li>
+<li><strong>Your directory is yours.</strong> Only you and root can read it, and only magid writes it.</li>
+<li><strong>From boot.</strong> magid opens every store as the machine starts, so a fact that was true before a reboot starts its unit again.</li>
+</ul>
+<p>A user unit that runs a job whenever one is due:</p>
+<pre class="term term__body" data-lang="ini"># ~/.config/systemd/user/jobs-due.path
+[Path]
+PathExists=/run/magi/views/%U/jobs:due
+Unit=jobs-run.service
+
+[Install]
+WantedBy=default.target</pre>
+<ol class="list">
+<li>Write <code>jobs-run.service</code> to do the job, and to set it done when it finishes, with <code>magi put jobs/tasks name=backup state=done owner=ops</code>. A unit is started again while the fact holds, so the job retires it.</li>
+<li>Run <code>systemctl --user enable --now jobs-due.path</code>.</li>
+<li>Set a job due: <code>magi put jobs/tasks name=backup state=due owner=ops</code>.</li>
+</ol>
+<p><code>systemctl --user status jobs-run.service</code> shows it started, and once it has set the job done, <code>ls /run/magi/views/$(id -u)/</code> no longer lists <code>jobs:due</code>. A system unit starts on root's store the same way, from <code>/run/magi/views/system/</code>.</p>
+<h2 id="a-program-told-when-an-answer-changes" class="section-title">A program told when an answer changes</h2>
+<p>A program of yours does not poll a view either. It watches it through magid's client, and is sent each row that came or went, as the batch that moved it is kept, in the order the batches were kept. The dashboard, the path units above, and yui's conversations all follow their answers this way.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>magi declare NAME --kind view --plan PLAN …</code></td><td>declare a view</td>
+</tr>
+<tr>
+<td><code>magi facts VIEW</code></td><td>a state view's rows, each as the record it stands for</td>
+</tr>
+<tr>
+<td><code>magi facts VIEW KEY</code></td><td>those whose key begins with KEY</td>
+</tr>
+<tr>
+<td><code>magi facts VIEW [--boots N]</code></td><td>a history view's rows in each of the last N boots (three), each boot with where they are complete</td>
+</tr>
+<tr>
+<td><code>magi get VIEW KEY</code>, <code>magi range VIEW</code></td><td>a view read by key, as a state stream is</td>
+</tr>
+<tr>
+<td><code>magi region STREAM</code></td><td>where a stream or view is complete, per boot</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>On the dashboard: <strong>Facts</strong> (<code>3</code>) reads a view, <code>/</code> narrows it, <code>enter</code> follows a row; <strong>Views</strong> (<code>4</code>) shows each plan, and <code>r</code> where it is complete. What a view keeps, and what a redaction does to it, is in <a href="/handbook/reference/magi-contract/">What MAGI promises</a>.</p>
+      </div>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/reference/magi-code/"><span>Previous</span>magi-code</a><a class="hb-pager__next" href="/handbook/machine/backup-and-redaction/"><span>Next</span>Backup, redaction and retirement</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__base">
+      <p>Copyright &copy; 2026 Nerv Dynamics AB. Nerv Linux is free software under the
+         Apache License 2.0. Software from other projects keeps its upstream licence. <a href="https://codeberg.org/nerv-dynamics/nerv-linux">Source on Codeberg</a>.</p>
+      <p class="footer__tm">NVIDIA, CUDA, DGX, Grace Blackwell, GB10 and GB300 are
+         trademarks of NVIDIA Corporation. Linux is a registered trademark of
+         Linus Torvalds. Nerv Linux is not affiliated with, endorsed by, or
+         sponsored by either.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    function label() {
+      var dark = root.getAttribute('data-theme') !== 'light';
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    label();
+    btn.addEventListener('click', function () {
+      // Dark is the default, so anything that isn't explicitly light is dark.
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('nerv-theme', next); } catch (e) {}
+      label();
+    });
+  })();
+  (function () {
+    // Phone menu: the nav links fold into a panel under the masthead.
+    var btn = document.getElementById('menu-toggle');
+    var head = btn.closest('.masthead');
+    btn.addEventListener('click', function () {
+      var open = head.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+  (function () {
+    // On phones a tapped diagram opens full screen, large, to pan and zoom.
+    var narrow = window.matchMedia('(max-width: 760px)');
+    function close(z) { z.remove(); document.body.classList.remove('has-zoom'); }
+    document.querySelectorAll('.diagram').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var svg = fig.querySelector('svg');
+        if (!narrow.matches || !svg) return;
+        var z = document.createElement('div');
+        z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Diagram');
+        z.appendChild(svg.cloneNode(true));
+        var b = document.createElement('button');
+        b.className = 'zoom__close'; b.type = 'button'; b.setAttribute('aria-label', 'Close');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        b.addEventListener('click', function () { close(z); });
+        z.appendChild(b);
+        document.body.appendChild(z); document.body.classList.add('has-zoom');
+        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(z); document.removeEventListener('keydown', esc); } });
+      });
+    });
+  })();
+  (function () {
+    // The handbook contents start folded on narrow screens, open on wide ones.
+    if (window.matchMedia('(max-width: 960px)').matches)
+      document.querySelectorAll('.hb-nav__box').forEach(function (d) { d.open = false; });
+  })();
+  (function () {
+    // Narrow tables read as stacked cards; each cell carries its column name.
+    document.querySelectorAll('table.data').forEach(function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i]) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+
+<script data-goatcounter="https://stats.nervlinux.org/count" async src="https://stats.nervlinux.org/count.js"></script>
+<script>
+  // Clicks worth counting, as GoatCounter events: downloads, mail to sales, links off the site, and copying the install command.
+  (function () {
+    function count(path, title) {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+    document.addEventListener('click', function (e) {
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { count('copy/' + copy.dataset.copy); return; }
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.protocol === 'mailto:') { count('mail/' + a.pathname); return; }
+      if (a.host === location.host) return;
+      if (a.host === 'repo.nervlinux.org') { count('download' + a.pathname); return; }
+      count('out/' + a.host + a.pathname);
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nerv Linux — Networking</title>
-<meta name="description" content="Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall and SSH.">
+<meta name="description" content="Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall, SSH, and how connections are encrypted.">
 <link rel="canonical" href="https://nervlinux.org/handbook/machine/networking/">
 <meta property="og:title" content="Nerv Linux — Networking">
-<meta property="og:description" content="Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall and SSH.">
+<meta property="og:description" content="Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall, SSH, and how connections are encrypted.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nervlinux.org/handbook/machine/networking/">
 <link rel="icon" href="/assets/favicon.png" sizes="32x32">
@@ -111,6 +111,8 @@
 <p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
 <li><a href="/handbook/machine/networking/" aria-current="page">Networking</a>
 <ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#how-the-machine-is-configured">How the machine is configured</a></li>
 <li><a href="#wired">Wired</a></li>
 <li><a href="#wi-fi">Wi-Fi</a></li>
@@ -119,6 +121,8 @@
 <li><a href="#wireguard">WireGuard</a></li>
 <li><a href="#the-firewall">The firewall</a></li>
 <li><a href="#logging-in-over-ssh">Logging in over SSH</a></li>
+<li><a href="#how-connections-are-encrypted">How connections are encrypted</a></li>
+<li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/plexus/">Plexus</a>
@@ -139,7 +143,7 @@
 </li>
 <li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
 </li>
-<li><a href="/handbook/machine/what-the-machine-remembers/">What the machine remembers</a>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
 </li>
 <li><a href="/handbook/machine/the-journal/">The journal</a>
 </li>
@@ -153,12 +157,46 @@
 </li>
 <li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
 </li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
       <div class="essay">
 <h1 class="page-title">Networking</h1>
-<p>Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall and SSH.</p>
+<p>Getting on the network and letting others reach you: wired and Wi-Fi, names, the ConnectX ports, WireGuard, the firewall, SSH, and how connections are encrypted.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>how the machine configures every link, and where your own settings go</li>
+<li>how to get on a wired or Wi-Fi network, take IPv6 from your router, or set a fixed address</li>
+<li>how names are answered, and what the ConnectX ports are for</li>
+<li>how to set up a WireGuard tunnel of your own</li>
+<li>what the firewall lets in, and how to open a port</li>
+<li>how to log in over SSH, and how to make it accept keys only</li>
+<li>how the machine's connections are encrypted, and how to see what a server agreed to</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how to become root and edit a setting so an update keeps it: <a href="/handbook/machine/the-first-hour/">The first hour</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>A machine on a network is reachable by whatever is on that network, so Nerv starts from nothing reachable. Every incoming connection is dropped unless a package that listens on a port opened it, and removing the package closes it again. SSH lets in a key or a password for one of the machine's own people, and never root.</p>
+<p>Every link is configured by one system, from plain files, with Nerv's defaults and yours kept apart: a file of yours replaces Nerv's of the same name, and an update never touches it. A cable, a Wi-Fi network you joined once, or a fabric cable between two machines needs no other setup.</p>
 <h2 id="how-the-machine-is-configured" class="section-title">How the machine is configured</h2>
 <p>One system configures every link: <code>systemd-networkd</code>, from <code>.network</code> files. iwd joins Wi-Fi networks and does nothing else, <code>systemd-resolved</code> answers names, and nftables is the firewall. Nerv's own files are in <code>/usr/lib/systemd/network/</code>; yours go in <code>/etc/systemd/network/</code>, where a file of the same name replaces Nerv's, and an update keeps them.</p>
 <pre class="term term__body">$ networkctl
@@ -239,6 +277,53 @@ $ ssh you@192.168.1.20</pre>
 <pre class="term term__body">$ cat /etc/ssh/sshd_config.d/10-keys-only.conf
 PasswordAuthentication no
 $ doas systemctl reload sshd</pre>
+<h2 id="how-connections-are-encrypted" class="section-title">How connections are encrypted</h2>
+<p>Every connection the machine starts, over TLS or SSH, offers a hybrid key exchange first: a post-quantum one and a classical curve, combined, so that a recording of the session stays private unless both are broken. A server that offers no hybrid still connects, with the strongest classical exchange it has, and a server that speaks only TLS 1.2 connects as it always did. Ciphers with a 256-bit key come first.</p>
+<p>One policy decides this for every program that uses OpenSSL (curl, git over HTTPS, and glibc software you install) and for <code>ssh</code>. It updates with the machine, so a change to it reaches every program at once. Web browsers use their own TLS and already prefer a hybrid.</p>
+<p>To see what a server agreed to:</p>
+<pre class="term term__body">$ ssh -v you@192.168.1.20 true 2&gt;&amp;1 | grep 'kex: algorithm'
+debug1: kex: algorithm: sntrup761x25519-sha512
+$ openssl s_client -connect example.com:443 -brief &lt;/dev/null 2&gt;&amp;1 | grep group
+Negotiated TLS1.3 group: X25519MLKEM768</pre>
+<p><code>sshd</code> also has a host key that combines ML-DSA with Ed25519, beside the classical ones; a client that does not know it uses the others.</p>
+<p>Your own choices go where each program already looks, and win over the policy: a file in <code>/etc/ssh/ssh_config.d/</code> or your <code>~/.ssh/config</code> for <code>ssh</code>, and for TLS, <code>ssl_conf</code> in <code>/etc/pki/tls/openssl.cnf</code> pointed at a section of your own.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">command</th><th scope="col">what it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>networkctl</code>, <code>networkctl status LINK</code></td><td>lists the links, or shows one</td>
+</tr>
+<tr>
+<td><code>doas networkctl reload</code></td><td>applies changed <code>.network</code> and <code>.netdev</code> files</td>
+</tr>
+<tr>
+<td><code>iwctl station wlan0 connect NAME</code></td><td>joins a Wi-Fi network</td>
+</tr>
+<tr>
+<td><code>iwctl known-networks list</code></td><td>lists the Wi-Fi networks the machine joins by itself</td>
+</tr>
+<tr>
+<td><code>resolvectl status</code>, <code>resolvectl query NAME</code></td><td>shows the name servers in use, or asks as a program would</td>
+</tr>
+<tr>
+<td><code>doas wg show</code></td><td>shows WireGuard interfaces, keys and peers</td>
+</tr>
+<tr>
+<td><code>doas systemctl reload nerv-firewall</code></td><td>applies your rules in <code>/etc/nerv-firewall.d/</code></td>
+</tr>
+<tr>
+<td><code>doas nft list table inet nerv</code></td><td>shows what the firewall lets in</td>
+</tr>
+<tr>
+<td><code>doas systemctl reload sshd</code></td><td>applies your settings in <code>/etc/ssh/sshd_config.d/</code></td>
+</tr>
+</tbody>
+</table>
+</div>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/experiments/"><span>Previous</span>Experiments</a><a class="hb-pager__next" href="/handbook/machine/plexus/"><span>Next</span>Plexus</a></nav>
     </div>

@@ -2,6 +2,27 @@
 
 Updating the board's own firmware — the UEFI, the embedded controller, the USB power controller — from the vendor's releases on LVFS, as one step that is checked before it starts, applied by the firmware during a reboot you choose, and reported after it, including whether the update reset the machine's Secure Boot keys or its TPM.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- what the firmware can update, and how a release is matched to this exact machine
+- what is checked before an update, and how to stage one
+- how to read what the reboot did, and what to do when it reset the Secure Boot keys or the TPM
+- how to take a staged update back
+- how Nerv sets the firmware settings it needs
+
+Before reading it, you should know:
+
+- what a slot is: [Updates and generations](generations.md)
+- how the disk is unlocked, and the fleet recovery key: [The chain of trust](chain-of-trust.md) and [Recovery](recovery.md#a-forgotten-passphrase)
+
+## Why it works this way
+
+A firmware update is the one update a slot cannot take back. It can also reset the two things the machine trusts at boot: the Secure Boot keys, after which the firmware refuses everything this machine signed, and the TPM, after which the disk will not unlock by itself.
+
+So Nerv makes a firmware update one deliberate step. Before anything is staged, it checks that there is a way back for each of those: a recovery key for the disk, the machine's own keys ready to go back in, and no other change waiting at the same reboot, so that whatever happens next has one cause. The firmware applies the update at a reboot you choose, and afterwards Nerv says what changed, in plain terms, and what to do about it.
+
 ## What the firmware reports
 
 `cage firmware` lists every component the firmware can update, the version installed, the newest version LVFS offers this machine, and how the last update of it went:
@@ -103,3 +124,14 @@ $ doas cage firmware set
 ## Where updates come from
 
 Releases come from LVFS, the Linux Vendor Firmware Service, where vendors publish them. cage believes LVFS's list of releases only once its signature checks against the LVFS certificate built into cage; each download must match the checksum in that signed list, and so must the update inside it. The update itself is signed by its vendor, and the firmware checks that signature before it applies anything.
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `doas cage firmware` | lists every component, what LVFS offers it, and how the last update went |
+| `doas cage firmware update [GUID…]` | checks, then stages every update offered, or the ones named; `--dry-run` stages nothing |
+| `doas cage firmware result` | says what the last reboot did |
+| `doas cage firmware cancel` | removes a staged update before the reboot |
+| `doas cage firmware set` | writes the firmware settings Nerv wants, for the next boot |
+| `doas nerv-secureboot stage-auth /efi/loader/keys/nerv` | stages the machine's Secure Boot keys before an update |

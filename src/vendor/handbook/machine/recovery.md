@@ -2,6 +2,26 @@
 
 Rollback, the rescue slot, the morning it will not boot, the forgotten passphrase. Written for someone having a bad day: each section starts from what you see and ends with the machine working.
 
+## Synopsis
+
+After reading this chapter, you will know:
+
+- how to go back to the system you had before an update
+- how to reach the boot menu and the rescue slot
+- what to do, in order, on a morning the machine will not boot
+- how a fleet recovery key stands behind a forgotten passphrase
+- how to reinstall without losing your work
+
+Before reading it, you should know:
+
+- what a slot is: [Updates and generations](generations.md)
+
+## Why it works this way
+
+Recovery on most machines means repairing the system you have. On Nerv it means choosing another one. Every update leaves the system before it whole, the installer leaves a rescue slot that nothing ever changes, and your home is the same in all of them, so getting back to a working machine is a reboot, not a repair.
+
+The disk is encrypted, and nothing Nerv keeps can open it. The TPM unlocks it at every boot, and the passphrase you wrote down, or a fleet recovery key you set up yourself, is the only other way in.
+
 ## Going back to yesterday
 
 The machine boots, but something an update changed is wrong. Go back to the system you had before it:
@@ -95,3 +115,16 @@ $ rsync -a ~/ you@192.168.1.30:backup/
 ```
 
 then install as on the first day, and copy it back. A machine with Secure Boot keys enrolled needs them cleared in its firmware before it will boot the installer; [Install](install.md) says how.
+
+## Reference
+
+| command | what it does |
+| --- | --- |
+| `doas cage rollback` | makes the slot before the current one the default |
+| `doas cage boot SLOT` | boots a slot once, without changing the default |
+| `doas cage promote SLOT` | makes a slot the default |
+| `cage list` | lists every slot |
+| `doas cage escrow init`, `doas cage escrow enrol` | makes the fleet recovery key, and gives this disk a recovery key under it |
+| `doas cage recover --device PARTITION` | reads a disk's recovery key with the fleet key |
+| `doas cage escrow rotate --ask --tpm` | replaces a recovery key that has been seen, and seals the disk to the TPM again |
+| `doas magi journal -b -1 -p err` | the errors of the boot before this one |
