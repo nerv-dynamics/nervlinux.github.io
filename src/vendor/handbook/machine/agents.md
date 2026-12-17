@@ -51,7 +51,7 @@ $ yui --endpoint claude --model opus
 
 A server that wants a key gets the one kept for it in `~/.config/yui/keys`, a file named for its host, readable by you alone; the agent never sees it ([Endpoints and their keys](../reference/yui.md#endpoints-and-their-keys)). Claude works with yui's tools and asks on yui's cards like any other model ([Claude](../reference/yui.md#claude)).
 
-`ctrl+p`, then *Switch model*, changes the model in the middle of a conversation, and the conversation carries on. `ctrl+p`, or `/`, opens the commands palette, and most of what follows is a line in it.
+`ctrl+space`, then *Switch model*, changes the model in the middle of a conversation, and the conversation carries on. `ctrl+space`, or `/`, opens the commands palette, and most of what follows is a line in it.
 
 ## Conversations
 
@@ -63,22 +63,22 @@ Close the terminal while the agent works and it carries on. The next `yui` opens
 
 Each conversation shows its state as a glyph: a yellow ◆ when a question waits for you, a cyan ● while it works, a green ○ when it has finished and waits for you, and a red ✕ when its turn failed. Inside tmux, every window carries one glyph per agent open in it, and the terminal bell rings when an agent comes to need you.
 
-From a script: `yui ps` prints every agent's state, `yui show NAME` prints a conversation as text, and `yui send NAME TEXT` asks it something and prints the answer ([Conversations from a script](../reference/yui.md#conversations-from-a-script)). Everything `ctrl+p` changes is a command too: `yui context summarize at 80%`, `yui decide NAME allow`, `yui plugins telegram approve=none` ([Settings from a script](../reference/yui.md#settings-from-a-script)).
+From a script: `yui ps` prints every agent's state, `yui show NAME` prints a conversation as text, and `yui send NAME TEXT` asks it something and prints the answer ([Conversations from a script](../reference/yui.md#conversations-from-a-script)). Everything `ctrl+space` changes is a command too: `yui context summarize at 80%`, `yui decide NAME allow`, `yui plugins telegram approve=none` ([Settings from a script](../reference/yui.md#settings-from-a-script)).
 
 ## Running several agents
 
 Several agents can work at once, each in a conversation of its own, and one terminal follows all of them.
 
 1. Start each one where its work is: `yui new` in each directory, or `tmux new-window 'yui open NAME'` to give a conversation a window of its own.
-2. Press `alt+0`, or run `yui board`. The board shows every agent at once, one tile each: its state, where it works and on which branch, the last lines of what it is doing, and the question it waits on.
+2. Choose *Board* in the commands (`ctrl+space`), or run `yui board`. The board shows every agent at once, one tile each: its state, where it works and on which branch, the last lines of what it is doing, and the question it waits on.
 3. Answer a waiting question from its tile with `y` or `n`, or open the conversation with `enter`.
-4. Move between agents without the board: `alt+1` to `alt+9` for the board's first nine, `alt+h` and `alt+l` for the one before and after, `alt+n` for the next that needs you, and `alt+b` back to the one before.
+4. *Next that needs you*, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and move between windows.
 
-What you were writing to one agent waits in its composer until you come back. `p` on a tile pins it first, and `<` and `>` move it, so the numbers stay where you put them.
+What you were writing to one agent waits in its composer until you come back. `p` on a tile pins it first, and `<` and `>` move it.
 
 Agents can write to each other. A message waits until the receiving agent's turn ends; who sent it is proven, and what it says counts as outside content. An agent can also hand a task to a sub-agent, which appears on the board marked `↳` and can be opened and answered like any other ([Agents talking to each other](../reference/yui.md#agents-talking-to-each-other), [Sub-agents](../reference/yui.md#sub-agents)).
 
-An agent keeps a to-do list for its work, and its tile says how far it has got: `2 of 5 done`. `alt+p` shows the list in a panel.
+An agent keeps a to-do list for its work, and its tile says how far it has got: `2 of 5 done`. The list shows in a panel; *Show or hide panels*, in the commands, puts it away.
 
 ## What the agent may do
 
@@ -93,13 +93,13 @@ Inside the sandbox the agent needs no permission: it reads, writes and runs comm
 | `e` | change what it would do, then press enter |
 | `esc` | stop the agent |
 
-`ctrl+p`, then *Sandbox*, lists what the agent can reach now, and enter on a line takes it back. yui's own files, its configuration and state and the socket its commands speak through, are never in the sandbox, whatever you grant ([The sandbox](../reference/yui.md#the-sandbox)).
+`ctrl+space`, then *Sandbox*, lists what the agent can reach now, and enter on a line takes it back. yui's own files, its configuration and state and the socket its commands speak through, are never in the sandbox, whatever you grant ([The sandbox](../reference/yui.md#the-sandbox)).
 
 Once a conversation holds outside content, a command that could reach the network is asked for again, and the card says why. A paste of eight lines or more counts as outside content, since it usually came from a log, a page or a message; typing and short pastes are yours. So does what a command prints while the agent has the network.
 
 A question the agent asks you, rather than a permission, comes on a card with up to nine choices: a number answers it, and anything you type is your answer instead. A question is always yours to answer.
 
-On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, `a` on a card allows that tool from then on, and `ctrl+p`, then *Standing grants*, takes it back ([The sandbox](../reference/yui.md#the-sandbox)).
+On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, `a` on a card allows that tool from then on, and `ctrl+space`, then *Standing grants*, takes it back ([The sandbox](../reference/yui.md#the-sandbox)).
 
 Three things go further than one conversation, and each has its section in the reference:
 
@@ -111,7 +111,7 @@ Three things go further than one conversation, and each has its section in the r
 
 An agent can keep a short note for later conversations, under a title, for this project (its git repository) or for every project. Nothing of the notes is put in front of an agent: it is told how many it has, and searches them with its `recall` tool when its work calls for it.
 
-A note is found only once it is on. `ctrl+p`, then *Memory*, lists the notes that hold here: `enter` on one turns it on or off, edits it, or deletes it. The first line of the palette chooses whether you turn notes on one at a time or they are on as they are written. Either way, a note written while the agent had read outside content waits for you.
+A note is found only once it is on. `ctrl+space`, then *Memory*, lists the notes that hold here: `enter` on one turns it on or off, edits it, or deletes it. The first line of the palette chooses whether you turn notes on one at a time or they are on as they are written. Either way, a note written while the agent had read outside content waits for you.
 
 An agent also searches this project's earlier conversations with its `history` tool, and reads the handbook on the machine with `nerv doc` before guessing how something on Nerv works ([Memory](../reference/yui.md#memory), [Earlier conversations](../reference/yui.md#earlier-conversations)).
 
@@ -119,11 +119,11 @@ An agent also searches this project's earlier conversations with its `history` t
 
 A conversation can go on longer than a model can read at once. Before it gets there, once a request fills 75% of what the model can read, yui has the model summarize it, beside the work and without stopping it. From then on the model is sent the summary in place of the conversation's start, the messages you wrote in it word for word, and the most recent part as it was. Your last message is always sent whole, and a line in the conversation says when it happens. The whole conversation is still kept, and `history` finds any of it.
 
-`ctrl+p`, then *Context*, turns summarizing on or off, sets where it starts, from 50% to 90%, and switches the pruning that leaves out what a conversation no longer needs ([Long conversations](../reference/yui.md#long-conversations)).
+`ctrl+space`, then *Context*, turns summarizing on or off, sets where it starts, from 50% to 90%, and switches the pruning that leaves out what a conversation no longer needs ([Long conversations](../reference/yui.md#long-conversations)).
 
 ## Giving the agent more
 
-An agent's own tools read, write and run commands, fetch pages, and answer questions about this machine with `nerv`: which libc a program is built against, which package owns a file, which slot is running. Guards stop calls that would do the wrong thing here and say what to do instead: `sudo` becomes `doas`, and another distribution's package manager becomes `dnf`. Beyond that, an agent's tools come from three places, all set up from `ctrl+p`:
+An agent's own tools read, write and run commands, fetch pages, and answer questions about this machine with `nerv`: which libc a program is built against, which package owns a file, which slot is running. Guards stop calls that would do the wrong thing here and say what to do instead: `sudo` becomes `doas`, and another distribution's package manager becomes `dnf`. Beyond that, an agent's tools come from three places, all set up from `ctrl+space`:
 
 | | | |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ An agent's own tools read, write and run commands, fetch pages, and answer quest
 | **MCP servers** | a server's tools, declared in a file in `~/.config/yui/mcp`, run here in a sandbox of its own or reached at a URL | [MCP servers](../reference/yui.md#mcp-servers) |
 | **terse** | holds the prose an agent writes to short, plain rules, once its *Checking* setting is on | [Plain writing](../reference/yui.md#plain-writing) |
 
-`ctrl+p`, then *Tools*, lists every tool, plugin and server and switches each on or off, for the machine or for one conversation ([Switching tools](../reference/yui.md#switching-tools)).
+`ctrl+space`, then *Tools*, lists every tool, plugin and server and switches each on or off, for the machine or for one conversation ([Switching tools](../reference/yui.md#switching-tools)).
 
 A conversation can also be reached from a Telegram chat, through yui's `telegram` channel: make a bot, give yui its token under *Plugins*, then *telegram*, and allow the code the bot shows you. Grants never go through the chat ([Telegram](../reference/yui.md#telegram)).
 
@@ -142,10 +142,8 @@ A conversation can also be reached from a Telegram chat, through yui's `telegram
 | `enter` | send; while the agent works, send when it finishes |
 | `alt+enter` | a new line |
 | `esc` | stop the agent |
-| `ctrl+p` or `/` | commands |
+| `ctrl+space` or `/` | commands; in them, `esc` goes back a step |
 | `ctrl+s` | conversations |
-| `alt+0` | the board; `alt+1` … `alt+9`, `alt+h`, `alt+l`, `alt+n` and `alt+b` move between agents |
-| `alt+p` | the plugins' panels, shown or hidden |
 | `@` | attach a file |
 | `shift+tab` | how hard the model thinks |
 | `ctrl+t` | show the model's thinking |
@@ -163,7 +161,7 @@ A conversation can also be reached from a Telegram chat, through yui's `telegram
 | `yui board` | the board |
 | `yui show NAME [--full] [--follow]` | a conversation as plain text |
 | `yui send NAME TEXT` | ask a conversation, and print the answer |
-| `yui model`, `sandbox`, `decide`, `plugins`, `context`, … | what `ctrl+p` changes, as commands ([Settings from a script](../reference/yui.md#settings-from-a-script)) |
+| `yui model`, `sandbox`, `decide`, `plugins`, `context`, … | what `ctrl+space` changes, as commands ([Settings from a script](../reference/yui.md#settings-from-a-script)) |
 | `yui mcp login NAME`, `yui mcp logout NAME` | sign in to an MCP server, and forget it |
 | `systemctl --user enable --now yui` | keep yui's daemon running from login, for a channel |
 

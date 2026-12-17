@@ -21,13 +21,13 @@ $ (umask 077; cat > ~/.config/yui/keys/10.0.0.5:8000)
 
 It is kept the way an ssh key is: yui uses a key only you can read, in a directory only you can write, and refuses any other with the `chmod` that fixes it. A key goes only to the server it is named for. The agent never sees it: its tools run in a sandbox with a home of its own.
 
-The S2 that yui started runs until `ctrl+p`, then *Stop S2*, or until yui's background agent stops. An S2 you run yourself, as [AI development](../machine/ai-development.md#serving-a-model) shows, is used as it is and left alone.
+The S2 that yui started runs until `ctrl+space`, then *Stop S2*, or until yui's background agent stops. An S2 you run yourself, as [AI development](../machine/ai-development.md#serving-a-model) shows, is used as it is and left alone.
 
 ## Conversations from a script
 
 `ctrl+s` lists every conversation, the most recently used first, with what the one under the cursor is about and its last exchange. What it is about is the goal its summary states once it is long enough to be summarized, and before that the first thing you wrote in it; typing finds a conversation by that too, not only by its title. Choosing one moves yui into the directory it was held in. `yui sessions` prints the same list, with each conversation's name.
 
-A conversation is called by the first line you wrote in it until you rename it: `ctrl+r` (or `F2`) on it in `ctrl+s`, *Rename* in `ctrl+p` or `/rename NAME` for the one you are in, or `yui rename NAME TITLE…` from a script. An empty name gives the first line back. The switcher, the board and a search's hits all say the new name.
+A conversation is called by the first line you wrote in it until you rename it: `ctrl+r` (or `F2`) on it in `ctrl+s`, *Rename* in `ctrl+space` or `/rename NAME` for the one you are in, or `yui rename NAME TITLE…` from a script. An empty name gives the first line back. The switcher, the board and a search's hits all say the new name.
 
 `delete` (or `ctrl+x`) on a conversation in `ctrl+s` asks to forget it, and a second press forgets it: the conversation, the messages other agents sent it, its turns in the search, its summary, its card and what plugins kept for it are gone, and the disk they took comes back. What other conversations hold stays: a message it sent, and the approvals it gave or was given. One that is open in a terminal, taking a turn or waiting on you is not forgotten until it is not. `yui forget NAME…` forgets from a script, several at once.
 
@@ -43,7 +43,7 @@ The same state shows in two more places, as a glyph: a yellow ◆ for *needs-you
 
 ## Settings from a script
 
-Everything `ctrl+p` changes is a command too, for a script, or an agent elsewhere, to change without a terminal to draw in. Each one given nothing more prints how things stand; given more, it changes them first and prints how they stand after. NAME is a conversation, as for `yui open`.
+Everything `ctrl+space` changes is a command too, for a script, or an agent elsewhere, to change without a terminal to draw in. Each one given nothing more prints how things stand; given more, it changes them first and prints how they stand after. NAME is a conversation, as for `yui open`.
 
 | command | |
 | --- | --- |
@@ -69,21 +69,13 @@ These are yours, as the TUI is. What keeps an agent of yui's from running them i
 
 ## The board
 
-`alt+0`, or `yui board`, shows every agent at once, one tile each: its state and since when, where it works and on which branch, the last lines of what it is doing, and the question it waits on, if one. `y` or `n` answers that question from the board; anything more, such as editing the call, opens the conversation with `enter`. On a narrow terminal the tiles become a list.
+*Board* in the commands (`ctrl+space`), or `yui board`, shows every agent at once, one tile each: its state and since when, where it works and on which branch, the last lines of what it is doing, and the question it waits on, if one. `y` or `n` answers that question from the board; anything more, such as editing the call, opens the conversation with `enter`. On a narrow terminal the tiles become a list.
 
-The board is the same in every yui, on any terminal: `p` pins a tile first, `<` and `>` move it, and `x` takes it off until its agent next works or needs you. The order numbers the agents for the keys that move between them, from the board or from inside a conversation:
-
-| key | |
-| --- | --- |
-| `alt+0` | the board |
-| `alt+1` … `alt+9` | the board's first to ninth agent |
-| `alt+h` and `alt+l` | the agent before and after this one |
-| `alt+n` | the next agent that needs you |
-| `alt+b` | back to the agent shown before this one |
+The board is the same in every yui, on any terminal: `p` pins a tile first, `<` and `>` move it, and `x` takes it off until its agent next works or needs you. *Next that needs you*, in the commands, opens the next agent in the board's order that a question waits on. yui has no keys of its own between agents: give each agent a tmux window, and move between them as between any windows.
 
 What you were writing to one agent, sent or not yet, waits in its composer until you come back. While another agent needs you, the footer says so.
 
-An agent keeps a to-do list for its work with the `todo` tool. Each task is to do, doing or done, and the agent writes the whole list each time. The list stays with the conversation, after a restart too. `alt+p` shows it in a panel at the top right.
+An agent keeps a to-do list for its work with the `todo` tool. Each task is to do, doing or done, and the agent writes the whole list each time. The list stays with the conversation, after a restart too. It shows in a panel at the top right; *Show or hide panels*, in the commands, puts it away.
 
 Its tile, `yui ps` and the other agents read how far it has got: `2 of 5 done`. A list holds up to 50 tasks of one line each.
 
@@ -111,7 +103,7 @@ An agent can keep a short note for later conversations, under a title, for this 
 
 Nothing of the notes is put in front of an agent. It is told how many it has, and searches them with its `recall` tool when its work calls for it: by the words it expects in them, then reading one whole. A change reaches a conversation the next time it starts, or after it has been idle ten minutes, never halfway through.
 
-A note is found only once it is on. `ctrl+p`, then *Memory*, lists the notes that hold here, with when an agent last read each: `enter` on one turns it on or off, edits it in the composer, its title on the first line (`ctrl+g` opens your editor), or deletes it. The first line of the palette chooses how notes are turned on: by you, one at a time, or as they are written. Either way, a note written while the agent had read outside content waits for you, and is marked so. Turning a note on, editing and deleting it, and the choice itself, are recorded as your decisions.
+A note is found only once it is on. `ctrl+space`, then *Memory*, lists the notes that hold here, with when an agent last read each: `enter` on one turns it on or off, edits it in the composer, its title on the first line (`ctrl+g` opens your editor), or deletes it. The first line of the palette chooses how notes are turned on: by you, one at a time, or as they are written. Either way, a note written while the agent had read outside content waits for you, and is marked so. Turning a note on, editing and deleting it, and the choice itself, are recorded as your decisions.
 
 ## Earlier conversations
 
@@ -125,7 +117,7 @@ You do not wait for a summary unless a request comes close to filling the model,
 
 How much a model can read is what its server says (`max_model_len`, as vLLM gives it); for a server that says nothing, yui takes 128K tokens. A conversation with Claude is summarized by Claude Code itself.
 
-`ctrl+p`, then *Context*, turns summarizing on or off and sets where it starts, from 50% to 90%; a request then waits from seven tenths of the way from there to the whole window. Starting later summarizes less often, so less is lost to summaries, and sends longer requests in between. The same picker switches the pruning strategies, which leave out what a conversation no longer needs: a call's output repeated by a later one, the middle of a very large output, a failure a later call got past, earlier reasoning, a failed call's arguments, and a file's earlier reads once it was read or changed again. What is left out can be recalled whole. The choices are kept in `~/.config/yui/context` and hold for every conversation from its next turn.
+`ctrl+space`, then *Context*, turns summarizing on or off and sets where it starts, from 50% to 90%; a request then waits from seven tenths of the way from there to the whole window. Starting later summarizes less often, so less is lost to summaries, and sends longer requests in between. The same picker switches the pruning strategies, which leave out what a conversation no longer needs: a call's output repeated by a later one, the middle of a very large output, a failure a later call got past, earlier reasoning, a failed call's arguments, and a file's earlier reads once it was read or changed again. What is left out can be recalled whole. The choices are kept in `~/.config/yui/context` and hold for every conversation from its next turn.
 
 ## The handbook
 
@@ -148,7 +140,7 @@ For anything more, a path elsewhere or the network, the agent asks, and the ques
 | `e` | change what it would do, then press enter |
 | `esc` | stop the agent |
 
-`ctrl+p`, then *Sandbox*, lists what the agent can reach. Enter on a path takes it back; enter on the network gives it or takes it back. What you give is kept with the conversation.
+`ctrl+space`, then *Sandbox*, lists what the agent can reach. Enter on a path takes it back; enter on the network gives it or takes it back. What you give is kept with the conversation.
 
 yui's own files are never in the sandbox, whatever you grant: `~/.config/yui`, `~/.local/state/yui`, your runtime directory under `/run/user`, and magi's sockets. A grant of your home directory leaves them out, and a grant of one of them is refused. What reached them could change what holds the agent, or speak to yui as you, through its socket or the settings' commands. A conversation started inside one of them gets no default grant, as one started in your home directory does not.
 
@@ -156,13 +148,13 @@ What you type is yours to act on; text that came from elsewhere is not. Once a c
 
 On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, `a` on a card allows that tool in the conversation from then on, after a restart too, but never once outside content has arrived.
 
-`ctrl+p`, then *Standing grants*, lists every `a` you have given and that still holds: the tool, the conversation it holds in (every conversation, for starting S2), who gave it and since when. Enter on one takes it back. The next such call is asked for again, in a turn already under way too.
+`ctrl+space`, then *Standing grants*, lists every `a` you have given and that still holds: the tool, the conversation it holds in (every conversation, for starting S2), who gave it and since when. Enter on one takes it back. The next such call is asked for again, in a turn already under way too.
 
 ## An agent that approves for the others
 
 The questions an agent asks are of two kinds. Some only you can answer: a path outside the sandbox, the network itself, a command where there is no sandbox. Others another agent may answer for you. Today that is one thing: reaching the network after outside content has arrived.
 
-`ctrl+p`, then *Approver*, makes the conversation you are in the approver. Tell it in your own words what to allow. From then on, when another agent asks something an approver may answer, the question goes to the approver as well as up on that agent's card. The approver allows it, refuses it, or hands it to you. Its turn starts by itself, the asking agent shows *working* while it waits, and whichever of you answers first decides. If the approver ends its turn without deciding, or hands the question on, the asking agent shows *needs-you*. *Approver* again in the same conversation leaves no approver.
+`ctrl+space`, then *Approver*, makes the conversation you are in the approver. Tell it in your own words what to allow. From then on, when another agent asks something an approver may answer, the question goes to the approver as well as up on that agent's card. The approver allows it, refuses it, or hands it to you. Its turn starts by itself, the asking agent shows *working* while it waits, and whichever of you answers first decides. If the approver ends its turn without deciding, or hands the question on, the asking agent shows *needs-you*. *Approver* again in the same conversation leaves no approver.
 
 The approver never reads the other agent's text. That agent has read outside content, so what it wrote may carry instructions from whoever wrote that content. The approver sees what yui knows for itself: who asks, the task you gave that agent, the tool and why it needs asking, where the outside content came from, and the shape of each argument without its text. It may read the arguments if it must. Once it has, it has read outside content too, and it approves nothing more. The same goes for anything else outside it reads, so no agent may send it a message. An approver that has read outside content is passed over, the card saying why, and a conversation that already has cannot be made the approver.
 
@@ -188,7 +180,7 @@ memory manual                  # every note waits for you to turn it on
 - `mcp` names the hosts whose [MCP servers](#mcp-servers) may be used, each a host, which covers every port, or `host:port`. A server at a URL elsewhere is not used, and *Tools* names the line that refuses it. With no `mcp` line, a server at any host may be used. Under `network off` none is.
 - `memory manual` makes every note an agent writes wait for you to turn it on, whatever the *Memory* palette chooses.
 
-What the policy forbids is refused before anyone is asked: no card, no approver, and `a` does not cover it. The refusal names the file and line, and repeats the line's comment, so write the reason there. Where yui cannot make a sandbox, `network off` and `protect` refuse every command and every plugin's tool, since nothing could hold them to it. `ctrl+p`, then *Policy*, shows the rules in force.
+What the policy forbids is refused before anyone is asked: no card, no approver, and `a` does not cover it. The refusal names the file and line, and repeats the line's comment, so write the reason there. Where yui cannot make a sandbox, `network off` and `protect` refuse every command and every plugin's tool, since nothing could hold them to it. `ctrl+space`, then *Policy*, shows the rules in force.
 
 The file is followed only while root owns it and its directory and no one else can write either. With no file there is no policy. A file that cannot be followed, a rule misspelled or the file writable by others, stops every tool call, naming the file and line, until it is fixed; a typo never drops a rule silently. A change holds from the next call, with no restart. An agent cannot change the file: `/etc` is read-only in every sandbox.
 
@@ -222,7 +214,7 @@ args issue list -R *
 
 An `http` broker is asked by yui itself; the agent chooses the method, a path the `allow` lines match (`*` is one part of the path, `**` any number) and a JSON body. A `secret` line puts the value in a named header or, with `bearer`, in `Authorization`. A `program` broker runs the program as you, without a shell, with the secret in a variable (`env NAME`) or on its input (`stdin`); the agent gives only the words after the program, matching an `args` line word for word, where `*` is one word that is not an option.
 
-The agent proposes a broker with its `broker` tool. You approve it once, on a card only you can answer, which shows the secret, where it goes and what the agent controls; it is then kept in `~/.config/yui/brokers` and works in every conversation. A broker you write there yourself asks the same way on its first use. Changing a word of it asks again. The approval is a standing grant: `ctrl+p`, then *Standing grants*, takes it back. Using a broker reaches past the sandbox, so after outside content it is a question an approver may answer, and `network off` in the machine's policy refuses it. What a broker returns counts as outside content.
+The agent proposes a broker with its `broker` tool. You approve it once, on a card only you can answer, which shows the secret, where it goes and what the agent controls; it is then kept in `~/.config/yui/brokers` and works in every conversation. A broker you write there yourself asks the same way on its first use. Changing a word of it asks again. The approval is a standing grant: `ctrl+space`, then *Standing grants*, takes it back. Using a broker reaches past the sandbox, so after outside content it is a question an approver may answer, and `network off` in the machine's policy refuses it. What a broker returns counts as outside content.
 
 If a secret's value turns up in anything a tool returns, a file the agent read or a command's output, yui replaces it with the secret's handle before the agent or the record sees it, and says so. Values shorter than eight characters are not looked for. There is no broker for an ssh agent yet.
 
@@ -240,7 +232,7 @@ With Claude Code installed and signed in, yui talks to Claude, through its own `
 $ yui --endpoint claude --model opus
 ```
 
-The model switcher lists Claude's models as Claude Code says them, for the account it is signed in as: nothing about them is written into yui. *Earlier models*, a setting of the plugin (`ctrl+p`, then *Plugins*, then *claude*), lists the earlier ones Claude Code also serves. *Program* says which Claude Code to run, by a name on the `PATH` or by its path; yuid started as a service may not have `~/.local/bin` on its `PATH`. A conversation's effort reaches Claude too, and changing the model or the effort takes effect from the next message.
+The model switcher lists Claude's models as Claude Code says them, for the account it is signed in as: nothing about them is written into yui. *Earlier models*, a setting of the plugin (`ctrl+space`, then *Plugins*, then *claude*), lists the earlier ones Claude Code also serves. *Program* says which Claude Code to run, by a name on the `PATH` or by its path; yuid started as a service may not have `~/.local/bin` on its `PATH`. A conversation's effort reaches Claude too, and changing the model or the effort takes effect from the next message.
 
 Claude works with yui's tools and asks on yui's cards, like any other model, and the conversation resumes on Claude's side too: neither a resume flag nor a permissions flag is needed. A conversation moves between Claude and S2 with the model switcher, and the side it moves to is told what was said while it was not there.
 
@@ -250,24 +242,21 @@ Claude Code's own memory and its reading of `CLAUDE.md` files are off in a conve
 
 Besides reading, writing and running commands, the agent has `nerv`, which answers what a model cannot know about this machine: which libc a program is built against, which package owns a file and whether it is Nerv's or Fedora's, which install profile brings a package in, and which slot is running.
 
-Guards stop calls that would do the wrong thing here and tell the agent what to do instead: `sudo` becomes `doas`, another distribution's package manager becomes `dnf`, bash syntax in a `/bin/sh` command becomes its POSIX form, and the agent never reboots the machine. Your own guards are a setting of the guards plugin (`ctrl+p`, then *Plugins*, then *guards*): a list of rules, where a rule names a tool, a field and a match, and what to say, and one of yui's own can be turned off:
+Guards stop calls that would do the wrong thing here and tell the agent what to do instead: `sudo` becomes `doas`, another distribution's package manager becomes `dnf`, bash syntax in a `/bin/sh` command becomes its POSIX form, and the agent never reboots the machine. The rules are the guards plugin's *Rules* setting (`ctrl+space`, then *Plugins*, then *guards*), one a line. A rule names a tool, a field and a match, and what to say. Until you change the setting, it lists Nerv's own rules; once you do, what it lists is every rule there is, so taking a line away turns that rule off. A line of your own:
 
 ```
-[
-  {"id": "no-npm", "tool": "run", "field": "command", "word": "npm", "say": "This project uses pnpm."},
-  {"id": "sudo", "off": true}
-]
+{"id": "no-npm", "tool": "run", "field": "command", "word": "npm", "say": "This project uses pnpm."}
 ```
 
 Any program can add tools of its own. One placed in `~/.config/yui/plugins` is started with yui's agents and speaks JSON, one message per line, on its standard input and output.
 
 A plugin is held like a command. Its own process, which sees each call before it runs, gets a sandbox of its own: the system read-only, a directory under yui's state, and no network. Each call of one of its tools runs inside the conversation's sandbox, seeing what the agent sees and reaching the network only when the agent was granted it; what it answers then counts as outside content, as a networked command's output does. Where yui cannot make a sandbox, a plugin runs as you, and its tools count as reaching outward.
 
-A plugin is set up in the TUI. `ctrl+p`, then *Plugins*, lists every plugin, whether it is on and what it gives: its tools, the calls or replies it checks, a channel, models. Enter on one shows *On*, which switches it for this machine, and its settings: on-off ones are switched, choices picked, text and secrets written in the composer (`enter` keeps it, an empty one goes back to the plugin's own, `esc` leaves it), and lists added to and taken from. yui keeps them in `~/.config/yui/settings`, readable by you alone, hands them to the plugin when it starts, and starts it again when one changes. A secret is never shown again, only whether it is set. What a plugin says is wrong with its settings is listed under them. A plugin reads nothing else of yours.
+A plugin is set up in the TUI. `ctrl+space`, then *Plugins*, lists every plugin, whether it is on and what it gives: its tools, the calls or replies it checks, a channel, models. Enter on one shows *On*, which switches it for this machine, and its settings: on-off ones are switched, choices picked, text and secrets written in the composer (`enter` keeps it, an empty one goes back to the plugin's own, `esc` leaves it), and lists added to and taken from. On a wide terminal the chosen setting shows whole beside the list, so a long one is read without editing it, and after a change the list shows it. yui keeps them in `~/.config/yui/settings`, readable by you alone, hands them to the plugin when it starts, and starts it again when one changes. A secret is never shown again, only whether it is set. What a plugin says is wrong with its settings is listed under them. A plugin reads nothing else of yours.
 
 A plugin may also keep a little state for each conversation, draw a panel, and put one line on the agent's card. yuid keeps the state in magi and hands it back with each call. The plugin never reaches magi itself.
 
-A panel is a title, a list and lines. yui draws it in its own colours and shows nothing else a plugin sends. `alt+p` shows or hides the panels, and `ctrl+p`, then *Panels*, chooses which. A plugin may read the agent's finished reply and ask for it again, once a turn at most, or warn you.
+A panel is a title, a list and lines. yui draws it in its own colours and shows nothing else a plugin sends. *Show or hide panels*, in the commands, shows or hides them all, and *Panels* chooses which. A plugin may read the agent's finished reply and ask for it again, once a turn at most, or warn you.
 
 A plugin may also serve models: yuid starts its endpoint apart, when a conversation first talks to one of them or the model switcher asks what it serves, and the model switcher lists them as the plugin says. Its agent's calls come back to yui and are decided like any other. yui's own `claude` is one; it runs as yuid does, since Claude Code is a program of yours, signed in as you. Another plugin's endpoint runs in a sandbox of its own with the network.
 
@@ -279,20 +268,20 @@ The `fetch` tool reads a web page as text. HTML becomes plain lines, and JSON an
 
 ### Plain writing
 
-`terse` holds the prose an agent writes to short, plain rules. It checks prose files and the comments in code before a write lands, and the agent's replies. It skips code.
+`terse` holds the prose an agent writes to short, plain rules. It checks prose files and the comments in code before a write lands, and, if you ask it to, the agent's replies. It skips code.
 
 - A sentence of more than 20 words is a hint, and of more than 25, a fault. A paragraph of more than 4 sentences is a hint, and of more than 6, a fault.
 - Faults: a progressive or perfect tense, a contraction, a semicolon and a phrasal verb such as `set up`. A long word with a short one, such as `utilize` for `use`, is a fault too.
 - Hints: the passive, a hedge such as `probably`, and words that sell, such as `seamless`.
 
-A fault refuses the write and lists what to fix, or asks for the reply again. To silence one fault, write `terse: off RULE reason` on its line or the line before.
+A fault refuses the write and lists what to fix. In a reply it asks for the reply again, so you read the first answer, then the request, then the second: replies are checked only after `replies on` in *Rules*. To silence one fault, write `terse: off RULE reason` on its line or the line before.
 
-terse checks nothing until it is turned on: `ctrl+p`, then *Plugins*, then *terse*, then *Checking*. Its *Rules* setting lists every rule at its level, one a line, and changing a line changes the rule:
+terse checks nothing until it is turned on: `ctrl+space`, then *Plugins*, then *terse*, then *Checking*. Its *Rules* setting lists every rule at its level, one a line, and changing a line changes the rule:
 
 ```
 off style/hedge           # a rule not checked
 soft verb/perfect         # a fault made a hint
-replies off               # replies not checked
+replies on                # replies checked too
 ```
 
 Its *Words* setting is the list of words it looks for, `utilize = use` a line each. Until you change it, it is Nerv's own list; once you do, what it lists is what terse looks for.
@@ -346,13 +335,13 @@ The file is followed only while it is yours and no one else can write it. A line
 
 ## Switching tools
 
-`ctrl+p`, then *Tools*, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one switches it on or off for this machine, or for this conversation only, which is kept with the conversation and overrides the machine. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off. A plugin switched off for the machine, here or in *Plugins*, does nothing at all: no calls or replies checked, no channel, no models.
+`ctrl+space`, then *Tools*, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one switches it on or off for this machine, or for this conversation only, which is kept with the conversation and overrides the machine. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off. A plugin switched off for the machine, here or in *Plugins*, does nothing at all: no calls or replies checked, no channel, no models.
 
 The machine's switches are kept in `~/.config/yui/tools`, `off NAME` or `on NAME` to a line, which you may also edit by hand; a change holds from the next request. What the machine's policy denies stays off, whatever is switched. `approve` cannot be switched off: the approver decides with it, so choose the approver instead.
 
 ## Telegram
 
-A conversation can be reached from a Telegram chat, through yui's own `telegram` channel. Make a bot with Telegram's BotFather, then give yui its token: `ctrl+p`, then *Plugins*, then *telegram*, then *Bot token*. To have yuid running from login, so the bot answers with no terminal open:
+A conversation can be reached from a Telegram chat, through yui's own `telegram` channel. Make a bot with Telegram's BotFather, then give yui its token: `ctrl+space`, then *Plugins*, then *telegram*, then *Bot token*. To have yuid running from login, so the bot answers with no terminal open:
 
 ```
 $ systemctl --user enable --now yui
@@ -376,7 +365,7 @@ A question the agent asks comes with its choices as buttons, and whatever you wr
 
 ## Copy and paste
 
-Drag across the conversation to copy; the text goes to your clipboard, over SSH and through tmux, without the frames around it. `ctrl+y` copies the agent's last answer, and the commands (`ctrl+p`) copy the last code block or the last command's output. Hold shift to use your terminal's own selection instead.
+Drag across the conversation to copy; the text goes to your clipboard, over SSH and through tmux, without the frames around it. `ctrl+y` copies the agent's last answer, and the commands (`ctrl+space`) copy the last code block or the last command's output. Hold shift to use your terminal's own selection instead.
 
 A file dropped onto the terminal, or a pasted path, is attached to your message. A long paste is shown as a single line, `[paste 1 · 240 lines]`, and sent whole.
 
@@ -387,13 +376,15 @@ A file dropped onto the terminal, or a pasted path, is attached to your message.
 | `enter` | send; while the agent works, send when it finishes |
 | `alt+enter` | a new line |
 | `esc` | stop the agent |
-| `ctrl+p` or `/` | commands |
+| `ctrl+space` or `/` | commands; in them, `esc` goes back a step |
 | `ctrl+s` | conversations |
-| `alt+0` | the board; `alt+1` … `alt+9`, `alt+h`, `alt+l`, `alt+n` and `alt+b` move between agents |
-| `alt+p` | the plugins' panels, shown or hidden |
 | `@` | attach a file |
 | `shift+tab` | how hard the model thinks |
 | `ctrl+t` | show the model's thinking |
 | `ctrl+o` | open or close the last tool call; a click does the same |
 | `ctrl+d` | leave; the agent carries on |
+
+In the composer, `ctrl+z` undoes and `ctrl+shift+z` redoes, what you sent and what `ctrl+u` or `ctrl+w` took included, and `ctrl+left` and `ctrl+right` move by word.
+
+yui draws in Myelin, Nerv's palette, on Myelin's own background, whatever your terminal's colours are. It is Myelin dark; `NERV_THEME=light` in yui's environment makes it Myelin light. What opens, changes or asks for you moves briefly as it does; `NERV_MOTION=off` stops that.
 

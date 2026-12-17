@@ -191,24 +191,24 @@
 <pre class="term term__body">$ yui --endpoint http://127.0.0.1:8000/v1 --model qwen3.8-27b
 $ yui --endpoint claude --model opus</pre>
 <p>A server that wants a key gets the one kept for it in <code>~/.config/yui/keys</code>, a file named for its host, readable by you alone; the agent never sees it (<a href="/handbook/reference/yui/#endpoints-and-their-keys">Endpoints and their keys</a>). Claude works with yui's tools and asks on yui's cards like any other model (<a href="/handbook/reference/yui/#claude">Claude</a>).</p>
-<p><code>ctrl+p</code>, then <em>Switch model</em>, changes the model in the middle of a conversation, and the conversation carries on. <code>ctrl+p</code>, or <code>/</code>, opens the commands palette, and most of what follows is a line in it.</p>
+<p><code>ctrl+space</code>, then <em>Switch model</em>, changes the model in the middle of a conversation, and the conversation carries on. <code>ctrl+space</code>, or <code>/</code>, opens the commands palette, and most of what follows is a line in it.</p>
 <h2 id="conversations" class="section-title">Conversations</h2>
 <p><code>yui</code> in a directory opens the conversation last held there, with everything said in it on screen. <code>yui new</code> starts another. Nothing is written into the directory: the machine keeps conversations itself, in <a href="/handbook/machine/what-the-machine-remembers/">MAGI</a>, where only you can read them.</p>
 <p><code>ctrl+s</code> lists every conversation, the most recently used first, with what the one under the cursor is about and its last exchange. Choosing one moves yui into the directory it was held in. <code>ctrl+r</code> on one renames it. <code>delete</code> on one, pressed twice, forgets it and everything yui keeps for it, and gives back the disk it took (<a href="/handbook/reference/yui/#conversations-from-a-script">Conversations from a script</a>).</p>
 <p>Close the terminal while the agent works and it carries on. The next <code>yui</code> opens on the conversation as it is, a question it asked you still waiting. Two terminals can open the same conversation: both show everything, and either can answer.</p>
 <p>Each conversation shows its state as a glyph: a yellow ◆ when a question waits for you, a cyan ● while it works, a green ○ when it has finished and waits for you, and a red ✕ when its turn failed. Inside tmux, every window carries one glyph per agent open in it, and the terminal bell rings when an agent comes to need you.</p>
-<p>From a script: <code>yui ps</code> prints every agent's state, <code>yui show NAME</code> prints a conversation as text, and <code>yui send NAME TEXT</code> asks it something and prints the answer (<a href="/handbook/reference/yui/#conversations-from-a-script">Conversations from a script</a>). Everything <code>ctrl+p</code> changes is a command too: <code>yui context summarize at 80%</code>, <code>yui decide NAME allow</code>, <code>yui plugins telegram approve=none</code> (<a href="/handbook/reference/yui/#settings-from-a-script">Settings from a script</a>).</p>
+<p>From a script: <code>yui ps</code> prints every agent's state, <code>yui show NAME</code> prints a conversation as text, and <code>yui send NAME TEXT</code> asks it something and prints the answer (<a href="/handbook/reference/yui/#conversations-from-a-script">Conversations from a script</a>). Everything <code>ctrl+space</code> changes is a command too: <code>yui context summarize at 80%</code>, <code>yui decide NAME allow</code>, <code>yui plugins telegram approve=none</code> (<a href="/handbook/reference/yui/#settings-from-a-script">Settings from a script</a>).</p>
 <h2 id="running-several-agents" class="section-title">Running several agents</h2>
 <p>Several agents can work at once, each in a conversation of its own, and one terminal follows all of them.</p>
 <ol class="list">
 <li>Start each one where its work is: <code>yui new</code> in each directory, or <code>tmux new-window 'yui open NAME'</code> to give a conversation a window of its own.</li>
-<li>Press <code>alt+0</code>, or run <code>yui board</code>. The board shows every agent at once, one tile each: its state, where it works and on which branch, the last lines of what it is doing, and the question it waits on.</li>
+<li>Choose <em>Board</em> in the commands (<code>ctrl+space</code>), or run <code>yui board</code>. The board shows every agent at once, one tile each: its state, where it works and on which branch, the last lines of what it is doing, and the question it waits on.</li>
 <li>Answer a waiting question from its tile with <code>y</code> or <code>n</code>, or open the conversation with <code>enter</code>.</li>
-<li>Move between agents without the board: <code>alt+1</code> to <code>alt+9</code> for the board's first nine, <code>alt+h</code> and <code>alt+l</code> for the one before and after, <code>alt+n</code> for the next that needs you, and <code>alt+b</code> back to the one before.</li>
+<li><em>Next that needs you</em>, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and move between windows.</li>
 </ol>
-<p>What you were writing to one agent waits in its composer until you come back. <code>p</code> on a tile pins it first, and <code>&lt;</code> and <code>&gt;</code> move it, so the numbers stay where you put them.</p>
+<p>What you were writing to one agent waits in its composer until you come back. <code>p</code> on a tile pins it first, and <code>&lt;</code> and <code>&gt;</code> move it.</p>
 <p>Agents can write to each other. A message waits until the receiving agent's turn ends; who sent it is proven, and what it says counts as outside content. An agent can also hand a task to a sub-agent, which appears on the board marked <code>↳</code> and can be opened and answered like any other (<a href="/handbook/reference/yui/#agents-talking-to-each-other">Agents talking to each other</a>, <a href="/handbook/reference/yui/#sub-agents">Sub-agents</a>).</p>
-<p>An agent keeps a to-do list for its work, and its tile says how far it has got: <code>2 of 5 done</code>. <code>alt+p</code> shows the list in a panel.</p>
+<p>An agent keeps a to-do list for its work, and its tile says how far it has got: <code>2 of 5 done</code>. The list shows in a panel; <em>Show or hide panels</em>, in the commands, puts it away.</p>
 <h2 id="what-the-agent-may-do" class="section-title">What the agent may do</h2>
 <p>The agent works in a sandbox of its own. It sees the directory you started yui in, read-write; the system, read-only; and a home directory and a <code>/tmp</code> of its own, which last from one command to the next. It does not see your home directory, your other files, the machine's other programs, or the network, and it cannot use <code>doas</code>. A git repository's hooks and configuration stay read-only to it, so nothing it does runs the next time you commit.</p>
 <p>Inside the sandbox the agent needs no permission: it reads, writes and runs commands, and each change shows in the conversation as it is made. For anything more, a path elsewhere or the network, it asks on a card that shows what it would reach and why:</p>
@@ -233,10 +233,10 @@ $ yui --endpoint claude --model opus</pre>
 </tbody>
 </table>
 </div>
-<p><code>ctrl+p</code>, then <em>Sandbox</em>, lists what the agent can reach now, and enter on a line takes it back. yui's own files, its configuration and state and the socket its commands speak through, are never in the sandbox, whatever you grant (<a href="/handbook/reference/yui/#the-sandbox">The sandbox</a>).</p>
+<p><code>ctrl+space</code>, then <em>Sandbox</em>, lists what the agent can reach now, and enter on a line takes it back. yui's own files, its configuration and state and the socket its commands speak through, are never in the sandbox, whatever you grant (<a href="/handbook/reference/yui/#the-sandbox">The sandbox</a>).</p>
 <p>Once a conversation holds outside content, a command that could reach the network is asked for again, and the card says why. A paste of eight lines or more counts as outside content, since it usually came from a log, a page or a message; typing and short pastes are yours. So does what a command prints while the agent has the network.</p>
 <p>A question the agent asks you, rather than a permission, comes on a card with up to nine choices: a number answers it, and anything you type is your answer instead. A question is always yours to answer.</p>
-<p>On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, <code>a</code> on a card allows that tool from then on, and <code>ctrl+p</code>, then <em>Standing grants</em>, takes it back (<a href="/handbook/reference/yui/#the-sandbox">The sandbox</a>).</p>
+<p>On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, <code>a</code> on a card allows that tool from then on, and <code>ctrl+space</code>, then <em>Standing grants</em>, takes it back (<a href="/handbook/reference/yui/#the-sandbox">The sandbox</a>).</p>
 <p>Three things go further than one conversation, and each has its section in the reference:</p>
 <ul class="list">
 <li><strong>An approver.</strong> Another conversation can answer the questions an agent may answer for you, so you are not asked each time an agent that read a page wants the network (<a href="/handbook/reference/yui/#an-agent-that-approves-for-the-others">An agent that approves for the others</a>).</li>
@@ -245,13 +245,13 @@ $ yui --endpoint claude --model opus</pre>
 </ul>
 <h2 id="memory" class="section-title">Memory</h2>
 <p>An agent can keep a short note for later conversations, under a title, for this project (its git repository) or for every project. Nothing of the notes is put in front of an agent: it is told how many it has, and searches them with its <code>recall</code> tool when its work calls for it.</p>
-<p>A note is found only once it is on. <code>ctrl+p</code>, then <em>Memory</em>, lists the notes that hold here: <code>enter</code> on one turns it on or off, edits it, or deletes it. The first line of the palette chooses whether you turn notes on one at a time or they are on as they are written. Either way, a note written while the agent had read outside content waits for you.</p>
+<p>A note is found only once it is on. <code>ctrl+space</code>, then <em>Memory</em>, lists the notes that hold here: <code>enter</code> on one turns it on or off, edits it, or deletes it. The first line of the palette chooses whether you turn notes on one at a time or they are on as they are written. Either way, a note written while the agent had read outside content waits for you.</p>
 <p>An agent also searches this project's earlier conversations with its <code>history</code> tool, and reads the handbook on the machine with <code>nerv doc</code> before guessing how something on Nerv works (<a href="/handbook/reference/yui/#memory">Memory</a>, <a href="/handbook/reference/yui/#earlier-conversations">Earlier conversations</a>).</p>
 <h2 id="long-conversations" class="section-title">Long conversations</h2>
 <p>A conversation can go on longer than a model can read at once. Before it gets there, once a request fills 75% of what the model can read, yui has the model summarize it, beside the work and without stopping it. From then on the model is sent the summary in place of the conversation's start, the messages you wrote in it word for word, and the most recent part as it was. Your last message is always sent whole, and a line in the conversation says when it happens. The whole conversation is still kept, and <code>history</code> finds any of it.</p>
-<p><code>ctrl+p</code>, then <em>Context</em>, turns summarizing on or off, sets where it starts, from 50% to 90%, and switches the pruning that leaves out what a conversation no longer needs (<a href="/handbook/reference/yui/#long-conversations">Long conversations</a>).</p>
+<p><code>ctrl+space</code>, then <em>Context</em>, turns summarizing on or off, sets where it starts, from 50% to 90%, and switches the pruning that leaves out what a conversation no longer needs (<a href="/handbook/reference/yui/#long-conversations">Long conversations</a>).</p>
 <h2 id="giving-the-agent-more" class="section-title">Giving the agent more</h2>
-<p>An agent's own tools read, write and run commands, fetch pages, and answer questions about this machine with <code>nerv</code>: which libc a program is built against, which package owns a file, which slot is running. Guards stop calls that would do the wrong thing here and say what to do instead: <code>sudo</code> becomes <code>doas</code>, and another distribution's package manager becomes <code>dnf</code>. Beyond that, an agent's tools come from three places, all set up from <code>ctrl+p</code>:</p>
+<p>An agent's own tools read, write and run commands, fetch pages, and answer questions about this machine with <code>nerv</code>: which libc a program is built against, which package owns a file, which slot is running. Guards stop calls that would do the wrong thing here and say what to do instead: <code>sudo</code> becomes <code>doas</code>, and another distribution's package manager becomes <code>dnf</code>. Beyond that, an agent's tools come from three places, all set up from <code>ctrl+space</code>:</p>
 <div class="table-scroll">
 <table class="data">
 <tbody>
@@ -267,7 +267,7 @@ $ yui --endpoint claude --model opus</pre>
 </tbody>
 </table>
 </div>
-<p><code>ctrl+p</code>, then <em>Tools</em>, lists every tool, plugin and server and switches each on or off, for the machine or for one conversation (<a href="/handbook/reference/yui/#switching-tools">Switching tools</a>).</p>
+<p><code>ctrl+space</code>, then <em>Tools</em>, lists every tool, plugin and server and switches each on or off, for the machine or for one conversation (<a href="/handbook/reference/yui/#switching-tools">Switching tools</a>).</p>
 <p>A conversation can also be reached from a Telegram chat, through yui's <code>telegram</code> channel: make a bot, give yui its token under <em>Plugins</em>, then <em>telegram</em>, and allow the code the bot shows you. Grants never go through the chat (<a href="/handbook/reference/yui/#telegram">Telegram</a>).</p>
 <h2 id="reference" class="section-title">Reference</h2>
 <div class="table-scroll">
@@ -286,16 +286,10 @@ $ yui --endpoint claude --model opus</pre>
 <td><code>esc</code></td><td>stop the agent</td>
 </tr>
 <tr>
-<td><code>ctrl+p</code> or <code>/</code></td><td>commands</td>
+<td><code>ctrl+space</code> or <code>/</code></td><td>commands; in them, <code>esc</code> goes back a step</td>
 </tr>
 <tr>
 <td><code>ctrl+s</code></td><td>conversations</td>
-</tr>
-<tr>
-<td><code>alt+0</code></td><td>the board; <code>alt+1</code> … <code>alt+9</code>, <code>alt+h</code>, <code>alt+l</code>, <code>alt+n</code> and <code>alt+b</code> move between agents</td>
-</tr>
-<tr>
-<td><code>alt+p</code></td><td>the plugins' panels, shown or hidden</td>
 </tr>
 <tr>
 <td><code>@</code></td><td>attach a file</td>
@@ -349,7 +343,7 @@ $ yui --endpoint claude --model opus</pre>
 <td><code>yui send NAME TEXT</code></td><td>ask a conversation, and print the answer</td>
 </tr>
 <tr>
-<td><code>yui model</code>, <code>sandbox</code>, <code>decide</code>, <code>plugins</code>, <code>context</code>, …</td><td>what <code>ctrl+p</code> changes, as commands (<a href="/handbook/reference/yui/#settings-from-a-script">Settings from a script</a>)</td>
+<td><code>yui model</code>, <code>sandbox</code>, <code>decide</code>, <code>plugins</code>, <code>context</code>, …</td><td>what <code>ctrl+space</code> changes, as commands (<a href="/handbook/reference/yui/#settings-from-a-script">Settings from a script</a>)</td>
 </tr>
 <tr>
 <td><code>yui mcp login NAME</code>, <code>yui mcp logout NAME</code></td><td>sign in to an MCP server, and forget it</td>
