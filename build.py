@@ -270,6 +270,7 @@ HANDBOOK_TOC = [
         "reference/magi-contract",
         "reference/magi-limits",
         "reference/magi-format",
+        "reference/magi-code",
         "machine/lineage",
     ]),
 ]
