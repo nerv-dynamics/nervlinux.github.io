@@ -171,6 +171,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+</li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
@@ -225,6 +227,7 @@ $ yui --endpoint claude --model opus</pre>
 <p>What you were writing to one agent waits in its composer until you come back. <code>p</code> on a tile pins it first, and <code>&lt;</code> and <code>&gt;</code> move it.</p>
 <p>Agents can write to each other. A message waits until the receiving agent's turn ends; who sent it is proven, and what it says counts as outside content. An agent can also hand a task to a sub-agent, which appears on the board marked <code>↳</code> and can be opened and answered like any other (<a href="/handbook/reference/yui/#agents-talking-to-each-other">Agents talking to each other</a>, <a href="/handbook/reference/yui/#sub-agents">Sub-agents</a>).</p>
 <p>An agent keeps a to-do list for its work, and its tile says how far it has got: <code>2 of 5 done</code>. The list shows in a panel; <em>Show or hide panels</em>, in the commands, puts it away.</p>
+<p>Agents on your other machines are reached the same way. <code>yui ps</code> lists them too, named <code>NAME@MACHINE</code>; <code>yui open NAME@MACHINE</code> drives one where it runs, and <code>yui move NAME@MACHINE</code> brings its conversation here (<a href="/handbook/reference/yui/#agents-on-other-machines">Agents on other machines</a>).</p>
 <h2 id="what-the-agent-may-do" class="section-title">What the agent may do</h2>
 <p>The agent works in a sandbox of its own. It sees the directory you started yui in, read-write; the system, read-only; and a home directory and a <code>/tmp</code> of its own, which last from one command to the next. It does not see your home directory, your other files, the machine's other programs, or the network, and it cannot use <code>doas</code>. A git repository's hooks and configuration stay read-only to it, so nothing it does runs the next time you commit.</p>
 <p>Inside the sandbox the agent needs no permission: it reads, writes and runs commands, and each change shows in the conversation as it is made. For anything more, a path elsewhere or the network, it asks on a card that shows what it would reach and why:</p>

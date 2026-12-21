@@ -169,6 +169,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+</li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
@@ -194,7 +196,7 @@
 <p>Every program keeps its history its own way: a log file, a directory of JSON, a database file of its own. A file belongs to whoever can write it, so anything running as you can change a program's history and leave no mark, nothing can tell what a program recorded from what something else wrote in its name, and a question that crosses programs, such as what changed on this machine before a build started failing, has nowhere to be asked.</p>
 <p>MAGI is that one place, and it is a service rather than a library. One daemon writes every store on the machine, and nothing else writes them. Because every write goes through it, it can do four things a file cannot:</p>
 <ul class="list">
-<li><strong>Say who wrote what.</strong> magid asks the kernel which user and which program is at the other end of its socket, and a program writes only the streams it declared. A record in a program's stream is that program's.</li>
+<li><strong>Say who wrote what.</strong> magid asks the kernel which user and which program is at the other end of its socket, and a program writes only the streams it declared. A writer that cannot reach magid leaves a file, and magid takes it in under the name the kernel gave it. A record in a program's stream is that program's.</li>
 <li><strong>Show a changed record.</strong> Records are chained by hash, so a record altered on the disk after the fact is found, and a batch of records is kept whole or not at all.</li>
 <li><strong>Keep answers current.</strong> A question you declare, such as which jobs are due or how many times each unit failed, is a view, and it changes in the same batch as the records it reads. It is never behind them, and a program waiting on it is told when it changes.</li>
 <li><strong>Know where it is complete.</strong> A record arrives with what its writer knows about what came before it. Where the record has a gap, MAGI says so, so a span it does not cover is never mistaken for one in which nothing happened.</li>
@@ -332,7 +334,7 @@ $ doas magi tail journal/entries -n 5</pre>
 $ doas magi journal -b -1 -p err
 $ doas magi facts journal/failed-units</pre>
 <p>The second prints the errors of the previous boot, and <a href="/handbook/machine/the-journal/">The journal</a> covers it in full. The third says which units failed in each of the last three boots, and for each boot whether that list is complete: a boot marked complete had no other failures.</p>
-<p>Some streams in root's store belong to services: <code>geofront/…</code> to geofront, <code>claim/…</code> to Balthasar, <code>journal/…</code> to magi-journal, and <code>cage/…</code> and <code>rpm/…</code> to magi-spool, which takes in what cage and the package manager leave for it. Reading them is safe; only the program that declared a stream writes it.</p>
+<p>Some streams in root's store belong to services: <code>geofront/…</code> to geofront, <code>claim/…</code> to Balthasar, <code>journal/…</code> to magi-journal, <code>health/…</code> to magi-health, <code>cage/…</code> to cage and <code>rpm/…</code> to the package manager. cage and the package manager never wait for magid: each leaves a file, and magid takes it in under the name the kernel gave it, as it does for magi-journal and magi-health while magid is not running. Reading them is safe; only the program that declared a stream writes it.</p>
 <h2 id="where-to-go-next" class="section-title">Where to go next</h2>
 <div class="table-scroll">
 <table class="data">

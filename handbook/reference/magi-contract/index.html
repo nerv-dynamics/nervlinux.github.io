@@ -152,6 +152,7 @@
 <li><a href="#redaction">Redaction</a></li>
 <li><a href="#retirement">Retirement</a></li>
 <li><a href="#backup">Backup</a></li>
+<li><a href="#replicas">Replicas</a></li>
 <li><a href="#export-and-import">Export and import</a></li>
 <li><a href="#updates-and-rollbacks">Updates and rollbacks</a></li>
 <li><a href="#the-machines-journal">The machine's journal</a></li>
@@ -177,6 +178,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+</li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
@@ -191,6 +194,7 @@
 <li><strong>All or nothing.</strong> A batch is kept whole or not at all. After any crash or power cut the store comes back holding exactly the batches before some point, every one of them whole: never part of a batch, and never a record nobody wrote.</li>
 <li><strong>In order.</strong> Batches are kept in the order magid took them, which is the order of the store's commits. A batch sees every batch before it.</li>
 <li><strong>Refused alone.</strong> A batch magid refuses changes nothing, and costs no other batch anything, even one sent in the same message.</li>
+<li><strong>Written by who the kernel says.</strong> A batch is its writer's as the kernel names it: the program at the other end of magid's socket, or, for a writer that cannot reach magid, the program the kernel says made the file it left. A writer that cannot reach magid leaves a file, and magid takes it in under the name the kernel gave it, once, and only once its records are kept; a file nothing names as a writer's is refused where it lies. So a program writes only the streams it declared, whichever way its records arrive.</li>
 <li><strong>Compare and set.</strong> An append may name the head its stream must have; a change may name the version its key must be at, <code>0</code> for a key that must not exist. A batch whose condition does not hold is refused whole.</li>
 <li><strong>Idempotent where the stream says so.</strong> On a stream declared with a source of tokens, every record carries one, and a record whose token is not above the stream's last is answered <code>Duplicate</code> and writes nothing. So a writer that resends after a crash keeps each record once.</li>
 </ul>
@@ -322,7 +326,8 @@
 <li><strong>The record's batch-mates leave the views too.</strong> On a stream whose records take their time from their batch, the other records of that batch share the instant, so they are withdrawn from the views with it. They stay in the stream.</li>
 <li><strong>A file's bytes go with the last record that names them.</strong> Redacting every record that names bytes of a file taken in removes the file from the store before <code>magi redact</code> returns. While any other record still names it, it stays.</li>
 <li><strong>One place inside the store is not reached:</strong> if the redacted value was the key through which one view was being filled from another, the store's catalogue can still hold it as that fill's position.</li>
-<li><strong>Outside the store, nothing is reached:</strong> a backup taken before, an export, a copy someone else made, and the blocks the filesystem freed but has not yet reused.</li>
+<li><strong>A replica is reached</strong> (<a href="/handbook/machine/replicas/">A store on two machines</a>): the record is removed from every file of every replica that follows the store, shortly after the source has finished.</li>
+<li><strong>Outside the store and its replicas, nothing is reached:</strong> a backup taken before, an export, a copy someone else made, and the blocks the filesystem freed but has not yet reused.</li>
 <li><strong>A redaction is refused while a backup is being taken</strong>, and says so. Run it again when the backup returns.</li>
 <li><strong>The store waits for it.</strong> A redaction rewrites the store's tables, and batches that arrive meanwhile wait until it is done.</li>
 </ul>
@@ -344,6 +349,17 @@
 <ul class="list">
 <li><strong>The indexes are not in it.</strong> Searches and column scans are built again from the copy when they are first asked, and connections between records when the copy is first opened, which takes the time building them takes.</li>
 <li><strong>What happens after is not in it</strong>, a redaction included: a redaction made after a backup does not reach the backup.</li>
+</ul>
+<h2 id="replicas" class="section-title">Replicas</h2>
+<p><a href="/handbook/machine/replicas/">A store on two machines</a> says how. A replica is its source's store, file for file, as far as it has got.</p>
+<ul class="list">
+<li><strong>It holds only what its source had made durable</strong>, so a source that crashes never comes back behind its replica, and a replica never has to be taken back.</li>
+<li><strong>Nothing it says it holds is lost by a crash of either machine.</strong> A replica writes each piece to its own disk before it tells its source that it holds it. A piece cut off half-way by a dropped link or a crash is never read, and is taken again.</li>
+<li><strong>Every piece is checked as it arrives</strong>: it must continue the replica's own chain of commits, and a checkpoint must name a point on that chain. A replica that does not continue its source's chain starts again from the store as it now is, and says so. The replica's chain then verifies with <code>engram verify</code>, as the source's does.</li>
+<li><strong>It is answered as its source was at the same point</strong>, every read and view, because it is the same files read the same way.</li>
+<li><strong>It gives back what its source gives back</strong>: retention, retirement and redaction reach it.</li>
+<li><strong>It is followed only under a Plexus grant</strong> of the service <code>magi</code>, over the organisation's WireGuard network. A grant that ends, ends the following.</li>
+<li><strong>A replica away for longer than its source holds the log for it</strong>, seven days or 4 GiB of log behind, starts again from the store as it now is, and <code>magi replicas</code> reports that it did.</li>
 </ul>
 <h2 id="export-and-import" class="section-title">Export and import</h2>
 <p><a href="/handbook/machine/backup-and-redaction/#taking-the-data-out-and-putting-it-in">Taking the data out, and putting it in</a> says how. An export holds every record, every key and every type exactly, floats to the bit; a store made again from it is the store it was to every reader, and its writers carry on where they were. What does not come across:</p>

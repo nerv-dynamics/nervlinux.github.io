@@ -80,6 +80,8 @@ Agents can write to each other. A message waits until the receiving agent's turn
 
 An agent keeps a to-do list for its work, and its tile says how far it has got: `2 of 5 done`. The list shows in a panel; *Show or hide panels*, in the commands, puts it away.
 
+Agents on your other machines are reached the same way. `yui ps` lists them too, named `NAME@MACHINE`; `yui open NAME@MACHINE` drives one where it runs, and `yui move NAME@MACHINE` brings its conversation here ([Agents on other machines](../reference/yui.md#agents-on-other-machines)).
+
 ## What the agent may do
 
 The agent works in a sandbox of its own. It sees the directory you started yui in, read-write; the system, read-only; and a home directory and a `/tmp` of its own, which last from one command to the next. It does not see your home directory, your other files, the machine's other programs, or the network, and it cannot use `doas`. A git repository's hooks and configuration stay read-only to it, so nothing it does runs the next time you commit.

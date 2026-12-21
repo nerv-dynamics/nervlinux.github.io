@@ -9,6 +9,7 @@ A program writes a **batch**: any number of records, changes to keys, declaratio
 - **All or nothing.** A batch is kept whole or not at all. After any crash or power cut the store comes back holding exactly the batches before some point, every one of them whole: never part of a batch, and never a record nobody wrote.
 - **In order.** Batches are kept in the order magid took them, which is the order of the store's commits. A batch sees every batch before it.
 - **Refused alone.** A batch magid refuses changes nothing, and costs no other batch anything, even one sent in the same message.
+- **Written by who the kernel says.** A batch is its writer's as the kernel names it: the program at the other end of magid's socket, or, for a writer that cannot reach magid, the program the kernel says made the file it left. A writer that cannot reach magid leaves a file, and magid takes it in under the name the kernel gave it, once, and only once its records are kept; a file nothing names as a writer's is refused where it lies. So a program writes only the streams it declared, whichever way its records arrive.
 - **Compare and set.** An append may name the head its stream must have; a change may name the version its key must be at, `0` for a key that must not exist. A batch whose condition does not hold is refused whole.
 - **Idempotent where the stream says so.** On a stream declared with a source of tokens, every record carries one, and a record whose token is not above the stream's last is answered `Duplicate` and writes nothing. So a writer that resends after a crash keeps each record once.
 
@@ -127,7 +128,8 @@ A name both define with nothing else in common stays two things, and is not aske
 - **The record's batch-mates leave the views too.** On a stream whose records take their time from their batch, the other records of that batch share the instant, so they are withdrawn from the views with it. They stay in the stream.
 - **A file's bytes go with the last record that names them.** Redacting every record that names bytes of a file taken in removes the file from the store before `magi redact` returns. While any other record still names it, it stays.
 - **One place inside the store is not reached:** if the redacted value was the key through which one view was being filled from another, the store's catalogue can still hold it as that fill's position.
-- **Outside the store, nothing is reached:** a backup taken before, an export, a copy someone else made, and the blocks the filesystem freed but has not yet reused.
+- **A replica is reached** ([A store on two machines](../machine/replicas.md)): the record is removed from every file of every replica that follows the store, shortly after the source has finished.
+- **Outside the store and its replicas, nothing is reached:** a backup taken before, an export, a copy someone else made, and the blocks the filesystem freed but has not yet reused.
 - **A redaction is refused while a backup is being taken**, and says so. Run it again when the backup returns.
 - **The store waits for it.** A redaction rewrites the store's tables, and batches that arrive meanwhile wait until it is done.
 
@@ -150,6 +152,18 @@ A name both define with nothing else in common stays two things, and is not aske
 
 - **The indexes are not in it.** Searches and column scans are built again from the copy when they are first asked, and connections between records when the copy is first opened, which takes the time building them takes.
 - **What happens after is not in it**, a redaction included: a redaction made after a backup does not reach the backup.
+
+## Replicas
+
+[A store on two machines](../machine/replicas.md) says how. A replica is its source's store, file for file, as far as it has got.
+
+- **It holds only what its source had made durable**, so a source that crashes never comes back behind its replica, and a replica never has to be taken back.
+- **Nothing it says it holds is lost by a crash of either machine.** A replica writes each piece to its own disk before it tells its source that it holds it. A piece cut off half-way by a dropped link or a crash is never read, and is taken again.
+- **Every piece is checked as it arrives**: it must continue the replica's own chain of commits, and a checkpoint must name a point on that chain. A replica that does not continue its source's chain starts again from the store as it now is, and says so. The replica's chain then verifies with `engram verify`, as the source's does.
+- **It is answered as its source was at the same point**, every read and view, because it is the same files read the same way.
+- **It gives back what its source gives back**: retention, retirement and redaction reach it.
+- **It is followed only under a Plexus grant** of the service `magi`, over the organisation's WireGuard network. A grant that ends, ends the following.
+- **A replica away for longer than its source holds the log for it**, seven days or 4 GiB of log behind, starts again from the store as it now is, and `magi replicas` reports that it did.
 
 ## Export and import
 

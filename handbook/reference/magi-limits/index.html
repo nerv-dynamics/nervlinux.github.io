@@ -168,6 +168,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+</li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
@@ -358,7 +360,7 @@
 <li><strong>Write across stores.</strong> A batch is atomic within one store, and nothing orders two stores' batches against each other.</li>
 <li><strong>Compress.</strong> A store's files are not compressed by the filesystem; a mount that forces compression ignores that.</li>
 <li><strong>Sign.</strong> Streams are declared <code>unsigned</code>; signing a stream's head is on the roadmap.</li>
-<li><strong>Replicate.</strong> A store lives on one machine. A fleet's record is on the roadmap.</li>
+<li><strong>Write a store on two machines.</strong> A store has one writer, on its own machine; another machine keeps a replica of it, which it reads (<a href="/handbook/machine/replicas/">A store on two machines</a>). Answering one question across several machines' stores is on the roadmap.</li>
 </ul>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/reference/magi-contract/"><span>Previous</span>What MAGI promises</a><a class="hb-pager__next" href="/handbook/reference/magi-format/"><span>Next</span>The MAGI store format</a></nav>

@@ -87,6 +87,31 @@ A message never interrupts. It waits until the receiving agent's turn ends, then
 
 Who sent a message is proven, so no agent can claim to be another. What it says is not trusted: a message is outside content to the agent receiving it, and a request carries no authority. Anything it asks for that needs your approval still shows a card. A message holds up to 256 KiB; past 4 KiB the agent sees the start and reads the rest when it needs it.
 
+## Agents on other machines
+
+On every machine where you may run programs with `axon exec` ([Running a program on another machine's processors](../machine/compute-fabric.md#running-a-program-on-another-machines-processors)), yui reaches yui. Each machine's agents run there, with its files and its tools, and from any one machine you see and reach all of them. Nothing else is set up: the machines and who may reach them are [Plexus](../machine/plexus.md)'s.
+
+An agent on another machine is named for it: `session-1734-ab12@build1`, with the machine as Plexus names it. `yui ps` and the `agents` tool list every machine's agents, and say which machine did not answer. `message` writes to an agent on another machine as to one here, with the same rules; the receiving machine proves both the agent and the machine it was sent from.
+
+```
+$ yui open session-1734-ab12@build1
+```
+
+opens that conversation in this terminal while it runs where it is: its agent, its files, its tools and its sandbox stay on `build1`. What you type is yours, as at that machine's own terminal.
+
+```
+$ yui move session-1734-ab12@build1
+session-1734-ab12 is here now; `yui open session-1734-ab12` goes on with it
+```
+
+brings the conversation here: its history, its model, its title, its switches, and the messages it has not read yet. Its files stay where they were, and the conversation is told so, in a note after its last turn: it works in the same directory if this machine has one, and in your home if not. A conversation open or working on the other machine is not moved until you leave or stop it there. Once moved, it is gone from the machine it left, and a message still sent there is answered with where it went.
+
+The board and `ctrl+s` show the other machines' agents too, asked for again every quarter minute while either is open. On the board, each machine's agents sit under its name, this machine's first, and a machine that did not answer says why; in `ctrl+s`, each says which machine it is on. `enter` on one asks whether to open it there, as `yui open` does, or move it here, as `yui move` does. Its questions are answered there, or by the approver, not from this board. Opened there, this yui shows that machine's board, which names this machine's agents in turn.
+
+A machine with no approver sends the questions an approver may answer to the approver on another machine, which sees them as it sees this machine's ([An agent that approves for the others](#an-agent-that-approves-for-the-others)). One machine's approver can answer for all of them. Since an approver reads no messages, the agent that coordinates the others by messages is a second conversation beside it.
+
+yui's daemon answers the other machines while it runs, and it keeps running once they can reach it. To have it running from login, so that a machine you have not opened yui on is reachable too, `systemctl --user enable --now yui`.
+
 ## Questions
 
 An agent that needs your decision asks it on a card, with up to nine choices: a number answers, the arrows and `enter` choose, and anything you type is your answer instead. A reply that starts with a digit is begun with a space. Where several choices may be taken, a number or the space bar marks one and `enter` sends them all. From the board, the tile's number answers it. A question is yours: no approver is shown it, and no "always" covers it.

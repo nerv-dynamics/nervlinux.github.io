@@ -22,7 +22,7 @@ Every program keeps its history its own way: a log file, a directory of JSON, a 
 
 MAGI is that one place, and it is a service rather than a library. One daemon writes every store on the machine, and nothing else writes them. Because every write goes through it, it can do four things a file cannot:
 
-- **Say who wrote what.** magid asks the kernel which user and which program is at the other end of its socket, and a program writes only the streams it declared. A record in a program's stream is that program's.
+- **Say who wrote what.** magid asks the kernel which user and which program is at the other end of its socket, and a program writes only the streams it declared. A writer that cannot reach magid leaves a file, and magid takes it in under the name the kernel gave it. A record in a program's stream is that program's.
 - **Show a changed record.** Records are chained by hash, so a record altered on the disk after the fact is found, and a batch of records is kept whole or not at all.
 - **Keep answers current.** A question you declare, such as which jobs are due or how many times each unit failed, is a view, and it changes in the same batch as the records it reads. It is never behind them, and a program waiting on it is told when it changes.
 - **Know where it is complete.** A record arrives with what its writer knows about what came before it. Where the record has a gap, MAGI says so, so a span it does not cover is never mistaken for one in which nothing happened.
@@ -181,7 +181,7 @@ $ doas magi facts journal/failed-units
 
 The second prints the errors of the previous boot, and [The journal](the-journal.md) covers it in full. The third says which units failed in each of the last three boots, and for each boot whether that list is complete: a boot marked complete had no other failures.
 
-Some streams in root's store belong to services: `geofront/…` to geofront, `claim/…` to Balthasar, `journal/…` to magi-journal, and `cage/…` and `rpm/…` to magi-spool, which takes in what cage and the package manager leave for it. Reading them is safe; only the program that declared a stream writes it.
+Some streams in root's store belong to services: `geofront/…` to geofront, `claim/…` to Balthasar, `journal/…` to magi-journal, `health/…` to magi-health, `cage/…` to cage and `rpm/…` to the package manager. cage and the package manager never wait for magid: each leaves a file, and magid takes it in under the name the kernel gave it, as it does for magi-journal and magi-health while magid is not running. Reading them is safe; only the program that declared a stream writes it.
 
 ## Where to go next
 

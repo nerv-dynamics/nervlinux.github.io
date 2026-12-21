@@ -167,6 +167,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+</li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 </ol>
@@ -262,6 +264,22 @@
 </table>
 </div>
 <p><strong>Recovery.</strong> After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).</p>
+<p><strong>A replica</strong> (<a href="/handbook/machine/replicas/">A store on two machines</a>). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a <code>sync</code> write until the source hears that its replica has the write on its own disk.</p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>one 200-byte record at a time, each written <code>sync</code></td><td>0.75 ms at the median, 1.4 ms p99</td>
+</tr>
+<tr>
+<td>1,000,000 records of 200 bytes, written as fast as the source takes them</td><td>held by the replica 1.8 s after the first, 109 MiB/s</td>
+</tr>
+<tr>
+<td>97 MiB written while the replica was stopped</td><td>held 0.74 s after it started again</td>
+</tr>
+</tbody>
+</table>
+</div>
 <h2 id="measuring-many-writers-on-your-machine" class="section-title">Measuring many writers on your machine</h2>
 <p><code>magi load</code> runs a seeded workload through magid into streams of its own, <code>load/…</code>, in your store, and says what it cost:</p>
 <pre class="term term__body">$ magi load --clients 64 --records 64000 --size 200 --durability group

@@ -63,6 +63,14 @@ Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex
 
 **Recovery.** After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).
 
+**A replica** ([A store on two machines](replicas.md)). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a `sync` write until the source hears that its replica has the write on its own disk.
+
+| | |
+| --- | --- |
+| one 200-byte record at a time, each written `sync` | 0.75 ms at the median, 1.4 ms p99 |
+| 1,000,000 records of 200 bytes, written as fast as the source takes them | held by the replica 1.8 s after the first, 109 MiB/s |
+| 97 MiB written while the replica was stopped | held 0.74 s after it started again |
+
 ## Measuring many writers on your machine
 
 `magi load` runs a seeded workload through magid into streams of its own, `load/…`, in your store, and says what it cost:
