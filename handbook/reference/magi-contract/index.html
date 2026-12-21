@@ -147,6 +147,7 @@
 <li><a href="#views">Views</a></li>
 <li><a href="#files-taken-in">Files taken in</a></li>
 <li><a href="#aliases">Aliases</a></li>
+<li><a href="#watching-a-view">Watching a view</a></li>
 <li><a href="#identity">Identity</a></li>
 <li><a href="#redaction">Redaction</a></li>
 <li><a href="#retirement">Retirement</a></li>
@@ -169,6 +170,8 @@
 <li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
 </li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
@@ -274,6 +277,13 @@
 <li><strong>An alias is moved by the streams' writer</strong>, on both sides of the switch, or by you through <code>magi alias</code>.</li>
 <li><strong>A store that holds an alias is refused by a MAGI that predates them</strong>, by name rather than misread.</li>
 </ul>
+<h2 id="watching-a-view" class="section-title">Watching a view</h2>
+<p>A program that watches a view is sent the view as it stands, then each change to it.</p>
+<ul class="list">
+<li><strong>Every change, once, in order.</strong> A watcher is sent each batch that changed the view after the one its start carried, exactly once, in the order the batches were kept, and only once each is answered as kept: a <code>group</code> or <code>sync</code> batch's change once it is durable.</li>
+<li><strong>A watcher that reconnects can go on from where it was.</strong> It names where its feed stood, the point its start gave and the last change it was sent; if MAGI still holds every change since, it is sent those and the feed goes on, with none missed and none twice. If not, because too much changed meanwhile, the store was closed or magid restarted, it is told so and sent the view as it stands again, as at a first watch. <a href="/handbook/reference/magi-limits/#requests">MAGI's limits</a> says how long and how much is held.</li>
+<li><strong>A watcher that falls behind is cut off</strong>, after every change it was already sent; it can watch again.</li>
+</ul>
 <h2 id="identity" class="section-title">Identity</h2>
 <p>A program names what it reads in a namespace of its own, an island: <code>code/magi/</code> for one tree, <code>code/axon/</code> for another. The same name in two islands is two things until something says otherwise, so a reach over two islands' graphs never crosses from one to the other by itself.</p>
 <ul class="list">
@@ -332,7 +342,7 @@
 <h2 id="backup" class="section-title">Backup</h2>
 <p><a href="/handbook/machine/backup-and-redaction/#backing-up-a-store">Backing up a store</a> says how. A backup is the store at one moment, every record and key of it, verified before <code>magi backup</code> returns.</p>
 <ul class="list">
-<li><strong>The indexes are not in it.</strong> Searches, column scans and connections between records are built again from the copy when they are first asked, which takes the time building them takes.</li>
+<li><strong>The indexes are not in it.</strong> Searches and column scans are built again from the copy when they are first asked, and connections between records when the copy is first opened, which takes the time building them takes.</li>
 <li><strong>What happens after is not in it</strong>, a redaction included: a redaction made after a backup does not reach the backup.</li>
 </ul>
 <h2 id="export-and-import" class="section-title">Export and import</h2>
@@ -345,7 +355,8 @@
 </ul>
 <h2 id="updates-and-rollbacks" class="section-title">Updates and rollbacks</h2>
 <ul class="list">
-<li><strong>A rollback leaves a store alone.</strong> A store a newer MAGI wrote is opened by an older one only as far as it can be without being changed: if it reads the store, it writes nothing to it; if it cannot, it refuses it and leaves it as it is, and going forward again finds it there.</li>
+<li><strong>A rollback leaves a store alone.</strong> Every slot shares the stores, so a slot the machine goes back to meets the stores as the newer slot left them. A store a newer MAGI wrote is opened by an older one only as far as it can be without being changed: if it reads the store, it writes nothing to it; if it cannot, it refuses it, says which features it does not know, and leaves it as it is, and going forward again finds it there.</li>
+<li><strong>A rollback loses no boot's journal.</strong> While an older MAGI refuses root's store, the journal goes to the spool, which every slot shares too, and the first slot whose MAGI reads the store takes it in.</li>
 <li><strong>The format is frozen.</strong> Every MAGI that reads format 1 reads every format-1 store. What a later MAGI adds, it adds as a feature the store names, which an older MAGI refuses, or reads and writes nothing to.</li>
 <li><strong>A store from before the format froze is not read.</strong> The first MAGI of format 1 sets such a store aside whole, as <code>/var/lib/magi/stores/UID.revN</code>, makes a new one in its place, and logs why. Nothing is deleted, but the new store starts empty: export each store before updating, and import the export afterwards. A store already set aside is exported with the earlier MAGI, from the generation before the update, with <code>magi export DIR --store</code> and its path.</li>
 </ul>

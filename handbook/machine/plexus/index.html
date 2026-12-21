@@ -168,6 +168,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
@@ -263,10 +265,12 @@
 <p>A code lasts five minutes, and <code>r</code> renews it with the same keys. The authority never sees the code itself, and the joining machine checks that the approval came from the organisation it meant to join before it trusts anything.</p>
 <p>From a script: <code>plexus join</code> on the new machine prints the code and waits, and resumes if run again; <code>plexus approve plx1-…</code> approves it, and <code>--no-fleet-network</code> leaves it out of the fleet network.</p>
 <h2 id="your-fleets-network" class="section-title">Your fleet's network</h2>
-<p>A new organisation has a fleet network rule: every machine in it can reach every other's Plexus address, for SSH, for axon and for anything else you run between them. axon, the program that shares each machine's GPU with the others, is the subject of <a href="/handbook/machine/compute-fabric/">The GPU</a>.</p>
+<p>A new organisation has a fleet network rule: every machine in it can reach every other's Plexus address, for SSH and for anything else you run between them. Using another machine's GPU takes more than reaching it: the service <code>axon</code>, which the rule grants only once you turn on <strong>fleet GPUs</strong>, or a grant for you on that machine (below). axon, the program that shares each machine's GPU with the others, is the subject of <a href="/handbook/machine/compute-fabric/">The GPU</a>.</p>
 <p>To change the rule for the whole organisation, choose <strong>Fleet networking</strong> (<code>g</code>). The review lists the machines the rule would cover; confirm it once. Turning the rule off removes what it allowed at once.</p>
+<p><strong>Fleet GPUs</strong>, in the same place, extend the rule: each machine's own operator, the person who joined it, may use every other covered machine's GPU, and theirs may use its. They are off in a new organisation, need the fleet network rule on, and turn off on their own without touching it.</p>
+<p><strong>Fleet programs</strong>, beside them, let each machine's operator run programs on the other covered machines as the account with their own user id there, with their home served back from the machine they started on (<code>axon exec</code>, in <a href="/handbook/machine/compute-fabric/">The GPU</a>). They work the same way as fleet GPUs, and either can be on without the other.</p>
 <p>The rule lets machines reach each other; it signs nobody in, and SSH still asks who you are.</p>
-<p>From a script: <code>plexus fleet on</code>, <code>plexus fleet off</code>.</p>
+<p>From a script: <code>plexus fleet on</code>, <code>plexus fleet off</code>; <code>plexus fleet gpus on|off</code>; <code>plexus fleet programs on|off</code>.</p>
 <h2 id="granting-one-service" class="section-title">Granting one service</h2>
 <p>For anything narrower than the whole fleet, grant it:</p>
 <ol class="list">
@@ -289,6 +293,9 @@ $ plexus audit</pre>
 </ul>
 <p>Being granted a peer and having reached it are different things, and the <strong>Connection</strong> panel never shows one as the other.</p>
 <p>From a script: <code>plexus connect [--org NAME] [--yes]</code>, <code>plexus disconnect</code>, and <code>plexus status --json</code> for this machine's state. On a machine that was enrolled before, <code>connect</code> offers to import that enrolment, keeping its identity, rather than registering the machine again; <code>--yes</code> accepts the import without a terminal.</p>
+<h3 id="on-the-desktop" class="sub-title">On the desktop</h3>
+<p>The Plexus button on the <a href="/handbook/machine/desktop/#the-bar">bar</a> shows the connection: a star in a ring when connected, a star alone while connecting or disconnecting, a struck-through network when disconnected, and a warning sign when a connection could not be applied or taken down. Hovering names the organisation and how many machines have exchanged traffic with this one recently.</p>
+<p>Click it for the organisation, this machine's name and address, <strong>Connect</strong> or <strong>Disconnect</strong>, and, while connected, every machine with its address and whether it was last reached directly or through a relay. Click a machine, or this one, to copy its address; a notification says which. The button follows a change made in a terminal within fifteen seconds, and at once when opened. It is absent on a machine that has not joined an organisation.</p>
 <h2 id="machines-that-cannot-see-each-other" class="section-title">Machines that cannot see each other</h2>
 <p>Two machines behind different home routers usually reach each other directly: the authority tells each where the other can be found, and keeps telling them as they move. When they cannot, a <strong>relay</strong> carries their traffic, already encrypted end to end by WireGuard. The relay sees which two endpoints it joins, never what passes between them, and holds no key of your organisation's.</p>
 <p>A relay is used only if you approved it. Choose <strong>Approved relays</strong> (<code>l</code>) to see, add or remove them; an organisation with none uses none. A relayed pair keeps trying the direct path and moves back to it when it opens. <strong>Inspect kernel paths</strong> (<code>z</code>) shows the path each peer is actually using.</p>
@@ -410,6 +417,12 @@ $ doas systemctl enable --now plexus-provider.service</pre>
 </tr>
 <tr>
 <td>`plexus fleet on\</td><td>off`</td><td>the fleet network rule</td>
+</tr>
+<tr>
+<td>`plexus fleet gpus on\</td><td>off`</td><td>fleet GPUs: the rule also grants <code>axon</code></td>
+</tr>
+<tr>
+<td>`plexus fleet programs on\</td><td>off`</td><td>fleet programs: the rule also grants <code>axon-exec</code></td>
 </tr>
 <tr>
 <td><code>plexus grant …</code>, <code>plexus revoke ID</code></td><td>one service, and taking it back</td>

@@ -104,6 +104,8 @@ When something was reset, the report says so and what to do:
 
 A component the firmware refused says why, in the firmware's own terms: a wrong version, a failed signature check, a lost power supply.
 
+Every check, staged update, report and cancellation is also kept in root's MAGI store, one record a component: `doas magi tail cage/firmware` shows what was installed, what LVFS offered and what came of it.
+
 ## Taking it back
 
 Before the reboot, `cage firmware cancel` removes the staged update and tells the firmware not to look for one.

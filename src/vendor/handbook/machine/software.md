@@ -85,6 +85,17 @@ $ doas dnf remove htop
 
 Removing a program removes it and whatever it alone brought in, and nothing else. A tool that came with your profile can be removed like any other.
 
+## The record of every transaction
+
+Every package transaction is kept in root's MAGI store as the stream `rpm/transactions`, whoever ran it and however: `dnf`, `cage update`, or `rpm` itself. Each package changed is a record: what was done to it, its version and the one it replaced, the repository it came from, the build it is (where Nerv built it: the commit, branch and recipe), who ran the transaction and with what command, and the root it changed.
+
+```
+$ doas magi tail rpm/transactions -n 1
+21 2aef78a8+9.649299072s op="upgrade" name="nerv-check-updates" evr="0.1.0-18.nerv" arch="aarch64" from="0.1.0-17.nerv" repo="@commandline" disturl="nerv+git:ssh://git@git.nervlinux.org:2222/nerv-dynamics/nerv-linux.git?branch=magi/system-streams&spec=packages/nerv-check-updates/nerv-check-updates.spec&blob=b5390759686efefe4d4e856ac75a01e70b46deff&tree=clean#d8b0d8fd2bc989ccc67eff83d71627856de08687" tid=1797533905 result="ok" uid=0 loginuid=4242 command="dnf -y --no-gpgchecks --disable-repo=* install /var/tmp/sp/later/nerv-check-updates-0.1.0-18.nerv.aarch64.rpm" root="/" wall_us=1797533906024328
+```
+
+A transaction sent into the slot the machine boots next is kept in that slot, and taken in when it runs. [What changed before it broke](the-journal.md#what-changed-before-it-broke) lines these records up against a failure.
+
 ## Three kinds of package
 
 | kind | what it is | `dnf` |

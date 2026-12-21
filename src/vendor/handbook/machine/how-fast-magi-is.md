@@ -9,7 +9,7 @@ After reading this chapter, you will know:
 - what MAGI does on a GB10 workstation, for each kind of question it answers;
 - what each figure was measured at: the machine, the sizes, the durability;
 - why a store shared by every program is fast where a file per program is not;
-- how to measure many writers, and the GPU's searches, on your own machine.
+- how to measure many writers, and where the GPU is used, on your own machine.
 
 Before reading it, you should know:
 
@@ -25,7 +25,7 @@ Four things in MAGI's design are where its speed comes from, and each is a conse
 
 **A change is pushed, not polled.** A program following an answer is sent each change as the batch that made it is kept. It hears sooner than any program asking on a timer, and spends nothing while nothing changes.
 
-**Searches read what they need.** A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, with the same answers to the bit.
+**Searches read what they need.** A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, and so does a scan of a stream's columns, with the same answers to the bit. magid measures that size itself, and uses the GPU by default.
 
 ## The figures
 
@@ -57,7 +57,9 @@ Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex
 | the 10 nearest of 1,000,000 vectors of 384 dimensions, exactly, one core | 15 ms |
 | the same on the GPU | 1.2 ms (NVFP4 codes), 1.8 ms (int8) |
 | the 10 nearest of 1,000,000 vectors of 1,024 dimensions, on the GPU | 2.5 ms (NVFP4), 4.1 ms (int8) |
-| what 1,000 functions call, two calls deep, in a call graph of 2,000,000 calls | 33 ms |
+| what 1,000 functions call, two calls deep, in a call graph of 2,000,000 calls | 10 ms |
+| what one function calls, three calls deep, in the same graph | 0.3 ms |
+| the same, just after 1,000 more calls were added (59,000 functions reached) | 14 ms |
 
 **Recovery.** After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).
 
@@ -74,14 +76,15 @@ This one ran on a store in memory, so its syncs cost nothing; on your disk the f
 
 ## Measuring the GPU on your machine
 
-Searches go to the GPU only once magid has measured, on this machine, from what size it is faster:
+magid measures by itself, the first time it finds the GPU and whenever the GPU, its driver or MAGI changes, from what size each kind of search, and each column scan, is faster on the GPU ([Searching on the GPU](finding-things.md#searching-on-the-gpu)). To measure by hand and see every size it tries:
 
 ```
 $ doas /usr/libexec/magid profile
-$ doas systemctl restart magid
 ```
 
-The line it prints says, for a text search and for each code of a vector search, the size from which the GPU is used; `never` means the processors are faster at every size it tried. [Searching on the GPU](finding-things.md#searching-on-the-gpu) says when to measure again.
+The line it prints says, for a text search, for each code of a vector search, and for a column scan, the size from which the GPU is used; `never` means the processors are faster at every size it tried. A running magid keeps the profile it has until what it measured on changes.
+
+On a GB10, a scan of 20,000,000 journal entries by unit and priority takes 2 to 4 ms on the GPU and 7 to 12 ms across every processor core; a text search of 2,000,000 lines for a common word takes 6 ms on the GPU and 29 ms on one core (measured 21 December 2026).
 
 ## Reference
 
@@ -89,6 +92,6 @@ The line it prints says, for a text search and for each code of a vector search,
 | --- | --- |
 | many writers, one writer, each durability | `magi load [--clients N] [--records N] [--size B] [--batch N] [--durability D]` |
 | the same in this process, with no magid | `magi load --store DIR` |
-| where the GPU pays | `doas /usr/libexec/magid profile` |
+| where the GPU pays (magid measures it itself) | `doas /usr/libexec/magid profile` |
 
 What an answer promises is in [What MAGI promises](../reference/magi-contract.md); the sizes and rates a store holds to are in [MAGI's limits](../reference/magi-limits.md).

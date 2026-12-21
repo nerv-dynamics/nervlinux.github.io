@@ -31,7 +31,7 @@ What follows for you: one command reads any program's history, one dashboard sho
 
 ## What a store holds
 
-**A store per account.** Yours holds what your programs record, and only you, and root, can read it. Root's store is the machine's own: the journal, and what system services record. `magi` reads your store; `doas magi` reads root's.
+**A store per account.** Yours holds what your programs record, and only you, and root, can read it. Root's store is the machine's own: the journal, and what system services record. `magi` reads your store; `doas magi` reads root's. Every store is in `@data`, which every slot mounts, so booting another slot changes the system and never what was recorded ([What a slot is](generations.md#what-a-slot-is)).
 
 **Streams.** A store holds streams, each written by one program, and named like a path: `jobs/tasks`, `journal/entries`, `yui/turns`. There are three kinds:
 
@@ -181,7 +181,7 @@ $ doas magi facts journal/failed-units
 
 The second prints the errors of the previous boot, and [The journal](the-journal.md) covers it in full. The third says which units failed in each of the last three boots, and for each boot whether that list is complete: a boot marked complete had no other failures.
 
-Some streams in root's store belong to services: `geofront/…` to geofront, `claim/…` to Balthasar, `journal/…` to magi-journal. Reading them is safe; only the program that declared a stream writes it.
+Some streams in root's store belong to services: `geofront/…` to geofront, `claim/…` to Balthasar, `journal/…` to magi-journal, and `cage/…` and `rpm/…` to magi-spool, which takes in what cage and the package manager leave for it. Reading them is safe; only the program that declared a stream writes it.
 
 ## Where to go next
 
@@ -191,6 +191,7 @@ Some streams in root's store belong to services: `geofront/…` to geofront, `cl
 | keep an answer current, start a unit when something becomes true, or know how complete an answer is | [Answers that stay current](answers-that-stay-current.md) |
 | find records by their words or by a vector, or ask a source tree what calls what | [Finding things](finding-things.md) |
 | read any boot's journal | [The journal](the-journal.md) |
+| see what changed before something broke | [What changed before it broke](the-journal.md#what-changed-before-it-broke) |
 | back up a store, move it, remove something recorded by accident, or end a stream | [Backup, redaction and retirement](backup-and-redaction.md) |
 | know how fast it is | [How fast MAGI is](how-fast-magi-is.md) |
 

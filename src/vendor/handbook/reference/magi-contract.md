@@ -91,6 +91,14 @@ A file taken in with `magi blob` is held whole, named by the hash of its bytes.
 - **An alias is moved by the streams' writer**, on both sides of the switch, or by you through `magi alias`.
 - **A store that holds an alias is refused by a MAGI that predates them**, by name rather than misread.
 
+## Watching a view
+
+A program that watches a view is sent the view as it stands, then each change to it.
+
+- **Every change, once, in order.** A watcher is sent each batch that changed the view after the one its start carried, exactly once, in the order the batches were kept, and only once each is answered as kept: a `group` or `sync` batch's change once it is durable.
+- **A watcher that reconnects can go on from where it was.** It names where its feed stood, the point its start gave and the last change it was sent; if MAGI still holds every change since, it is sent those and the feed goes on, with none missed and none twice. If not, because too much changed meanwhile, the store was closed or magid restarted, it is told so and sent the view as it stands again, as at a first watch. [MAGI's limits](magi-limits.md#requests) says how long and how much is held.
+- **A watcher that falls behind is cut off**, after every change it was already sent; it can watch again.
+
 ## Identity
 
 A program names what it reads in a namespace of its own, an island: `code/magi/` for one tree, `code/axon/` for another. The same name in two islands is two things until something says otherwise, so a reach over two islands' graphs never crosses from one to the other by itself.
@@ -140,7 +148,7 @@ A name both define with nothing else in common stays two things, and is not aske
 
 [Backing up a store](../machine/backup-and-redaction.md#backing-up-a-store) says how. A backup is the store at one moment, every record and key of it, verified before `magi backup` returns.
 
-- **The indexes are not in it.** Searches, column scans and connections between records are built again from the copy when they are first asked, which takes the time building them takes.
+- **The indexes are not in it.** Searches and column scans are built again from the copy when they are first asked, and connections between records when the copy is first opened, which takes the time building them takes.
 - **What happens after is not in it**, a redaction included: a redaction made after a backup does not reach the backup.
 
 ## Export and import
@@ -154,7 +162,8 @@ A name both define with nothing else in common stays two things, and is not aske
 
 ## Updates and rollbacks
 
-- **A rollback leaves a store alone.** A store a newer MAGI wrote is opened by an older one only as far as it can be without being changed: if it reads the store, it writes nothing to it; if it cannot, it refuses it and leaves it as it is, and going forward again finds it there.
+- **A rollback leaves a store alone.** Every slot shares the stores, so a slot the machine goes back to meets the stores as the newer slot left them. A store a newer MAGI wrote is opened by an older one only as far as it can be without being changed: if it reads the store, it writes nothing to it; if it cannot, it refuses it, says which features it does not know, and leaves it as it is, and going forward again finds it there.
+- **A rollback loses no boot's journal.** While an older MAGI refuses root's store, the journal goes to the spool, which every slot shares too, and the first slot whose MAGI reads the store takes it in.
 - **The format is frozen.** Every MAGI that reads format 1 reads every format-1 store. What a later MAGI adds, it adds as a feature the store names, which an older MAGI refuses, or reads and writes nothing to.
 - **A store from before the format froze is not read.** The first MAGI of format 1 sets such a store aside whole, as `/var/lib/magi/stores/UID.revN`, makes a new one in its place, and logs why. Nothing is deleted, but the new store starts empty: export each store before updating, and import the export afterwards. A store already set aside is exported with the earlier MAGI, from the generation before the update, with `magi export DIR --store` and its path.
 

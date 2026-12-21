@@ -105,7 +105,7 @@ The bar runs along the top of every display.
 | --- | --- |
 | left | the launcher; your workspaces, by number; the taskbar, one icon for each window on this display; the workspace's layout, which opens a panel to change it and act on the focused window |
 | middle | the date and time; what is playing, while something is |
-| right | CPU, memory and GPU use; the privacy indicator, lit while a microphone, camera or screen share is in use; the tray; caffeine, which keeps the screen awake; drift, the [live background](#the-live-background-and-the-screensaver); the clipboard history; a screenshot; network; Bluetooth; volume; the battery, on a machine with one; brightness, on a display whose brightness can be set; the displays; notifications; the control center |
+| right | CPU, memory and GPU use; the privacy indicator, lit while a microphone, camera or screen share is in use; the tray; caffeine, which keeps the screen awake; drift, the [live background](#the-live-background-and-the-screensaver); the clipboard history; a screenshot; network; [Plexus](plexus.md#on-the-desktop); Bluetooth; volume; the battery, on a machine with one; brightness, on a display whose brightness can be set; the displays; notifications; the control center |
 
 The GPU figure is the same one `axon` shows. Right-clicking an empty stretch of the bar opens the control center, and the shell's Settings changes what the bar holds.
 
@@ -127,7 +127,7 @@ The displays button on the bar sets each display's resolution, refresh rate and 
 
 ## Plugins
 
-The layout, displays and drift buttons are Noctalia plugins, and they come installed with the desktop. Noctalia's plugin store, its community templates and the calculator's exchange rates are off, so the shell downloads nothing at start; each is turned on in Settings, the store under Settings → Plugins.
+The layout, displays, drift and Plexus buttons are Noctalia plugins, and they come installed with the desktop. Noctalia's plugin store, its community templates and the calculator's exchange rates are off, so the shell downloads nothing at start; each is turned on in Settings, the store under Settings → Plugins.
 
 ## foot
 

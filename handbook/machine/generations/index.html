@@ -129,6 +129,7 @@
 <li><a href="#what-follows-you-to-the-next-slot">What follows you to the next slot</a></li>
 <li><a href="#the-rescue-slot">The rescue slot</a></li>
 <li><a href="#cleaning-up">Cleaning up</a></li>
+<li><a href="#what-happened-to-each-slot">What happened to each slot</a></li>
 <li><a href="#reference">Reference</a></li>
 </ol>
 </li>
@@ -168,6 +169,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
@@ -203,9 +206,9 @@
 <p>Two things are in no slot, and every slot shares them:</p>
 <ul class="list">
 <li><strong>your home directory</strong>, <code>/home</code>, so booting another slot changes the system and never your files</li>
-<li><strong>the machine's own data</strong>, <code>@data</code>, which holds <code>/var/log</code>: every slot writes the same journal, so <code>journalctl</code> on any slot shows what every slot logged</li>
+<li><strong>the machine's own data</strong>, <code>@data</code>, which holds <code>/var/log</code> and MAGI's stores, the journal among them: every slot keeps the same journal and the same records, so <code>magi journal</code> on any slot shows what every slot logged</li>
 </ul>
-<blockquote class="note"><p><strong>Note.</strong> A machine installed before <code>@data</code> existed moves its logs there once, with <code>cage shared</code>. The journal moves whole, nothing written while it moves is lost, and running it again changes nothing.</p></blockquote>
+<blockquote class="note"><p><strong>Note.</strong> A machine installed before <code>@data</code> held them moves its logs and MAGI's stores there with <code>doas cage shared</code>. Each moves whole, once: MAGI stops while its stores move and starts again after, the journal of those seconds waits in memory, and nothing written while they move is lost. Running it again changes nothing, and a run that was cut off, by a power cut or anything else, is finished by running it again.</p></blockquote>
 <h2 id="opening-cage" class="section-title">Opening cage</h2>
 <p>Run <code>cage</code> with no arguments:</p>
 <figure class="tui"><div class="term term--tui"><div class="term__bar">cage</div><pre class="term__body"><span style="color:#282828;background:#6ebdff;font-weight:700"> EVA </span><span style="color:#a2a2a2;background:#282828">   </span><span style="color:#05c9db;background:#282828;font-weight:700">booted @nerv-20261117-1058</span><span style="color:#a2a2a2;background:#282828">   </span><span style="color:#6ebdff;background:#282828">on trial @nerv-20261117-1159</span><span style="background:#282828">                         </span><span style="color:#a2a2a2;background:#282828">  up 1h 9m  7.3.4  </span><span style="color:#dfdfdf;background:#282828">nerv-1</span>
@@ -307,7 +310,7 @@ $ doas reboot</pre>
 <p>The repositories are asked a few minutes after boot and every six hours after that. To ask now: <code>cage updates</code>.</p>
 <h2 id="the-first-boot-of-a-new-slot" class="section-title">The first boot of a new slot</h2>
 <p>A promoted slot boots on trial, with three tries. It is blessed the first time it comes all the way up, to multi-user with no unit failed, and from then on it boots like any other.</p>
-<p><strong>If it never completes a boot</strong> — a kernel that hangs, a system that never starts, a disk it cannot unlock, a unit that fails — every attempt spends a try. A boot on trial that is not blessed within five minutes restarts the machine, and a kernel that stops entirely is reset by the hardware watchdog, so a try is spent whether or not anyone is there. After three, the machine boots the default slot by itself. Nothing needs to be typed, and the failed slot is left on the disk with the journal of each attempt in its own store, which <code>doas magi journal --store</code> reads from the slot you are back on (<a href="/handbook/machine/the-journal/#when-magid-is-broken">When magid is broken</a>).</p>
+<p><strong>If it never completes a boot</strong> — a kernel that hangs, a system that never starts, a disk it cannot unlock, a unit that fails — every attempt spends a try. A boot on trial that is not blessed within five minutes restarts the machine, and a kernel that stops entirely is reset by the hardware watchdog, so a try is spent whether or not anyone is there. After three, the machine boots the default slot by itself. Nothing needs to be typed, and the failed slot is left on the disk. The journal of each attempt is in the machine's one journal, so <code>doas magi journal -b -1</code> on the slot you are back on reads the last attempt (<a href="/handbook/machine/the-journal/#reading-an-earlier-boot">Reading an earlier boot</a>).</p>
 <p>The five minutes are for a boot on trial only; a blessed slot waits at the passphrase prompt for as long as it takes. To keep a failed trial boot running while you look at it, stop its deadline: <code>doas systemctl stop nerv-trial-deadline.timer</code>.</p>
 <p>The slot you updated from stays the default until the next update proves its successor. That update makes today's slot the default, so the machine always has a slot that has booted to fall back to.</p>
 <h2 id="rolling-back" class="section-title">Rolling back</h2>
@@ -330,7 +333,7 @@ $ doas reboot</pre>
 $ cage promote @try-4211</pre>
 <p><code>--validate</code> also boots it in a virtual machine first. A whole channel can be tried the same way: <a href="/handbook/machine/software/#trying-testing-without-leaving-stable">Trying testing without leaving stable</a>.</p>
 <h2 id="what-follows-you-to-the-next-slot" class="section-title">What follows you to the next slot</h2>
-<p>A new slot is a copy of the system at the moment it was made. <code>/home</code> and <code>/var/log</code> are in no slot, so your files and the logs need nothing. Changes you make to <code>/etc</code> and <code>/var</code> after an update is staged are carried to the new slot when the machine shuts down, and a package you install then goes straight into it: <a href="/handbook/machine/software/#after-an-update-before-the-reboot">After an update, before the reboot</a> has the rules.</p>
+<p>A new slot is a copy of the system at the moment it was made. <code>/home</code>, <code>/var/log</code> and MAGI's stores are in no slot, so your files, the logs and the journal need nothing. Changes you make to <code>/etc</code> and <code>/var</code> after an update is staged are carried to the new slot when the machine shuts down, and a package you install then goes straight into it: <a href="/handbook/machine/software/#after-an-update-before-the-reboot">After an update, before the reboot</a> has the rules.</p>
 <p>Anything elsewhere in the system, such as <code>/opt</code>, <code>/srv</code> or <code>/root</code>, stays in the slot it was written to. Keep your work in <code>/home</code>.</p>
 <h2 id="the-rescue-slot" class="section-title">The rescue slot</h2>
 <p>The installer makes <code>@nerv-rescue</code>, a copy of the system as it was installed. No update touches it, it has no boot counter, and nothing cleans it up: it is the floor under every other slot. <a href="/handbook/machine/recovery/">Recovery</a> says when to boot it.</p>
@@ -344,6 +347,14 @@ $ cage promote @try-4211</pre>
   would remove: @nerv-20261003-0912 (nerv-20261003-0912.efi)
 :: dry-run — pass --yes to actually delete the above.
 $ cage gc --yes</pre>
+<h2 id="what-happened-to-each-slot" class="section-title">What happened to each slot</h2>
+<p>cage keeps a record of what it does in root's MAGI store, as the stream <code>cage/slots</code>: every slot made, changed, sealed, set to boot, promoted, rolled back, rebuilt as the rescue slot, cleaned up or deleted, each with the slot, the kernel and boot image it boots, and a digest of its packages, so two slots with the same digest have the same packages. A command run in a slot also records what it changed among the packages. Each boot records how it came to be: <code>booted</code>, on <code>trial</code> with its tries left, <code>blessed</code> once it came all the way up, or <code>fell-back</code> with the slot that never did.</p>
+<pre class="term term__body">$ doas magi tail cage/slots -n 4
+1 2aef78a8+7.176374976s verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
+2 2aef78a8+8.572623248s verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
+3 2aef78a8+8.941455232s verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
+4 2aef78a8+9.089536656s verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566</pre>
+<p>cage never waits for this, and never fails because of it: it leaves each record on disk, and MAGI takes it in when it can, at the time it was made. <a href="/handbook/machine/the-journal/#what-changed-before-it-broke">What changed before it broke</a> lines these records up against a failure.</p>
 <h2 id="reference" class="section-title">Reference</h2>
 <p>The keys in cage:</p>
 <div class="table-scroll">
@@ -436,6 +447,9 @@ $ cage gc --yes</pre>
 </tr>
 <tr>
 <td><code>cage rescue --rebuild</code></td><td>rebuild the rescue slot from the running system</td>
+</tr>
+<tr>
+<td><code>magi tail cage/slots</code></td><td>what cage did to each slot, and how each boot went</td>
 </tr>
 </tbody>
 </table>

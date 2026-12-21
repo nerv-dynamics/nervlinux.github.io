@@ -87,13 +87,17 @@ From a script: `plexus join` on the new machine prints the code and waits, and r
 
 ## Your fleet's network
 
-A new organisation has a fleet network rule: every machine in it can reach every other's Plexus address, for SSH, for axon and for anything else you run between them. axon, the program that shares each machine's GPU with the others, is the subject of [The GPU](compute-fabric.md).
+A new organisation has a fleet network rule: every machine in it can reach every other's Plexus address, for SSH and for anything else you run between them. Using another machine's GPU takes more than reaching it: the service `axon`, which the rule grants only once you turn on **fleet GPUs**, or a grant for you on that machine (below). axon, the program that shares each machine's GPU with the others, is the subject of [The GPU](compute-fabric.md).
 
 To change the rule for the whole organisation, choose **Fleet networking** (`g`). The review lists the machines the rule would cover; confirm it once. Turning the rule off removes what it allowed at once.
 
+**Fleet GPUs**, in the same place, extend the rule: each machine's own operator, the person who joined it, may use every other covered machine's GPU, and theirs may use its. They are off in a new organisation, need the fleet network rule on, and turn off on their own without touching it.
+
+**Fleet programs**, beside them, let each machine's operator run programs on the other covered machines as the account with their own user id there, with their home served back from the machine they started on (`axon exec`, in [The GPU](compute-fabric.md)). They work the same way as fleet GPUs, and either can be on without the other.
+
 The rule lets machines reach each other; it signs nobody in, and SSH still asks who you are.
 
-From a script: `plexus fleet on`, `plexus fleet off`.
+From a script: `plexus fleet on`, `plexus fleet off`; `plexus fleet gpus on|off`; `plexus fleet programs on|off`.
 
 ## Granting one service
 
@@ -125,6 +129,12 @@ A machine is connected to one organisation at a time, and nothing connects on it
 Being granted a peer and having reached it are different things, and the **Connection** panel never shows one as the other.
 
 From a script: `plexus connect [--org NAME] [--yes]`, `plexus disconnect`, and `plexus status --json` for this machine's state. On a machine that was enrolled before, `connect` offers to import that enrolment, keeping its identity, rather than registering the machine again; `--yes` accepts the import without a terminal.
+
+### On the desktop
+
+The Plexus button on the [bar](desktop.md#the-bar) shows the connection: a star in a ring when connected, a star alone while connecting or disconnecting, a struck-through network when disconnected, and a warning sign when a connection could not be applied or taken down. Hovering names the organisation and how many machines have exchanged traffic with this one recently.
+
+Click it for the organisation, this machine's name and address, **Connect** or **Disconnect**, and, while connected, every machine with its address and whether it was last reached directly or through a relay. Click a machine, or this one, to copy its address; a notification says which. The button follows a change made in a terminal within fifteen seconds, and at once when opened. It is absent on a machine that has not joined an organisation.
 
 ## Machines that cannot see each other
 
@@ -209,6 +219,8 @@ The commands, for scripts:
 | `plexus status [--json]` | this machine's state |
 | `plexus use NAME` | the organisation commands act on |
 | `plexus fleet on\|off` | the fleet network rule |
+| `plexus fleet gpus on\|off` | fleet GPUs: the rule also grants `axon` |
+| `plexus fleet programs on\|off` | fleet programs: the rule also grants `axon-exec` |
 | `plexus grant …`, `plexus revoke ID` | one service, and taking it back |
 | `plexus retire MACHINE` | a machine out for good |
 | `plexus audit` | what was changed, and when |

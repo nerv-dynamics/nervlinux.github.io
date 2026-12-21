@@ -163,6 +163,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
@@ -199,7 +201,7 @@
 </ul>
 <p>What follows for you: one command reads any program's history, one dashboard shows every store's state, and an answer comes with how far it can be trusted. Idle, magid sets no timer and wakes nothing; it starts at boot, and closes a store nobody is using.</p>
 <h2 id="what-a-store-holds" class="section-title">What a store holds</h2>
-<p><strong>A store per account.</strong> Yours holds what your programs record, and only you, and root, can read it. Root's store is the machine's own: the journal, and what system services record. <code>magi</code> reads your store; <code>doas magi</code> reads root's.</p>
+<p><strong>A store per account.</strong> Yours holds what your programs record, and only you, and root, can read it. Root's store is the machine's own: the journal, and what system services record. <code>magi</code> reads your store; <code>doas magi</code> reads root's. Every store is in <code>@data</code>, which every slot mounts, so booting another slot changes the system and never what was recorded (<a href="/handbook/machine/generations/#what-a-slot-is">What a slot is</a>).</p>
 <p><strong>Streams.</strong> A store holds streams, each written by one program, and named like a path: <code>jobs/tasks</code>, <code>journal/entries</code>, <code>yui/turns</code>. There are three kinds:</p>
 <div class="table-scroll">
 <table class="data">
@@ -330,7 +332,7 @@ $ doas magi tail journal/entries -n 5</pre>
 $ doas magi journal -b -1 -p err
 $ doas magi facts journal/failed-units</pre>
 <p>The second prints the errors of the previous boot, and <a href="/handbook/machine/the-journal/">The journal</a> covers it in full. The third says which units failed in each of the last three boots, and for each boot whether that list is complete: a boot marked complete had no other failures.</p>
-<p>Some streams in root's store belong to services: <code>geofront/…</code> to geofront, <code>claim/…</code> to Balthasar, <code>journal/…</code> to magi-journal. Reading them is safe; only the program that declared a stream writes it.</p>
+<p>Some streams in root's store belong to services: <code>geofront/…</code> to geofront, <code>claim/…</code> to Balthasar, <code>journal/…</code> to magi-journal, and <code>cage/…</code> and <code>rpm/…</code> to magi-spool, which takes in what cage and the package manager leave for it. Reading them is safe; only the program that declared a stream writes it.</p>
 <h2 id="where-to-go-next" class="section-title">Where to go next</h2>
 <div class="table-scroll">
 <table class="data">
@@ -349,6 +351,9 @@ $ doas magi facts journal/failed-units</pre>
 </tr>
 <tr>
 <td>read any boot's journal</td><td><a href="/handbook/machine/the-journal/">The journal</a></td>
+</tr>
+<tr>
+<td>see what changed before something broke</td><td><a href="/handbook/machine/the-journal/#what-changed-before-it-broke">What changed before it broke</a></td>
 </tr>
 <tr>
 <td>back up a store, move it, remove something recorded by accident, or end a stream</td><td><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a></td>

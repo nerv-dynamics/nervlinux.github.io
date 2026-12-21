@@ -45,17 +45,18 @@ A store is one flat directory. Every name below uses 16 lower-case hexadecimal d
 | --- | --- | --- |
 | `log-<offset>.seg` | a log segment, named for the log offset of its first group | needs it |
 | `checkpoint` | the folded catalogue at a batch boundary, and the root of the tables | needs it, if there is one |
+| `checkpoint-<16 hex>` | with DELTAS, a delta: what moved in the catalogue since the checkpoint before it | needs every one numbered after the base's number, in order |
 | `tab-0000000000000000-<file>.run` | a sorted run of the store's one keyed space, which holds every state stream's and view's table | needs it to read state and views |
 | `hist-<stream>-<segment>` | one history stream's blocks from one log segment, filed out of the log | needs it |
 | `hidden-<offset>.side` | what a block holding a redacted record needs beside it to verify, named for the block's log offset | needs it to verify that block |
 | `map-<segment>` | where each stream's blocks lie in one segment | may ignore it, and walk the segment |
 | `blob-<hash>` | a file taken in, its bytes as they were, named by their BLAKE3 hash in 64 hexadecimal digits | needs it to read the bytes a `span` names |
 | `checkpoint.tmp`, `hist-<stream>-<segment>.tmp` | a file being written when the writer stopped | ignores it; a writer removes it |
-| `text-*`, `vec-*`, `cols-*`, `graph-*` | search, vector, column and graph indexes | not part of format 1 |
+| `text-*`, `vec-*`, `cols-*`, `graph-*` | search, vector, column and graph indexes: a graph view's is `graph-<view>-base-<offset>`, its edges as of a log offset, and `graph-<view>-delta`, what changed since | not part of format 1 |
 
 **The log** is one sequence of bytes, addressed by a **log offset**, cut into segment files. A segment named `log-X.seg` begins with a 128-byte header, and the byte at position `p` of the file, for `p ≥ 128`, is at log offset `X + p − 128`: headers take no log offsets. Segments hold groups of batches, each group whole within one segment. The segments a store keeps are in log order, and a segment the writer reclaimed leaves a gap; after the checkpoint's offset, every segment begins exactly where the one before it ends.
 
-**What is derived.** The text, vector, column and graph indexes (`text-*`, `vec-*`, `cols-*`, `graph-*`) are built from the log and are not part of format 1: a reader may ignore them, and a writer may delete them at any time, which costs only the time to build them again. Block maps are part of format 1 but hold nothing the log does not; a reader may ignore them. Everything else is needed.
+**What is derived.** The text, vector, column and graph indexes (`text-*`, `vec-*`, `cols-*`, `graph-*`) are built from the log and are not part of format 1: a reader may ignore them, and a writer may delete them at any time, which costs only the time to build them again. A graph view's files say which of its source's records they hold, so a writer that finds them behind the log brings them up to it from the records that followed. Block maps are part of format 1 but hold nothing the log does not; a reader may ignore them. Everything else is needed.
 
 **Blobs.** A blob is written whole and never changed: its name is the BLAKE3 hash of every byte it holds, which a reader can check. A record's `span` field names bytes of a blob ([Typed records](#typed-records)), and a writer refuses a record whose span names a blob it does not hold or runs past its end. A writer removes a blob that no record names; a blob named by a redacted record only is removed by the redaction. A store with blobs uses the SPANS feature.
 
@@ -92,8 +93,11 @@ Features are sticky. Every segment header and every checkpoint carries every fea
 | `1 << 2` | incompatible | ALIASES | the catalogue holds an alias (entry 15), and the checkpoint carries the aliases |
 | `1 << 3` | incompatible | RESOLUTIONS | the store declares a resolution (plan 15) |
 | `1 << 4` | incompatible | RETIRES | the store has retired a stream (entry 16, gap code 4), and the checkpoint carries what it keeps of each retired stream |
+| `1 << 5` | incompatible | GRAPHS | the store declares a graph view (plan 11), whose edges the writer keeps current in `graph-*` files as the view's source is written, and takes a redacted record's vertex out of |
+| `1 << 6` | incompatible | PREFIX | a table run the checkpoint's root names has prefix-compressed leaves (footer byte 45 is 1, leaf pages of kind 4) |
+| `1 << 7` | incompatible | DELTAS | the checkpoint is a base (`checkpoint`, carrying its number) and a chain of deltas after it (`checkpoint-<number>`) |
 
-A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS and RETIRES when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. No other bit is defined; a store that uses no feature has four zero bytes.
+A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS, RETIRES and GRAPHS when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. A writer that opens a store already declaring a graph view sets GRAPHS as it opens it. It sets DELTAS in the first checkpoint a MAGI of this release writes, which is a base, and keeps the chain from then on. It sets PREFIX in the first checkpoint whose root names a run with prefix-compressed leaves, which a MAGI of this release writes at its first flush; the segments begun after carry it too. A store keeps reading runs of either layout, and a run of one may merge into a run of the other. No other bit is defined; a store that uses no feature has four zero bytes.
 
 **A store from before the freeze.** A segment that begins `ENGRAM\0\0`, or a checkpoint that begins `ENGRAMCK`, belongs to a store written before format 1. A reader refuses it by name, giving the revision it holds at bytes 12..16, and does not treat it as damage. The way across is `magi export` with the MAGI that wrote the store and `magi import` with a MAGI of format 1 ([What MAGI promises](magi-contract.md#updates-and-rollbacks)).
 
@@ -492,6 +496,7 @@ u32   block maps, then per map: u64 segment, u64 length of its valid bytes, u64 
 ...   with ALIASES only: u32 aliases, in prefix order, then per alias: str prefix, str to
 ...   with RETIRES only: u32 retired streams, in ascending id, then per stream: the stream as
       the folded catalogue lays one out below, time at, u64 the segment its retirement was written in
+...   with DELTAS only: u64 this checkpoint's number
 [32]  H(every byte before)
 ```
 
@@ -543,6 +548,27 @@ A reader refuses a checkpoint that names a segment use past its own offset; a bl
 
 **At a checkpoint, state streams and views are folded.** Every state stream's and view's table as of the checkpoint's offset is in the runs the root names, so each such stream's floor is its head plus one, its floor link its head link, its floor time its head time, and it has no segment uses: none of its records before the offset needs replay. A stream with a head forgets its intervals and marks below its floor time, as a Scar does. A stream declared after the checkpoint has nothing in a run yet.
 
+### Deltas
+
+With DELTAS, the checkpoint a reader starts from is the base and every delta after it. A delta is written as the checkpoint is (`checkpoint.tmp`, synced, renamed to its name, the directory synced) and carries only what moved since the checkpoint before it, base or delta:
+
+```text
+  0  [8]   "ENGRAM1D"
+  8  [4]   features
+ 12  u32   revision: 1
+ 16  [16]  store id
+ 32  u64   this checkpoint's number: one more than the one before it, and in its name, as 16 hex digits
+ 40  [32]  the last 32 bytes of the checkpoint before it, base or delta
+ 72  u64   offset   80  u64 batch   88  [32] commit digest   120  time   as in the checkpoint
+144  u32   block maps, then per map as in the checkpoint, every one
+...        the catalogue's changes
+end  [32]  H(every byte before)
+```
+
+The catalogue's changes: `u64` next declaration's id, `u64` the catalogue's last entry number, `[32]` its link; the tables' root as the checkpoint carries it; the boots, `u8 0` unchanged or `u8 1` and the list as the checkpoint carries it; then types, aliases, retired streams and streams in that order, each as `u32` gone and each one's key (a type's name, an alias's prefix, a stream's id), then `u32` set and each one whole. A stream set is `u8 0` and the stream as the folded catalogue lays it out, or `u8 1`, its id, its head (sequence, link, time, last token), its floor, its table's sizes, its coverage, marks and segment uses each as a **splice** of the list before (`u32` items dropped from its front, `u32` kept after them, `u32` new, then the new items), its fills whole, and its redactions as a splice.
+
+A reader applies the base, then each delta numbered one more than the last applied, which must name this store, carry the last 32 bytes of the piece before it, and resume no earlier than it; a piece that does not is damage, and the store is refused. Deltas numbered at or below the base's were folded into it and are not read; a writer removes them. A writer writes a new base, rather than a delta, once the deltas since the base would be more than half its size, or number 64.
+
 ## Tables
 
 Every table of a store is in **one keyed space**: every state stream's table, every view's, and every history view's held table. The space is stored as a list of immutable sorted runs, newest first, that the checkpoint's table root names.
@@ -581,18 +607,19 @@ The footer:
  32  u64   entries, tombstones included
  40  u32   bloom probes: 7
  44  u8    the pages' checksum: 1, CRC-32C
- 45  [3]   zero
+ 45  u8    the leaves' layout: 0 plain (kind 1), 1 prefix-compressed (kind 4)
+ 46  [2]   zero
  48  [32]  H(the bloom words, as stored)
  80  [40]  zero
 120  [8]   the first 8 bytes of H(le64(F) ‖ footer bytes 0..120), F the run's file number
 ```
 
-A reader refuses a run whose footer check or magic fails, whose byte 44 is not 1, whose length is not `(d + f) × 4096 + 8w + 128`, whose probes are not 7, or whose bloom hash fails.
+A reader refuses a run whose footer check or magic fails, whose byte 44 is not 1, whose byte 45 is not 0 or 1, whose length is not `(d + f) × 4096 + 8w + 128`, whose probes are not 7, or whose bloom hash fails.
 
 **A page** is 4096 bytes:
 
 ```text
-   0  u8    kind: 1 leaf, 2 branch, 3 overflow
+   0  u8    kind: 1 leaf, 2 branch, 3 overflow, 4 prefix-compressed leaf
    1  u8    zero
    2  u16   entries
    4  u32   zero
@@ -602,6 +629,18 @@ A reader refuses a run whose footer check or magic fails, whose byte 44 is not 1
 ```
 
 Bytes after the last entry are zero. A value length of `0xffff` is a tombstone, with no value. A value length of `0xfffe`, allowed only in a leaf, marks an **overflow entry**: its 12 value bytes are a `u64` first overflow page and a `u32` value length, and the value is in that many consecutive overflow pages from there, 4080 bytes each, a page's bytes 8..4088, the last page's unused bytes zero. An overflow page has no entries. A writer puts a value in overflow pages when 4 bytes plus its key and value are over 1024, and writes them just before the leaf that names them. The checksum binds a page to its run and its place, so a page in the wrong place fails as a flipped bit does.
+
+**A prefix-compressed leaf** (kind 4) has the same header and checksum, and its entries, from byte 8, are each:
+
+```text
+varint  bytes the key shares with the key before it in the page
+varint  bytes of the key that follow them
+varint  the value: 0 a tombstone, 1 an overflow entry, n + 2 for n value bytes in place
+        the key's bytes past the shared ones
+        the value: n bytes; or for an overflow entry, a u64 first overflow page and a u32 length
+```
+
+A varint is LEB128 in its shortest form, one or two bytes; every number in it is below 2¹⁴. Entries 0, 16, 32, … share nothing, so each sixteenth key is whole and a reader searches those first and walks at most fifteen entries from one. A reader refuses a kind 4 leaf in a run whose byte 45 is 0, a kind 1 leaf in one whose byte 45 is 1, an entry that shares more than the key before it has, one of entries 0, 16, 32, … that shares any, a key over 520 bytes, a value in place over 1,024 bytes, and an entry that runs past byte 4088. Branch and overflow pages are the same in both layouts.
 
 **Fences.** The branch pages, in order, hold one entry per leaf: the leaf's first stored key, and its page number as an 8-byte `u64` value. Page numbers strictly ascend and are below `d`, and the last is `d − 1`. A key lies in the last leaf whose first key is at most it. A leaf is never empty.
 

@@ -9,7 +9,8 @@ After reading this chapter, you will know:
 - why no program on the machine loads NVIDIA's driver, and what that gives you
 - who may use the GPU, and how to see who is
 - how to run a program against a GPU in another machine, or on several GPUs at once
-- how to open this machine's GPU to your fleet, and use it from a Linux computer that does not run Nerv
+- how this machine's GPU is served to your fleet, and how a Linux machine that does not run Nerv serves its own
+- how a Linux computer that does not run Nerv uses the fleet's GPUs
 - how to run a program on another machine's processors, and how graphics and video reach the GPU
 - what running a fleet for an organisation adds
 
@@ -90,20 +91,13 @@ The GPUs page, `1`, shows each GPU's use, memory, power and temperature over the
 
 From a script: `axon` into a pipe prints the same fleet as one plain table, and `--format=csv`, `json` or `tmux` give the telemetry scripts and the tmux bar read. `nvidia-smi` is axon as well, and prints the vendor's own table byte for byte, so scripts written for it keep working. `btop`'s GPU panel reads the same telemetry.
 
-## Adding machines to the view
+## Which machines are in the view
 
-The fleet is this machine and the machines in `~/.config/axon/targets`, one `name address` per line, in that order. Press `e` to edit the file; the fleet is read again when you close it. A machine's address is usually its [Plexus](plexus.md) address.
+The fleet is this machine and every machine on which [Plexus](plexus.md) lets you use the GPU: through the fleet owner's fleet GPUs, or a grant they made for you on that machine. Nothing is configured here. Press `f` to ask for the fleet again after a grant changed.
 
-```
-$ cat ~/.config/axon/targets
-gpu2     192.0.2.31:18720
-build1   192.0.2.40:18720
-default  gpu2
-```
+Commands take a machine as Plexus names it: `--on gpu2`. A command given no machine uses the session in `AXON_SESSION` if it is set. `axon run` with neither picks a GPU itself: of those with room for the program, the most idle, less what reaching it costs, and it says on one line why.
 
-The names are what commands take: `--on gpu2` rather than an address. A command given no machine uses the session in `AXON_SESSION` if it is set, and the target named `default` if it is not.
-
-From a script: `axon probe TARGET` asks a machine what it offers, and its exit status says whether it answered.
+From a script: `axon probe MACHINE` asks a machine what it offers, and its exit status says whether it answered.
 
 ## A GPU on another machine
 
@@ -122,7 +116,7 @@ $ ./driver_axpy
 device: NVIDIA GB10
 65536 elements correct
 $ axon run --on gpu2 ./driver_axpy
-axon: attached to NVIDIA A800 40GB Active (40441 MiB) at 192.0.2.10:18720
+axon: attached to NVIDIA A800 40GB Active (40441 MiB) at gpu2
 device: NVIDIA A800 40GB Active
 65536 elements correct
 ```
@@ -139,43 +133,41 @@ A session from another machine survives the connection dropping. Its worker hold
 $ axon run --on local,gpu2 ./train
 ```
 
-gives the program one GPU on each target, as CUDA devices 0, 1 and so on, in that order; `local` is this machine. NCCL is axon's too: collectives between GPUs on different machines move over the network with one-sided RDMA writes, and the reduction runs on the GPU, in rank order, on the program's stream. A program written for several GPUs with NCCL runs across machines as it is. Machines joined by a cable between their ConnectX ports need nothing else ([The ConnectX ports](networking.md#the-connectx-ports)).
+gives the program one GPU on each machine, as CUDA devices 0, 1 and so on, in that order; `local` is this machine. NCCL is axon's too: collectives between GPUs on different machines move over the network with one-sided RDMA writes, and the reduction runs on the GPU, in rank order, on the program's stream. A program written for several GPUs with NCCL runs across machines as it is. Machines joined by a cable between their ConnectX ports need nothing else ([The ConnectX ports](networking.md#the-connectx-ports)).
 
 ## Serving this machine's GPU
 
-A fleet shares one key, which every machine proves before anything else happens. Make it once, on the first machine:
+Every machine serves its GPU to the users Plexus lets reach it, and to no one else. Who may use which machine's GPU is the fleet owner's decision, made in Plexus, and it is never configured on the machine. When a grant runs out or is withdrawn, or a machine is retired from the fleet, its sessions here end.
 
-```
-$ doas axon fleet-key
-```
+Another machine reaches this one only over Plexus's network, which encrypts everything that crosses it. A program never connects to another machine itself: this machine's axon checks that your grant covers the machine, makes the connection, and hands it to the program.
 
-Then open each machine's GPU to the fleet from the machine you are sitting at, as yourself rather than through `doas`, so that `ssh` uses your own keys:
+`axon serve` makes a Linux workstation or server with an NVIDIA GPU that does not run Nerv serve its GPU as a Nerv machine does. The machine must already be in the fleet in Plexus and have `nftables`. Run it from the machine you are sitting at, as yourself rather than through `doas`, so that `ssh` uses your own keys:
 
 ```
 $ axon serve --on gpu2
 ```
 
-On a Nerv machine this gives its GPU service the fleet's key. Every connection from another machine proves the key, and is sealed under the session's own keys after it. `--dry-run` shows what would be done. Which machines may reach which is decided by [Plexus](plexus.md).
-
-`axon serve` also works on a Linux workstation or server with an NVIDIA GPU that does not run Nerv: it copies `axond` across and starts it there, so that GPU joins the fleet as it is.
-
-Every machine in a fleet holds the same key, so taking one machine out means making a new key for the rest.
+It copies `axond` across and starts it there; `--dry-run` shows what it would do.
 
 ## From a computer that does not run Nerv
 
-A program on a Linux computer that does not run Nerv can use a GPU in your fleet with the axon client, from [nervlinux.org/downloads](https://nervlinux.org/downloads/). It is one archive, for Arm64 or x86-64, for any Linux with glibc 2.34 or newer: Ubuntu 22.04, Debian 12, RHEL 9 and later.
+A program on a Linux computer that does not run Nerv can use a GPU in your fleet with the axon client, from [nervlinux.org/downloads](https://nervlinux.org/downloads/). It is one archive, for Arm64 or x86-64, for any Linux with glibc 2.34 or newer: Ubuntu 22.04, Debian 12, RHEL 9 and later. A program there reaches another machine as it does on Nerv, through its own machine's axon, so the computer runs axon's service too, with or without a GPU of its own.
 
-1. Unpack it anywhere. Nothing is installed: `bin/axon` finds its libraries beside it.
-2. Name the machines that serve a GPU in `~/.config/axon/targets`, as above.
-3. On a Nerv machine in the fleet, `doas axon fleet-key` prints the fleet's key. Copy it into a file only you can read, and name that file in `AXON_KEY_FILE`.
-4. Run the program against a GPU:
+1. Join the computer to your fleet in [Plexus](plexus.md), and install `nftables`.
+2. Unpack the archive anywhere, and install axon's service from it, once:
 
-```
-$ bin/axon probe gpu2
-$ bin/axon run --on gpu2 -- python3 train.py
-```
+   ```
+   $ sudo bin/axon setup
+   ```
 
-The program is unchanged: its CUDA, NVML and NCCL calls go to the GPU across the network. The client and the machine serving the GPU must run the same version of axon, and a session between two versions is refused when it opens.
+   `--dry-run` shows what it would do. If you are not in the `video` group, it says how to join it, which you do once and then log in again.
+3. Run the program against a GPU:
+
+   ```
+   $ bin/axon run --on gpu2 -- python3 train.py
+   ```
+
+Everything else in the archive runs from where it was unpacked. To upgrade, unpack the newer archive and run `sudo bin/axon setup` from it again; `sudo bin/axon setup --remove` takes out what it installed.
 
 ## Running a program on another machine's processors
 
@@ -184,6 +176,8 @@ $ axon exec --on build1 -- make -j64
 ```
 
 runs a program on another machine's processors. It is placed there once, when it starts, and never moves after that. It runs on this machine's system, not that one's: its `/usr` and `/etc` arrive file by file as they are opened, each one verified, so nothing needs installing on the other machine. Your home is served back to it over 9P by a process running as you, which the kernel confines to your home. In axon, `x` places one command this way on the selected GPU's machine.
+
+Running programs on another machine is its own permission, apart from using its GPU: the fleet owner gives it with **fleet programs** in [Plexus](plexus.md), or with a grant of the service `axon-exec` for you on that machine. There the program runs as the account with your user id, the same number as here, and never as root or a system account; a machine with no such account refuses it and says so. Withdrawing the permission ends the program.
 
 It behaves as if it ran here:
 
@@ -225,9 +219,8 @@ The keys in axon:
 | `o` | the best place for work first, or the fleet in its own order |
 | `←` `→`, `1` `2` `3` `4`, `[` `]` | the GPU, sessions, links and machine pages |
 | `tab`, `esc` | move between the board and the page; back to the board |
-| `e` | edit the targets file |
 | `c` | ask the machine's compute service again |
-| `f` | read the fabric again |
+| `f` | ask for the fleet again, and read the fabric again |
 | `m` | measure this machine's topology, after asking |
 | `+` `-` | sample more or less often |
 | `?`, `q` | every key; quit |
@@ -237,11 +230,10 @@ The commands, for scripts:
 | command | |
 | --- | --- |
 | `axon` | the fleet view; into a pipe, a table (`--format=csv`, `json`, `tmux`) |
-| `axon run --on TARGET[,TARGET…] PROGRAM` | run a program against GPUs elsewhere, or several at once |
-| `axon exec --on TARGET -- PROGRAM` | run a program on another machine's processors |
-| `axon serve --on MACHINE` | open a machine's GPU to the fleet |
-| `axon fleet-key` | make the fleet's key, once, and print it; as root |
-| `axon probe TARGET` | ask a machine what it offers |
+| `axon run --on MACHINE[,MACHINE…] PROGRAM` | run a program against GPUs elsewhere, or several at once |
+| `axon exec --on MACHINE -- PROGRAM` | run a program on another machine's processors |
+| `axon serve --on MACHINE` | make a machine that does not run Nerv serve its GPU |
+| `axon probe MACHINE` | ask a machine what it offers |
 | `nvidia-smi` | the vendor's table, from axon |
 
 `axon --help` lists every command and flag.

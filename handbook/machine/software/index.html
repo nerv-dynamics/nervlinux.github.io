@@ -97,6 +97,7 @@
 <li><a href="#programs-from-elsewhere">Programs from elsewhere</a></li>
 <li><a href="#finding-a-package">Finding a package</a></li>
 <li><a href="#installing-and-removing">Installing and removing</a></li>
+<li><a href="#the-record-of-every-transaction">The record of every transaction</a></li>
 <li><a href="#three-kinds-of-package">Three kinds of package</a></li>
 <li><a href="#updating">Updating</a></li>
 <li><a href="#stable-and-testing">Stable and testing</a></li>
@@ -166,6 +167,8 @@
 <li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
 </li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
@@ -240,6 +243,11 @@ Repository     : fedora
 <pre class="term term__body">$ doas dnf install htop
 $ doas dnf remove htop</pre>
 <p>Removing a program removes it and whatever it alone brought in, and nothing else. A tool that came with your profile can be removed like any other.</p>
+<h2 id="the-record-of-every-transaction" class="section-title">The record of every transaction</h2>
+<p>Every package transaction is kept in root's MAGI store as the stream <code>rpm/transactions</code>, whoever ran it and however: <code>dnf</code>, <code>cage update</code>, or <code>rpm</code> itself. Each package changed is a record: what was done to it, its version and the one it replaced, the repository it came from, the build it is (where Nerv built it: the commit, branch and recipe), who ran the transaction and with what command, and the root it changed.</p>
+<pre class="term term__body">$ doas magi tail rpm/transactions -n 1
+21 2aef78a8+9.649299072s op="upgrade" name="nerv-check-updates" evr="0.1.0-18.nerv" arch="aarch64" from="0.1.0-17.nerv" repo="@commandline" disturl="nerv+git:ssh://git@git.nervlinux.org:2222/nerv-dynamics/nerv-linux.git?branch=magi/system-streams&amp;spec=packages/nerv-check-updates/nerv-check-updates.spec&amp;blob=b5390759686efefe4d4e856ac75a01e70b46deff&amp;tree=clean#d8b0d8fd2bc989ccc67eff83d71627856de08687" tid=1797533905 result="ok" uid=0 loginuid=4242 command="dnf -y --no-gpgchecks --disable-repo=* install /var/tmp/sp/later/nerv-check-updates-0.1.0-18.nerv.aarch64.rpm" root="/" wall_us=1797533906024328</pre>
+<p>A transaction sent into the slot the machine boots next is kept in that slot, and taken in when it runs. <a href="/handbook/machine/the-journal/#what-changed-before-it-broke">What changed before it broke</a> lines these records up against a failure.</p>
 <h2 id="three-kinds-of-package" class="section-title">Three kinds of package</h2>
 <div class="table-scroll">
 <table class="data">

@@ -153,6 +153,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/" aria-current="page">How fast MAGI is</a>
 <ol class="hb-nav__sections">
 <li><a href="#synopsis">Synopsis</a></li>
@@ -179,7 +181,7 @@
 <li>what MAGI does on a GB10 workstation, for each kind of question it answers;</li>
 <li>what each figure was measured at: the machine, the sizes, the durability;</li>
 <li>why a store shared by every program is fast where a file per program is not;</li>
-<li>how to measure many writers, and the GPU's searches, on your own machine.</li>
+<li>how to measure many writers, and where the GPU is used, on your own machine.</li>
 </ul>
 <p>Before reading it, you should know:</p>
 <ul class="list">
@@ -190,7 +192,7 @@
 <p><strong>Many writers share one sync.</strong> A durable write is answered once it is on the disk, and the disk's sync is the expensive part. magid commits whatever has arrived together under one sync, so when many programs write at once, each pays a fraction of one. A program on its own pays one sync, about what the disk costs.</p>
 <p><strong>An answer moves by the difference.</strong> A view is never computed again from the history. Each write changes each answer by what that write contributes, in the same batch, so keeping an answer costs a write what the write changes, and reading it costs the answer's size, however long the history behind it.</p>
 <p><strong>A change is pushed, not polled.</strong> A program following an answer is sent each change as the batch that made it is kept. It hears sooner than any program asking on a timer, and spends nothing while nothing changes.</p>
-<p><strong>Searches read what they need.</strong> A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, with the same answers to the bit.</p>
+<p><strong>Searches read what they need.</strong> A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, and so does a scan of a stream's columns, with the same answers to the bit. magid measures that size itself, and uses the GPU by default.</p>
 <h2 id="the-figures" class="section-title">The figures</h2>
 <p>Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex-A725 cores, 128 GB of memory, ext4 on NVMe, the processes on the X925 cores. The GPU figures are from a second GB10 the same day, through axon. Each figure is the median of two or three runs, and every answer was checked against the records before it was timed.</p>
 <p><strong>Many programs writing at once.</strong></p>
@@ -248,7 +250,13 @@
 <td>the 10 nearest of 1,000,000 vectors of 1,024 dimensions, on the GPU</td><td>2.5 ms (NVFP4), 4.1 ms (int8)</td>
 </tr>
 <tr>
-<td>what 1,000 functions call, two calls deep, in a call graph of 2,000,000 calls</td><td>33 ms</td>
+<td>what 1,000 functions call, two calls deep, in a call graph of 2,000,000 calls</td><td>10 ms</td>
+</tr>
+<tr>
+<td>what one function calls, three calls deep, in the same graph</td><td>0.3 ms</td>
+</tr>
+<tr>
+<td>the same, just after 1,000 more calls were added (59,000 functions reached)</td><td>14 ms</td>
 </tr>
 </tbody>
 </table>
@@ -260,10 +268,10 @@
 64000 records of 200 B in batches of 1, 64 clients, group: 131010 records/s; per call p50 474.7 us, p99 889.0 us</pre>
 <p>This one ran on a store in memory, so its syncs cost nothing; on your disk the figure is your disk's. <code>--clients 1</code> shows what one program pays, and <code>--durability sync</code> what a sync of its own costs. Afterwards, end the streams it made: <code>magi status</code> lists them, and <code>magi retire load/s1-0 load/s1-1 …</code> removes them (<a href="/handbook/machine/backup-and-redaction/#ending-a-stream">Ending a stream</a>).</p>
 <h2 id="measuring-the-gpu-on-your-machine" class="section-title">Measuring the GPU on your machine</h2>
-<p>Searches go to the GPU only once magid has measured, on this machine, from what size it is faster:</p>
-<pre class="term term__body">$ doas /usr/libexec/magid profile
-$ doas systemctl restart magid</pre>
-<p>The line it prints says, for a text search and for each code of a vector search, the size from which the GPU is used; <code>never</code> means the processors are faster at every size it tried. <a href="/handbook/machine/finding-things/#searching-on-the-gpu">Searching on the GPU</a> says when to measure again.</p>
+<p>magid measures by itself, the first time it finds the GPU and whenever the GPU, its driver or MAGI changes, from what size each kind of search, and each column scan, is faster on the GPU (<a href="/handbook/machine/finding-things/#searching-on-the-gpu">Searching on the GPU</a>). To measure by hand and see every size it tries:</p>
+<pre class="term term__body">$ doas /usr/libexec/magid profile</pre>
+<p>The line it prints says, for a text search, for each code of a vector search, and for a column scan, the size from which the GPU is used; <code>never</code> means the processors are faster at every size it tried. A running magid keeps the profile it has until what it measured on changes.</p>
+<p>On a GB10, a scan of 20,000,000 journal entries by unit and priority takes 2 to 4 ms on the GPU and 7 to 12 ms across every processor core; a text search of 2,000,000 lines for a common word takes 6 ms on the GPU and 29 ms on one core (measured 21 December 2026).</p>
 <h2 id="reference" class="section-title">Reference</h2>
 <div class="table-scroll">
 <table class="data">
@@ -278,14 +286,14 @@ $ doas systemctl restart magid</pre>
 <td>the same in this process, with no magid</td><td><code>magi load --store DIR</code></td>
 </tr>
 <tr>
-<td>where the GPU pays</td><td><code>doas /usr/libexec/magid profile</code></td>
+<td>where the GPU pays (magid measures it itself)</td><td><code>doas /usr/libexec/magid profile</code></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>What an answer promises is in <a href="/handbook/reference/magi-contract/">What MAGI promises</a>; the sizes and rates a store holds to are in <a href="/handbook/reference/magi-limits/">MAGI's limits</a>.</p>
       </div>
-      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/finding-things/"><span>Previous</span>Finding things</a><a class="hb-pager__next" href="/handbook/machine/keeping-a-record/"><span>Next</span>Keeping a program&#x27;s record</a></nav>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/health/"><span>Previous</span>The machine&#x27;s health</a><a class="hb-pager__next" href="/handbook/machine/keeping-a-record/"><span>Next</span>Keeping a program&#x27;s record</a></nav>
     </div>
   </div>
 </section>

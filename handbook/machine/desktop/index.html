@@ -179,6 +179,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
@@ -258,7 +260,7 @@ desktop=off motion=running screensaver=waiting outputs=1</pre>
 <td>middle</td><td>the date and time; what is playing, while something is</td>
 </tr>
 <tr>
-<td>right</td><td>CPU, memory and GPU use; the privacy indicator, lit while a microphone, camera or screen share is in use; the tray; caffeine, which keeps the screen awake; drift, the <a href="#the-live-background-and-the-screensaver">live background</a>; the clipboard history; a screenshot; network; Bluetooth; volume; the battery, on a machine with one; brightness, on a display whose brightness can be set; the displays; notifications; the control center</td>
+<td>right</td><td>CPU, memory and GPU use; the privacy indicator, lit while a microphone, camera or screen share is in use; the tray; caffeine, which keeps the screen awake; drift, the <a href="#the-live-background-and-the-screensaver">live background</a>; the clipboard history; a screenshot; network; <a href="/handbook/machine/plexus/#on-the-desktop">Plexus</a>; Bluetooth; volume; the battery, on a machine with one; brightness, on a display whose brightness can be set; the displays; notifications; the control center</td>
 </tr>
 </tbody>
 </table>
@@ -273,7 +275,7 @@ pixel_shift_interval = 120  # seconds between one-pixel moves, 10 to 3600</pre>
 <h2 id="displays" class="section-title">Displays</h2>
 <p>The displays button on the bar sets each display's resolution, refresh rate and scale, and turns one off; right-click it to arrange the displays by dragging them where they stand on your desk. A change applies at once and is already saved, to <code>~/.config/umbriel/outputs.toml</code>, which Umbriel's config includes. Keep <code>[output.*]</code> sections out of <code>~/.config/umbriel/config.toml</code>, where they would override that file.</p>
 <h2 id="plugins" class="section-title">Plugins</h2>
-<p>The layout, displays and drift buttons are Noctalia plugins, and they come installed with the desktop. Noctalia's plugin store, its community templates and the calculator's exchange rates are off, so the shell downloads nothing at start; each is turned on in Settings, the store under Settings → Plugins.</p>
+<p>The layout, displays, drift and Plexus buttons are Noctalia plugins, and they come installed with the desktop. Noctalia's plugin store, its community templates and the calculator's exchange rates are off, so the shell downloads nothing at start; each is turned on in Settings, the store under Settings → Plugins.</p>
 <h2 id="foot" class="section-title">foot</h2>
 <p><code>foot</code> is the terminal, <code>Mod+Return</code> away. The key runs <code>footclient</code>, which opens a window in a foot server that starts with your session, so the terminal is there at once. It comes in Myelin and Ashinoko from <code>/etc/xdg/foot/foot.ini</code>; a <code>~/.config/foot/foot.ini</code> of your own replaces that file entirely, and <code>include=/usr/share/foot/themes/myelin</code> in it keeps the colours.</p>
 <h2 id="browser" class="section-title">Browser</h2>

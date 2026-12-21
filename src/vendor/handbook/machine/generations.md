@@ -34,9 +34,9 @@ A slot is a whole system: `/usr`, `/etc` and `/var`, with its own kernel and ini
 Two things are in no slot, and every slot shares them:
 
 - **your home directory**, `/home`, so booting another slot changes the system and never your files
-- **the machine's own data**, `@data`, which holds `/var/log`: every slot writes the same journal, so `journalctl` on any slot shows what every slot logged
+- **the machine's own data**, `@data`, which holds `/var/log` and MAGI's stores, the journal among them: every slot keeps the same journal and the same records, so `magi journal` on any slot shows what every slot logged
 
-> **Note.** A machine installed before `@data` existed moves its logs there once, with `cage shared`. The journal moves whole, nothing written while it moves is lost, and running it again changes nothing.
+> **Note.** A machine installed before `@data` held them moves its logs and MAGI's stores there with `doas cage shared`. Each moves whole, once: MAGI stops while its stores move and starts again after, the journal of those seconds waits in memory, and nothing written while they move is lost. Running it again changes nothing, and a run that was cut off, by a power cut or anything else, is finished by running it again.
 
 ## Opening cage
 
@@ -130,7 +130,7 @@ The repositories are asked a few minutes after boot and every six hours after th
 
 A promoted slot boots on trial, with three tries. It is blessed the first time it comes all the way up, to multi-user with no unit failed, and from then on it boots like any other.
 
-**If it never completes a boot** — a kernel that hangs, a system that never starts, a disk it cannot unlock, a unit that fails — every attempt spends a try. A boot on trial that is not blessed within five minutes restarts the machine, and a kernel that stops entirely is reset by the hardware watchdog, so a try is spent whether or not anyone is there. After three, the machine boots the default slot by itself. Nothing needs to be typed, and the failed slot is left on the disk with the journal of each attempt in its own store, which `doas magi journal --store` reads from the slot you are back on ([When magid is broken](the-journal.md#when-magid-is-broken)).
+**If it never completes a boot** — a kernel that hangs, a system that never starts, a disk it cannot unlock, a unit that fails — every attempt spends a try. A boot on trial that is not blessed within five minutes restarts the machine, and a kernel that stops entirely is reset by the hardware watchdog, so a try is spent whether or not anyone is there. After three, the machine boots the default slot by itself. Nothing needs to be typed, and the failed slot is left on the disk. The journal of each attempt is in the machine's one journal, so `doas magi journal -b -1` on the slot you are back on reads the last attempt ([Reading an earlier boot](the-journal.md#reading-an-earlier-boot)).
 
 The five minutes are for a boot on trial only; a blessed slot waits at the passphrase prompt for as long as it takes. To keep a failed trial boot running while you look at it, stop its deadline: `doas systemctl stop nerv-trial-deadline.timer`.
 
@@ -170,7 +170,7 @@ $ cage promote @try-4211
 
 ## What follows you to the next slot
 
-A new slot is a copy of the system at the moment it was made. `/home` and `/var/log` are in no slot, so your files and the logs need nothing. Changes you make to `/etc` and `/var` after an update is staged are carried to the new slot when the machine shuts down, and a package you install then goes straight into it: [After an update, before the reboot](software.md#after-an-update-before-the-reboot) has the rules.
+A new slot is a copy of the system at the moment it was made. `/home`, `/var/log` and MAGI's stores are in no slot, so your files, the logs and the journal need nothing. Changes you make to `/etc` and `/var` after an update is staged are carried to the new slot when the machine shuts down, and a package you install then goes straight into it: [After an update, before the reboot](software.md#after-an-update-before-the-reboot) has the rules.
 
 Anything elsewhere in the system, such as `/opt`, `/srv` or `/root`, stays in the slot it was written to. Keep your work in `/home`.
 
@@ -196,6 +196,20 @@ $ cage gc
 :: dry-run — pass --yes to actually delete the above.
 $ cage gc --yes
 ```
+
+## What happened to each slot
+
+cage keeps a record of what it does in root's MAGI store, as the stream `cage/slots`: every slot made, changed, sealed, set to boot, promoted, rolled back, rebuilt as the rescue slot, cleaned up or deleted, each with the slot, the kernel and boot image it boots, and a digest of its packages, so two slots with the same digest have the same packages. A command run in a slot also records what it changed among the packages. Each boot records how it came to be: `booted`, on `trial` with its tries left, `blessed` once it came all the way up, or `fell-back` with the slot that never did.
+
+```
+$ doas magi tail cage/slots -n 4
+1 2aef78a8+7.176374976s verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
+2 2aef78a8+8.572623248s verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
+3 2aef78a8+8.941455232s verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
+4 2aef78a8+9.089536656s verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566
+```
+
+cage never waits for this, and never fails because of it: it leaves each record on disk, and MAGI takes it in when it can, at the time it was made. [What changed before it broke](the-journal.md#what-changed-before-it-broke) lines these records up against a failure.
 
 ## Reference
 
@@ -233,5 +247,6 @@ The commands, for scripts:
 | `cage promote SLOT` | boot a slot from now on, on trial |
 | `cage gc [--yes]` | remove older slots |
 | `cage rescue --rebuild` | rebuild the rescue slot from the running system |
+| `magi tail cage/slots` | what cage did to each slot, and how each boot went |
 
 `cage --help` lists every command and flag, and `tldr cage` the ones used most.

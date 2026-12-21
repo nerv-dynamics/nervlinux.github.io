@@ -162,6 +162,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
@@ -288,6 +290,12 @@
 </tr>
 <tr>
 <td>a watcher</td><td>is cut off once 8 MiB of changes wait unread for it. A store holds at most 128 MiB of the views watches started from for watchers that have not read them; a watch past that is refused.</td>
+</tr>
+<tr>
+<td>a watch going on from where it was</td><td>possible while MAGI holds every change to the view since: the last 1 MiB of changes and at most 4,096 of them, kept while the store stays open and for a minute after the view's last watcher goes. Past that it starts again from the view as it stands.</td>
+</tr>
+<tr>
+<td>streams bound</td><td>a program's connection binds at most 65,536 streams to append to in blocks; the client library does it for you.</td>
 </tr>
 <tr>
 <td>a backup</td><td>read 8 MiB at a time, at most 2²⁰ files.</td>

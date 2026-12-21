@@ -20,7 +20,7 @@ Before reading it, you should know:
 
 Search usually lives beside the data: an index another program builds from a copy, behind it by however long the copy takes, answering with scores that mean nothing outside the one search. A passage it finds may be from a file that has changed since, and a record you deleted may still be in it.
 
-In MAGI a search is a view like any other. A text view, a vector view and a graph view are declared over a history stream, follow it when a question asks, and answer from exactly what the stream holds at that moment. What was redacted from the stream is gone from every view over it. And instead of a score, each record found comes with why: its place in each ranking, the words of your question it holds and which it does not, and for a passage of a file, whether the file still holds it. A number from one search means nothing beside a number from another, so none is printed.
+In MAGI a search is a view like any other. A text view, a vector view and a graph view are declared over a stream and answer from exactly what it holds at that moment: a text or vector view follows it when a question asks, and a graph view is kept current as the stream is written, so the first question after a load or a restart is answered about as quickly as any other. What was redacted from the stream is gone from every view over it. And instead of a score, each record found comes with why: its place in each ranking, the words of your question it holds and which it does not, and for a passage of a file, whether the file still holds it. A number from one search means nothing beside a number from another, so none is printed.
 
 The same holds for code. A source tree read into the store is a set of facts, each the definition or the reference a grammar found, with the bytes it was read from. A question about the tree is answered from those facts, by rule, so the answer is what the code says and nothing is guessed.
 
@@ -66,13 +66,18 @@ The query vector is a file of numbers separated by spaces, or `-` for standard i
 
 ## Searching on the GPU
 
-A search that reads enough to be faster on the GPU runs there, and answers with the same records in the same order, to the bit. Until magid knows from what size that is on this machine, everything runs on the processors. To measure it:
+A search, or a scan of a stream's columns, that reads enough to be faster on the GPU runs there. It answers with the same records in the same order, or the same groups, to the bit. magid uses the GPU by default. The first time it starts on a machine, and again whenever the GPU, its driver or MAGI itself changes, it measures from what size the GPU is faster. It does this in the background, once the GPU and the processors are idle, and it takes about ten seconds, of which the GPU is busy for less than one. Until the measurement is in, everything runs on the processors, and nothing waits for it. The journal says when it measured, and what it found:
+
+```
+$ journalctl -u magid | grep GPU
+magid: the GPU is measured, in 10.6 s: text from 25569 postings; ...; column scans from 524288 rows
+```
+
+It keeps the result in `/var/lib/magi/gpu-profile` and measures again only when what it measured on changes, never on a schedule. To measure by hand, seeing each size it tries:
 
 ```
 $ doas /usr/libexec/magid profile
 ```
-
-It measures, writes `/var/lib/magi/gpu-profile`, and prints one line saying from what size each kind of search goes to the GPU: a text search from so many postings read, a nearest-vector search from so many bytes of vectors scanned. magid reads the profile when it starts, so restart it afterwards: `doas systemctl restart magid`. Measure again after the GPU driver changes. A profile measured on another machine, or by another version of MAGI, is not used, and magid says so in the journal.
 
 The GPU is reached through axon, like any other program's ([The GPU](compute-fabric.md)), so it shows there as magid's while a search runs. [How fast MAGI is](how-fast-magi-is.md) says what it buys.
 
@@ -166,6 +171,6 @@ Two trees are two graphs, and one rule joins them, so calls are followed across 
 | `magi same NS rule NAME A B BY`, `ask`, `yes`, `no` | join two trees' names, and answer what a rule could not settle |
 | `magi-code index [DIR] [--name NAME] [--rules DIR]` | read a source tree into your store |
 | `magi-code show PATH START END BLOB` | the bytes a fact was read from, if the file still holds them |
-| `doas /usr/libexec/magid profile` | measure where the GPU is faster, for searches to use it |
+| `doas /usr/libexec/magid profile` | measure by hand where the GPU is faster (magid measures it itself) |
 
 `magi --help` and `magi-code` with no arguments list every flag.

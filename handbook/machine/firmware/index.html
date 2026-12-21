@@ -165,6 +165,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
@@ -254,6 +256,7 @@ firmware update 20261106T143144Z (staged in slot @nerv):
 <li><strong>TPM reset.</strong> The disk asked for its recovery key at that boot. Seal it to the TPM again with <code>doas cage escrow rotate --ask --tpm</code>.</li>
 </ul>
 <p>A component the firmware refused says why, in the firmware's own terms: a wrong version, a failed signature check, a lost power supply.</p>
+<p>Every check, staged update, report and cancellation is also kept in root's MAGI store, one record a component: <code>doas magi tail cage/firmware</code> shows what was installed, what LVFS offered and what came of it.</p>
 <h2 id="taking-it-back" class="section-title">Taking it back</h2>
 <p>Before the reboot, <code>cage firmware cancel</code> removes the staged update and tells the firmware not to look for one.</p>
 <h2 id="firmware-settings" class="section-title">Firmware settings</h2>

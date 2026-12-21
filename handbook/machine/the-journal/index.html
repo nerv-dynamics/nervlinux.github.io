@@ -137,6 +137,8 @@
 <li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#what-it-keeps">What it keeps</a></li>
 <li><a href="#reading-an-earlier-boot">Reading an earlier boot</a></li>
+<li><a href="#one-kind-of-entry">One kind of entry</a></li>
+<li><a href="#what-changed-before-it-broke">What changed before it broke</a></li>
 <li><a href="#a-program-that-stopped">A program that stopped</a></li>
 <li><a href="#a-service-that-will-not-start">A service that will not start</a></li>
 <li><a href="#something-was-refused">Something was refused</a></li>
@@ -167,6 +169,8 @@
 </li>
 <li><a href="/handbook/machine/finding-things/">Finding things</a>
 </li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
@@ -185,6 +189,8 @@
 <li>what the journal keeps of a boot, from the initrd to the last line before the machine stops;</li>
 <li>how to read an earlier boot, by unit, by priority and by time, and when magid itself is broken;</li>
 <li>how to find why a program stopped, a service will not start, something was refused, or the machine is slow;</li>
+<li>how to ask for one kind of entry, with its fields: failed units, SELinux denials, crashes, OOM kills, logins and <code>doas</code>;</li>
+<li>how to see what changed on the machine in the hour before something broke;</li>
 <li>what a power cut can cost, and what is no longer answered the way it was.</li>
 </ul>
 <p>Before reading it, you should know:</p>
@@ -194,11 +200,12 @@
 <h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
 <p>A log is worth most on the boot that went wrong, and that is the boot a log on disk is least likely to have whole: the end of a boot that hung, or the start of one that never got far enough to write anything.</p>
 <p>So the machine keeps one copy of its journal, in one place, written once. journald holds the boot that is running in memory, and <code>magi-journal</code> takes each entry into root's MAGI store as journald receives it, as the stream <code>journal/entries</code>. It starts before any service and stops after every other program, so the boot it keeps begins at the initrd's first line and ends after the last unit has stopped. When magid is not running, before it starts, after it stops, or because it is what broke, the journal goes to disk in <code>/var/lib/magi-journal</code>, and magid takes it in when it comes back. No boot's log depends on magid having worked during it.</p>
+<p>Root's store and that spool are in <code>@data</code>, beside the slots, which every slot mounts (<a href="/handbook/machine/generations/#what-a-slot-is">What a slot is</a>). So the machine has one journal whichever slot booted: the attempts of a slot that failed are read from the slot the machine went back to, as earlier boots.</p>
 <p>journald numbers every entry it receives, so the journal also knows where it is complete. A run with no number missing is marked complete, a gap is a hole with a count, and a boot held from its first entry is complete from the moment the boot began. A question asked of the journal is answered together with where the answer is complete, so a span the record does not cover is never mistaken for one in which nothing happened.</p>
 <h2 id="what-it-keeps" class="section-title">What it keeps</h2>
 <ul class="list">
 <li><strong>Every entry, whole,</strong> its message included: who logged it, from which unit and as which user, at what priority, when, and what it said. A single value over 64 KiB, such as a core dump carried in the journal, is left out and its length kept.</li>
-<li><strong>Every boot,</strong> in root's store, up to 1 GiB, the oldest dropped first. The spool on disk holds at most 256 MiB.</li>
+<li><strong>Every boot of every slot,</strong> in root's store, up to 1 GiB, the oldest dropped first. The spool on disk holds at most 256 MiB.</li>
 <li><strong>A power cut loses at most what magid took in its last second,</strong> and nothing logged at <code>crit</code> or worse: such an entry is on the disk before the next one is taken. journald's own files kept up to five minutes in memory.</li>
 <li><strong>This boot in memory as well:</strong> journald holds up to 128 MiB of it, which is what <code>journalctl</code> and <code>systemctl status</code> read.</li>
 </ul>
@@ -213,6 +220,59 @@ $ doas magi journal -b -2 --since "2026-11-23 09:00" --until "2026-11-23 09:30"<
    0 35e9bc4aae5d44b1baf6e2a16ebf0bc5 2026-11-23T14:10:44.892455Z 2026-11-23T14:11:17.248117Z     10000 entries
 $ doas magi journal -n 1
 2026-11-23T14:11:17.248117Z nerv01 jcost1093178[1093633]: jcost1093178 run 2 line 5000</pre>
+<h2 id="one-kind-of-entry" class="section-title">One kind of entry</h2>
+<p>Some entries say something about the machine in fields of their own, and root's store keeps each kind as a view of the journal, with those fields named and typed. Nothing is copied: a row is the entry's place and the fields read from it.</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">view</th><th scope="col">its rows</th><th scope="col">fields</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>journal/failed-units</code></td><td>each unit systemd marked failed</td><td>the unit, its result, the message</td>
+</tr>
+<tr>
+<td><code>journal/selinux-denials</code></td><td>each access SELinux refused</td><td><code>scontext</code> (who asked), <code>tcontext</code> and <code>tclass</code> (what it asked for), the message</td>
+</tr>
+<tr>
+<td><code>journal/crashes</code></td><td>each program that dumped core</td><td><code>pid</code>, <code>uid</code>, <code>signal</code>, <code>comm</code>, and the crash's fields</td>
+</tr>
+<tr>
+<td><code>journal/oom-kills</code></td><td>each process the kernel killed when memory ran out</td><td>the kernel's line</td>
+</tr>
+<tr>
+<td><code>journal/logins</code></td><td>each session started and ended</td><td><code>user</code>, <code>session</code>, the message</td>
+</tr>
+<tr>
+<td><code>journal/doas</code></td><td>each command run through <code>doas</code>, and each failed attempt</td><td>the message, which names who ran what, from where</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>magi facts</code> lists a view's rows in each of the last three boots, each boot with where its answer is complete; <code>--boots N</code> asks for more or fewer:</p>
+<pre class="term term__body">$ doas magi facts journal/selinux-denials --boots 1
+boot 2aef78a8f90942f0b22f857c4db8a3c4 (1 of the last 1)
+  0..12657760000  complete
+  12657760000..end  pending
+  +3968537000ns #7160 audit_type=1400 scontext="system_u:system_r:storage_setup_t:s0" tcontext="system_u:object_r:run_t:s0" tclass="dir" message="AVC avc:  denied  { create } for  pid=272 comm=\"mount\" name=\"mount\" …"</pre>
+<p>Each row is its time into its boot, the entry it came from, and its fields. A view's rows are true of the entries the journal holds; where the journal is not complete, neither is the view.</p>
+<h2 id="what-changed-before-it-broke" class="section-title">What changed before it broke</h2>
+<p>A failure is often the first sign of a change made a little earlier: a package upgraded, a slot made or promoted, firmware applied. <code>magi before</code> takes each row of a view, a failed unit or a crash, and lists beside it what changed on the machine in the hour before it, in the same boot: what cage did to the slots and how the boot was judged (<a href="/handbook/machine/generations/#what-happened-to-each-slot">What happened to each slot</a>), each package a transaction changed (<a href="/handbook/machine/software/#the-record-of-every-transaction">The record of every transaction</a>), and what the firmware was given (<a href="/handbook/machine/firmware/">Firmware</a>).</p>
+<ol class="list">
+<li>Find the failure: <code>doas magi facts journal/failed-units</code>.</li>
+<li>Ask what came before it: <code>doas magi before journal/failed-units --boots 1</code>.</li>
+</ol>
+<p>What you see is each failure, then each change before it, with how long before:</p>
+<pre class="term term__body">$ doas magi before journal/failed-units --boots 1
+boot 2aef78a8f90942f0b22f857c4db8a3c4 (1 of the last 1)
+  …
+  journal/failed-units +10172660000ns #7594 fields={…, "MESSAGE": b"streams-broken.service: Failed with result 'exit-code'.", …}
+    -2.996s cage/slots verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
+    -1.600s cage/slots verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
+    -1.231s cage/slots verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
+    -1.083s cage/slots verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566
+    -0.523s rpm/transactions op="upgrade" name="nerv-check-updates" evr="0.1.0-18.nerv" arch="aarch64" from="0.1.0-17.nerv" repo="@commandline" disturl="nerv+git:…" tid=1797533905 result="ok" uid=0 loginuid=4242 command="dnf -y --no-gpgchecks --disable-repo=* install /var/tmp/sp/later/nerv-check-updates-0.1.0-18.nerv.aarch64.rpm" root="/" wall_us=1797533906024328</pre>
+<p><code>--within 10m</code> narrows the hour, <code>--boots N</code> reaches further back, and <code>--from</code> names the streams to look in. A failure with nothing before it says so. The changes are compared on the clock the journal keeps, not the wall clock, so a clock set wrong at boot cannot reorder them.</p>
 <h2 id="a-program-that-stopped" class="section-title">A program that stopped</h2>
 <p>What it said before it stopped, and anything the kernel said about it, is in this boot's journal:</p>
 <pre class="term term__body">$ journalctl -b -p warning</pre>
@@ -224,7 +284,7 @@ $ journalctl -b -u myservice</pre>
 <h2 id="something-was-refused" class="section-title">Something was refused</h2>
 <p>Three things on the machine refuse by design, and each says so in its own place:</p>
 <ul class="list">
-<li><strong>SELinux</strong> logs every denial: <code>journalctl -g 'avc: +denied'</code> names the process, what it tried to reach, and the rule's types.</li>
+<li><strong>SELinux</strong> logs every denial: <code>doas magi facts journal/selinux-denials</code> lists them with who asked and what it asked for (<a href="#one-kind-of-entry">One kind of entry</a>), and <code>journalctl -g 'avc: +denied'</code> shows this boot's as they happen.</li>
 <li><strong>The firewall</strong> drops what nobody opened; <code>doas nft list table inet nerv</code> shows what is open (<a href="/handbook/machine/networking/#the-firewall">The firewall</a>).</li>
 <li><strong>The GPU</strong> admits only members of <code>video</code>; <code>id</code> shows whether you are one (<a href="/handbook/machine/compute-fabric/#who-may-use-the-gpu">Who may use the GPU</a>).</li>
 </ul>
@@ -234,7 +294,7 @@ $ journalctl -b -u myservice</pre>
 <h2 id="when-magid-is-broken" class="section-title">When magid is broken</h2>
 <p>The store is read from its files, with no magid:</p>
 <pre class="term term__body">$ doas magi journal --store /var/lib/magi/stores/system -b -1 -p err</pre>
-<p>Whatever magid did not take before it broke is in the spool, <code>/var/lib/magi-journal</code>, as journald's own export format, a text file <code>grep</code> reads; magid takes it in first when it runs again. A boot of another slot is in that slot's own store: <code>--store</code> names that slot's <code>var/lib/magi/stores/system</code>.</p>
+<p>Whatever magid did not take before it broke is in the spool, <code>/var/lib/magi-journal</code>, as journald's own export format, a text file <code>grep</code> reads; magid takes it in first when it runs again, in whichever slot runs next.</p>
 <h2 id="checking-the-journal-against-journald" class="section-title">Checking the journal against journald</h2>
 <p><code>--compare</code> takes entries in journald's export format and says which of them MAGI does not hold, or holds otherwise. For the boot that is running:</p>
 <pre class="term term__body">$ doas journalctl -D /run/log/journal -o export &gt; /tmp/now.export
@@ -247,7 +307,7 @@ every one of 10000 entries is in MAGI, as journald holds it</pre>
 <li><strong><code>journalctl -b -1</code>, and every earlier boot,</strong> answer nothing: journald no longer has them. <code>magi journal</code> does.</li>
 <li><strong><code>coredumpctl</code> lists only this boot's crashes.</strong> The cores stay in <code>/var/lib/systemd/coredump</code> as before, and each crash's entry is in the journal: <code>doas magi journal -b -1 -u systemd-coredump</code> names the program, its signal and the core's file. <code>magi journal -o export</code> writes journald's export format, which <code>systemd-journal-remote</code> turns back into a journal file for <code>coredumpctl --file</code> and <code>journalctl --file</code>.</li>
 <li><strong>An account that may not read the system journal no longer reads its own services' lines</strong> with <code>journalctl --user</code>: journald keeps one journal in memory, root's, and MAGI keeps it in root's store.</li>
-<li><strong>A failed slot's boots are in that slot's store,</strong> not in the store of the slot the machine went back to: <code>magi journal -b -1</code> there shows that slot's own last boot, and the failed attempts are read with <code>--store</code> (<a href="#when-magid-is-broken">When magid is broken</a>).</li>
+<li><strong>A slot whose MAGI is older than the store</strong> answers no earlier boot. A newer slot's MAGI may have written something into root's store that an older one does not know; the older one then refuses the store, says why in its own log, and changes nothing in it. That boot is not lost: its journal goes to the spool, <code>journalctl</code> reads it while it runs, and the next slot with a MAGI that knows the store takes it in, as one more boot.</li>
 <li><strong>Journal files written before</strong> stay where they are: <code>journalctl -D /var/log/journal</code> still reads them, and journald no longer adds to them or removes them. An entry of theirs without a message ID was taken into MAGI without its text, so those files hold the only copy of that text.</li>
 </ul>
 <h2 id="reference" class="section-title">Reference</h2>
@@ -277,6 +337,12 @@ every one of 10000 entries is in MAGI, as journald holds it</pre>
 </tr>
 <tr>
 <td><code>magi journal --compare FILE</code></td><td>which entries of an export MAGI does not hold</td>
+</tr>
+<tr>
+<td><code>magi facts journal/KIND [--boots N]</code></td><td>one kind of entry, with its fields: <code>failed-units</code>, <code>selinux-denials</code>, <code>crashes</code>, <code>oom-kills</code>, <code>logins</code>, <code>doas</code></td>
+</tr>
+<tr>
+<td><code>magi before VIEW [--within D] [--boots N] [--from S,…]</code></td><td>each row of a view, with what changed in the hour before it</td>
 </tr>
 </tbody>
 </table>
