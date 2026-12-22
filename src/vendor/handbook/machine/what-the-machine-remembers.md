@@ -54,52 +54,95 @@ Today the machine's journal is kept here ([The journal](the-journal.md)), and so
 Run `magi` with no arguments at a terminal, or `magi tui`:
 
 ```tui magi-overview
- MAGI  1 Overview  2 Log  3 Facts  4 Views  5 Claims  6 Peers  7 Ask                         uid 1000  store 1bd1189b
-╭─ magid ─────────────────────────────────────╮╭─ streams ───────────────────────────────────────────── Enter opens ─╮
-│ magid     answered in 1.6 ms                ││ jobs/tasks                        state    magi.job 6..=5           │
-│ socket    /run/magi/magid.sock              ││ jobs/due                          view     filter jobs/tasks stat.. │
-│ store     1bd1189b7499c4eaa63bb699307ee32.. ││ jobs/by-owner                     view     index jobs/tasks owner   │
-│ as        magi-tui                          ││ jobs/log                          history  bytes 1..=5              │
-│ boot      0de497612521413dae4be744b602c135  ││ code/magi.partitions              state    magi.code-partition 4... │
-│ log       15.9 MiB visible, 15.9 MiB dura.. ││ code/magi.retracted               state    magi.code-retracted 1... │
-│ streams   1 history, 5 state, 5 views, 1 .. ││ code.a/magi/files                 state    magi.code-file 293..=292 │
-│                                             ││ code.a/magi/facts                 state    magi.code-fact 62887.... │
-│                                             ││ code.a/magi/names                 view     index code.a/magi/fact.. │
-│                                             ││ code.a/magi/uncovered             view     filter code.a/magi/fil.. │
-│                                             ││ code.a/magi/calls                 view     edges code.a/magi/fact.. │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-│                                             ││                                                                     │
-╰─────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────╯
-╭─ output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ each action runs the magi command; its output is shown here                                                        │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-7 screen  ↑↓ select  Enter open  Esc back  r region  / query  ? help  q quit
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ magid ──────────────────────────────────────╮╭─ streams ────────────────────────────────────────────── Enter opens ─╮
+│ magid     answered in 170 us                 ││ jobs/runs                          history  magi.run 1..=10          │
+│ socket    /run/magi/magid.sock               ││ jobs/hosts                         history  magi.host 1..=3          │
+│ store     09de2afdbfde67d79278fbc3367dc305.. ││ jobs/tasks                         state    magi.job 6..=5           │
+│ as        magi-tui                           ││ jobs/deps                          state    magi.dep 7..=6           │
+│ boot      0de497612521413dae4be744b602c135   ││ jobs/log                           history  bytes 1..=5              │
+│ log       3.6 MiB visible, 3.6 MiB durable.. ││ jobs/due                           view     filter jobs/tasks stat.. │
+│ streams   5 history, 6 state, 8 views, 1 a.. ││ jobs/by-owner                      view     index jobs/tasks owner   │
+│                                              ││ jobs/graph                         view     edges jobs/deps from=f.. │
+│                                              ││ jobs/failed                        view     hfilter jobs/runs job,.. │
+│                                              ││ journal/entries                    history  magi.journal 1..=8       │
+│                                              ││ code/cage.partitions               state    magi.code-partition 4... │
+│                                              ││ code/cage.retracted                state    magi.code-retracted 1... │
+│                                              ││ code.a/cage/files                  state    magi.code-file 61..=60   │
+│                                              ││ code.a/cage/facts                  state    magi.code-fact 15643.... │
+│                                              ││ code.a/cage/names                  view     index code.a/cage/fact.. │
+│                                              ││ code.a/cage/uncovered              view     filter code.a/cage/fil.. │
+│                                              ││ code.a/cage/calls                  view     edges code.a/cage/fact.. │
+│                                              ││ docs/chunks                        history  magi.chunk 1..=119       │
+│                                              ││ docs/words                         view     text docs/chunks body..  │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+╰──────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────╯
+╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ each action runs the magi command; its output is shown here                                                          │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
 ```
 
 - **magid**, on the left, says how quickly magid answered, which store this is, which boot it is, and how much the store's log holds.
 - **streams** lists every stream with its kind, its type or its view's question, and the records it holds.
 - **output**, at the bottom, shows every command the dashboard runs, as you would type it, and what it printed.
-- The top line names the seven screens, which `1` to `7` open; the bottom line lists the keys, and `?` explains each one.
+- The top line names the ten screens, which `1` to `9` and `0` open; the bottom line lists the keys, and `?` explains each one.
 
-The seven screens are **Overview**, **Log** (a stream's records), **Facts** (a view's rows, each followed to the record it stands for), **Views** (each view's question, and where it is complete), **Claims** (the claims of [Experiments](experiments.md), soonest due first), **Peers** (none: MAGI does not share a record between machines yet), and **Ask** (searching a text view).
+The ten screens are **Overview**, **Log** (a stream's records), **Journal** (the machine's journal, by boot, unit and priority), **Facts** (a view's rows, each followed to the record it stands for), **Views** (each view's question, and where it is complete), **Search** (a text view's best records), **Scan** (a history counted, summed and ranked), **Graph** (what a graph reaches, and its whole shape), **Claims** (the claims of [Experiments](experiments.md), soonest due first), and **Replicas** (the stores this machine keeps of your others, any of which the dashboard can read instead of this one).
 
-The dashboard writes nothing. Every action runs the `magi` command it shows, and what you type is only ever a query. `c` stops a command that is taking too long. To read root's store, run it as `doas magi`.
+Every question the `magi` command answers is also on the dashboard, by the same name. `ctrl+space` lists every screen and every question; choose one, answer what it asks for, and it runs. **Journal**, **Search**, **Scan** and **Graph** each show their command's options as a form: select an option, press `enter` to change it, and the question is asked again with the command line shown under the form, as you would type it.
+
+```tui magi-palette
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ magid ──────────────────────────────────────╮╭─ streams ────────────────────────────────────────────── Enter opens ─╮
+│ magid     answered in 1.9 ms                 ││ jobs/runs                          history  magi.run 1..=10          │
+│ socket    /run/magi/magid.sock               ││ jobs/hosts                         history  magi.host 1..=3          │
+│ store     09de2afdbfde67d79278fbc3367dc305.. ││ jobs/tasks                         state    magi.job 6..=5           │
+│ as        magi-tui                           ││ jobs/deps                          state    magi.dep 7..=6           │
+│ boot      0de╭ MAGI ──────────────────────────────────────────────────────────────────────────────────╮              │
+│ log       3.6│› re▏                                                                                   │/tasks stat.. │
+│ streams   5 h│────────────────────────────────────────────────────────────────────────────────────────│tasks owner   │
+│              │▌ region                                  where a stream or a view is complete, per boot█deps from=f.. │
+│              │  reach  what each seed reaches along graph views, each an island, joined where a reso..█s/runs job,.. │
+│              │  retire         end streams so the space they held comes back, and their names are free█l 1..=8       │
+│              │  Replicas                                                                             0█artition 4... │
+│              │  retrieve  a text view, a vector view or both fused, each record with its ranks and w..█etracted 1... │
+│              │  replicas  the replicas this machine keeps of other machines' stores, each against it..█ile 61..=60   │
+│              │  replica add      keep a replica of the store of the same uid on a machine of the fleet█act 15643.... │
+│              │  replica remove                               let a replica go, and everything it holds█a/cage/fact.. │
+│              │  range                                                  a state stream's keys, in order█.a/cage/fil.. │
+│              │  degree  a graph view's whole graph: the N vertices with the most edges out, in or bo..█a/cage/fact.. │
+│              │  before  each row of a history view with what changed in the DUR (1h) before it, same..█1..=119       │
+│              │  health before  magi-health: the last minutes of each boot that was cut off, what the..█hunks body..  │
+│              │  Overview                                                                             1█              │
+│              │  tail                                               the last N records of a stream (10)█              │
+│              │  search                        a text view's best records, each with the words it holds█              │
+│              │  status   the store, and every stream with its kind, its type or its view's plan, and..█              │
+│              │  health boots  magi-health: each boot, whether it shut down or was cut off, its hotte..█              │
+╰──────────────│  facts  a state view's rows, those whose key begins with KEY, each as the record it s..│──────────────╯
+╭─ output ─────│  schema                         the types the store carries, or what packages installed│──────────────╮
+│ each action r│  get          a state stream's key: its fields comma-separated, `\,` for a comma in one│              │
+│              │────────────────────────────────────────────────────────────────────────────────────────│              │
+│              │                                                                                        │              │
+│              │                                                                                        │              │
+│              ╰───────────────────────────────────────────── ↑↓ choose · enter · esc back · ctrl+space ╯              │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Enter take · Esc back · ctrl+space close
+```
+
+Typing narrows the list; `esc` goes back a step.
+
+Every action runs the `magi` command it shows, and what you type only ever goes into a question. The dashboard writes no record: the two things it changes, retiring a stream and keeping a replica, it asks you to confirm first. `c` stops a command that is taking too long. To read root's store, run it as `doas magi`.
 
 From a script: `magi status` prints the store, and every stream with its kind, its type and its records.
 
@@ -120,42 +163,42 @@ jobs/log  history bytes  records 1..=5
 2. Select a stream with `↑` and `↓`. Its last records fill the pane on the right, each with its number, its boot and the seconds into that boot, and what it says.
 
 ```tui magi-log
- MAGI  1 Overview  2 Log  3 Facts  4 Views  5 Claims  6 Peers  7 Ask                         uid 1000  store 1bd1189b
-╭─ streams ──────────────── 6 ─╮╭─ jobs/log ───────────────────────────────────────────────────────── records 1..=5 ─╮
-│ jobs/tasks                   ││ ~~ hole  0de49761 +0.000000s..+10290.722093s: the store cannot say every record .. │
-│ jobs/log                     ││      1 0de49761+10289.778156668s backup: started                                   │
-│ code/magi.partitions         ││      2 0de49761+10289.778156668s backup: 41 GiB to copy                            │
-│ code/magi.retracted          ││      3 0de49761+10289.778156668s rotate-logs: 12 files rotated                     │
-│ code.a/magi/files            ││      4 0de49761+10289.778156668s reindex: waiting for the build host               │
-│ code.a/magi/facts            ││      5 0de49761+10289.778156668s mirror-sync: 3 of 7 mirrors done                  │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-╰──────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────╯
-╭─ output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ each action runs the magi command; its output is shown here                                                        │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-7 screen  ↑↓ select  Enter open  Esc back  r region  / query  ? help  q quit
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ streams ─────────────── 11 ─╮╭─ jobs/log ─────────────────────────────────────────────────────────── records 1..=5 ─╮
+│ jobs/runs                    ││ ~~ hole  0de49761 +0.000000s..+373041.480578s: the store cannot say every record i.. │
+│ jobs/hosts                   ││      1 0de49761+373039.585308998s backup: started                                    │
+│ jobs/tasks                   ││      2 0de49761+373039.585308998s backup: 41 GiB to copy                             │
+│ jobs/deps                    ││      3 0de49761+373039.585308998s rotate-logs: 12 files rotated                      │
+│ jobs/log                     ││      4 0de49761+373039.585308998s reindex: waiting for the build host                │
+│ journal/entries              ││      5 0de49761+373039.585308998s mirror-sync: 3 of 7 mirrors done                   │
+│ code/cage.partitions         ││                                                                                      │
+│ code/cage.retracted          ││                                                                                      │
+│ code.a/cage/files            ││                                                                                      │
+│ code.a/cage/facts            ││                                                                                      │
+│ docs/chunks                  ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ each action runs the magi command; its output is shown here                                                          │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
 ```
 
 The `~~ hole` line is the record being honest: the stream was declared ten thousand seconds into this boot, so nothing in it can say what happened before then. A line like it appears wherever the store cannot say that every record is there, whether the writer started late, lost track, or a span was never sent. [Answers that stay current](answers-that-stay-current.md#where-an-answer-is-complete) explains how a writer marks a span complete, and what a question does with one that is not.
@@ -201,15 +244,18 @@ The keys in the dashboard:
 
 | key | |
 | --- | --- |
-| `1` to `7` | Overview, Log, Facts, Views, Claims, Peers, Ask |
+| `1` to `9`, `0` | Overview, Log, Journal, Facts, Views, Search, Scan, Graph, Claims, Replicas |
 | `tab`, `shift+tab` | the next screen, the one before |
 | `↑` `↓`, `j` `k` | select |
-| `←` `→`, `h` `l` | the list, or what the selection holds |
+| `←` `→`, `h` `l` | the list, or what the selection holds, or a question's options |
 | `PgUp` `PgDn` | scroll the output pane |
-| `enter` | open the selection: a row's chain, a claim's trial, a view's rows |
-| `esc` | back up the chain |
+| `enter` | open the selection: a row's chain, a claim's trial, a view's rows; read a replica; change an option |
+| `esc` | back up the chain, or from a question's options to its list |
+| `a` | ask the screen's question again |
 | `r` | where the selected stream or view is complete |
-| `/` | type a query: on **Facts**, what the rows' keys begin with; elsewhere, words for **Ask** |
+| `b` | on **Views**, what changed on the machine before each row of a history view |
+| `/` | type a query: on **Facts**, what the rows' keys begin with; elsewhere, words for **Search** |
+| `ctrl+space` | every screen, and every question `magi` answers |
 | `c` | cancel the running command |
 | `ctrl+r` | read the store again now |
 | `?` | every key, explained |

@@ -194,7 +194,7 @@
 <p><strong>Many writers share one sync.</strong> A durable write is answered once it is on the disk, and the disk's sync is the expensive part. magid commits whatever has arrived together under one sync, so when many programs write at once, each pays a fraction of one. A program on its own pays one sync, about what the disk costs.</p>
 <p><strong>An answer moves by the difference.</strong> A view is never computed again from the history. Each write changes each answer by what that write contributes, in the same batch, so keeping an answer costs a write what the write changes, and reading it costs the answer's size, however long the history behind it.</p>
 <p><strong>A change is pushed, not polled.</strong> A program following an answer is sent each change as the batch that made it is kept. It hears sooner than any program asking on a timer, and spends nothing while nothing changes.</p>
-<p><strong>Searches read what they need.</strong> A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, and so does a scan of a stream's columns, with the same answers to the bit. magid measures that size itself, and uses the GPU by default.</p>
+<p><strong>Searches read what they need.</strong> A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, and so do a scan of a stream's columns (its groups, the first of them by an aggregate, a join to a small stream) and a question of a whole graph, with the same answers to the bit. magid measures that size itself, and uses the GPU by default.</p>
 <h2 id="the-figures" class="section-title">The figures</h2>
 <p>Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex-A725 cores, 128 GB of memory, ext4 on NVMe, the processes on the X925 cores. The GPU figures are from a second GB10 the same day, through axon. Each figure is the median of two or three runs, and every answer was checked against the records before it was timed.</p>
 <p><strong>Many programs writing at once.</strong></p>
@@ -263,6 +263,41 @@
 </tbody>
 </table>
 </div>
+<p><strong>Questions of many rows, on the GPU.</strong> Measured on 21 December 2026 on the GB10 workstation that has the GPU, through axon, every answer checked against the rows before it was timed. A journal of 1,000,000,000 entries, each a time, a priority, one of 1,000 units, a process, one of 1,000,000 users and a size, kept as a stream's column runs on disk; the columns a question reads held on the GPU after the first question reads them.</p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>the warnings and worse, by unit, with their bytes</td><td>0.16 s</td>
+</tr>
+<tr>
+<td>the ten users who logged the most bytes</td><td>0.77 s</td>
+</tr>
+<tr>
+<td>every entry's bytes by its unit's team, joined to a table of 900 units</td><td>0.18 s</td>
+</tr>
+<tr>
+<td>the first of these questions, its columns copied to the GPU as it asks</td><td>0.9 s</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Graphs, on the GPU.</strong> The same machine and day, a call graph of 100,000,000 calls between 10,000,000 functions, held on the GPU:</p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>how many separate clusters it falls into, and the largest</td><td>0.14 s (1.5 s on one core)</td>
+</tr>
+<tr>
+<td>everything one function reaches, either way, as far as it goes</td><td>0.17 s (4.4 s on one core)</td>
+</tr>
+<tr>
+<td>the functions called from the most places</td><td>2 ms (80 ms on one core)</td>
+</tr>
+</tbody>
+</table>
+</div>
 <p><strong>Recovery.</strong> After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).</p>
 <p><strong>A replica</strong> (<a href="/handbook/machine/replicas/">A store on two machines</a>). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a <code>sync</code> write until the source hears that its replica has the write on its own disk.</p>
 <div class="table-scroll">
@@ -288,7 +323,7 @@
 <h2 id="measuring-the-gpu-on-your-machine" class="section-title">Measuring the GPU on your machine</h2>
 <p>magid measures by itself, the first time it finds the GPU and whenever the GPU, its driver or MAGI changes, from what size each kind of search, and each column scan, is faster on the GPU (<a href="/handbook/machine/finding-things/#searching-on-the-gpu">Searching on the GPU</a>). To measure by hand and see every size it tries:</p>
 <pre class="term term__body">$ doas /usr/libexec/magid profile</pre>
-<p>The line it prints says, for a text search, for each code of a vector search, and for a column scan, the size from which the GPU is used; <code>never</code> means the processors are faster at every size it tried. A running magid keeps the profile it has until what it measured on changes.</p>
+<p>The line it prints says, for a text search, for each code of a vector search, for a column scan and for each kind of graph question, the size from which the GPU is used; <code>never</code> means the processors are faster at every size it tried. A running magid keeps the profile it has until what it measured on changes.</p>
 <p>On a GB10, a scan of 20,000,000 journal entries by unit and priority takes 2 to 4 ms on the GPU and 7 to 12 ms across every processor core; a text search of 2,000,000 lines for a common word takes 6 ms on the GPU and 29 ms on one core (measured 21 December 2026).</p>
 <h2 id="reference" class="section-title">Reference</h2>
 <div class="table-scroll">

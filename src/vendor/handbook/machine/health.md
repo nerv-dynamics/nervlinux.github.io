@@ -34,6 +34,8 @@ When magid is not running, before it starts, after it stops, or because it is wh
 $ doas magi-health boots
 ```
 
+On the MAGI dashboard (`doas magi`), the same is **health boots** in `ctrl+space`, and **health before** the next section's.
+
 Each boot the recorder has samples in, oldest first: its id, whether it **shut down** (the machine reached its shutdown), was **cut off** (the record stops with no shutdown: power lost, a reset, a hang the watchdog ended) or is **running**, how long it ran, its hottest reading and which sensor, the GPU's hottest reading and highest draw, and the time the GPU and the CPUs spent throttled by heat or power.
 
 ```

@@ -9,7 +9,8 @@ After reading this chapter, you will know:
 - what a view is, and the questions a view can be;
 - how to declare one, read its rows, and follow a row back to the record it stands for;
 - how to read where an answer is complete, and what a hole means;
-- how to start a systemd unit when an answer holds a row, with nothing polling.
+- how to start a systemd unit when an answer holds a row, with nothing polling;
+- how to ask a history a question once, grouped, ranked and joined, with no view.
 
 Before reading it, you should know:
 
@@ -61,47 +62,47 @@ Fields are named as the source's type names them. A view declared over a stream 
 
 ## Reading an answer
 
-1. Press `3` for **Facts**. Every view that holds rows is listed on the left.
+1. Press `4` for **Facts**. Every view that holds rows is listed on the left.
 2. Select a view. Its rows fill the right, each as the record it stands for.
 3. Press `/` and type what the rows' keys begin with, to narrow them.
 
 ```tui magi-facts
- MAGI  1 Overview  2 Log  3 Facts  4 Views  5 Claims  6 Peers  7 Ask                         uid 1000  store 1bd1189b
-╭─ views with rows ──────── 4 ─╮╭─ jobs/due ──────────────────────────────────────────────────────────────── 2 rows ─╮
-│ jobs/due                     ││ 1 name="backup" state="due" owner="ops"                                            │
-│ jobs/by-owner                ││ 3 name="reindex" state="due" owner="build"                                         │
-│ code.a/magi/names            ││                                                                                    │
-│ code.a/magi/uncovered        ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-│                              ││                                                                                    │
-╰──────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────╯
-╭─ output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ each action runs the magi command; its output is shown here                                                        │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-│                                                                                                                    │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-7 screen  ↑↓ select  Enter open  Esc back  r region  / query  ? help  q quit
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ views with rows ──────── 4 ─╮╭─ jobs/due ────────────────────────────────────────────────────────────────── 2 rows ─╮
+│ jobs/due                     ││ 1 name="backup" state="due" owner="ops"                                              │
+│ jobs/by-owner                ││ 3 name="reindex" state="due" owner="build"                                           │
+│ code.a/cage/names            ││                                                                                      │
+│ code.a/cage/uncovered        ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ each action runs the magi command; its output is shown here                                                          │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
 ```
 
 Each row is the record as it is now. Set the backup to `running` from another terminal, press `ctrl+r` to read the store again, and its row is gone.
@@ -145,46 +146,46 @@ Every stream and every view knows, for every span of time, one of three things:
 
 A view's region follows its sources: a filter is complete where its source is, a band where both sides are within its span, a count over a window where its source covers the whole window. Intersecting a complete span with a hole gives a hole; with pending, pending.
 
-1. Press `4` for **Views**, and select a view. The pane shows its plan and where it is complete.
+1. Press `5` for **Views**, and select a view. The pane shows its plan and where it is complete.
 2. Press `r` to ask again; the **output** pane shows the command and its answer.
 
 ```tui magi-views
- MAGI  1 Overview  2 Log  3 Facts  4 Views  5 Claims  6 Peers  7 Ask                         uid 1000  store 1bd1189b
-╭─ views ──────────────────── 5 ─╮╭─ jobs/due ─────────────────────────────────────── Enter: magi facts | r: region ─╮
-│ jobs/due                       ││ holds     rows                                                                   │
-│ jobs/by-owner                  ││ plan                                                                             │
-│ code.a/magi/names              ││   filter jobs/tasks state == due                                                 │
-│ code.a/magi/uncovered          ││ complete over                                                                    │
-│ code.a/magi/calls              ││   0de49761  0..10290722093465  hole                                              │
-│                                ││   0de49761  10290722093465..end  pending                                         │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-│                                ││                                                                                  │
-╰────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────╯
-╭─ output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ magi region jobs/due                                                                                             │
-│ 0de497612521413dae4be744b602c135  0..10290722093465  hole                                                          │
-│ 0de497612521413dae4be744b602c135  10290722093465..end  pending                                                     │
-│ - done in 0s                                                                                                       │
-│                                                                                                                    │
-│                                                                                                                    │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-7 screen  ↑↓ select  Enter open  Esc back  r region  / query  ? help  q quit
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ views ──────────────────── 8 ─╮╭─ jobs/due ───────────────────────────── Enter: magi facts | r: region | b: before ─╮
+│ jobs/due                       ││ holds     rows                                                                     │
+│ jobs/by-owner                  ││ plan                                                                               │
+│ jobs/graph                     ││   filter jobs/tasks state == due                                                   │
+│ jobs/failed                    ││ complete over                                                                      │
+│ code.a/cage/names              ││   0de49761  0..373041480578200  hole                                               │
+│ code.a/cage/uncovered          ││   0de49761  373041480578200..end  pending                                          │
+│ code.a/cage/calls              ││                                                                                    │
+│ docs/words                     ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+│                                ││                                                                                    │
+╰────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────╯
+╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ $ magi region jobs/due                                                                                               │
+│ 0de497612521413dae4be744b602c135  0..373041480578200  hole                                                           │
+│ 0de497612521413dae4be744b602c135  373041480578200..end  pending                                                      │
+│ - done in 0s                                                                                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
 ```
 
 Each line is a boot, a span of nanoseconds into it, and what is known there. Here the jobs were declared ten thousand seconds into the boot, so the time before is a hole: no record from then can ever be in the view.
@@ -224,6 +225,71 @@ WantedBy=default.target
 
 A program of yours does not poll a view either. It watches it through magid's client, and is sent each row that came or went, as the batch that moved it is kept, in the order the batches were kept. The dashboard, the path units above, and yui's conversations all follow their answers this way.
 
+## A question asked once
+
+A view is for a question you will ask again. A question you ask once of a history needs no view: `magi scan` reads a typed history stream a field at a time and answers it there, counting the records of each group of values, summing a field, or taking its least and its most.
+
+1. Press `7` for **Scan**, and select a history stream on the left.
+2. Press `→` for its options. Select **by**, press `enter`, type the fields to group by, and press `enter` again. The answer comes below, and every option you change asks again.
+3. To rank the groups, set **order** to `top` (greatest first) or `bottom`, with **groups** saying how many and **ranked by** which aggregate.
+4. To group by what another stream says about a record, such as the rack each host is in, set **join** to that stream and the two fields that must be equal: `jobs/hosts host=host`. Its fields are then named `dim.FIELD`.
+
+```tui magi-scan
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ typed histories ──────── 4 ─╮╭─ jobs/runs ────────────────────────────────────────────────────────────── magi scan ─╮
+│ jobs/runs                    ││   by           dim.rack                                                              │
+│ jobs/hosts                   ││ ▌ aggregates   count,sum:seconds,max:seconds                                         │
+│ journal/entries              ││   where        -                                                                     │
+│ docs/chunks                  ││   order        ‹ top ›                                                               │
+│                              ││   groups       10                                                                    │
+│                              ││   ranked by    count                                                                 │
+│                              ││   join         jobs/hosts host=host                                                  │
+│                              ││   --agg: count, sum:COL, min:COL, max:COL; comma-separated                           │
+│                              ││                                                                                      │
+│                              ││ $ ..k --agg count,sum:seconds,max:seconds --top 10 count --join jobs/hosts host=host │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ $ magi scan jobs/runs --by dim.rack --agg count,sum:seconds,max:seconds --top 10 count --join jobs/hosts host=host   │
+│ dim.rack  count  sum:seconds  max:seconds                                                                            │
+│ rack-a        7         3266         1210                                                                            │
+│ rack-b        3          557          402                                                                            │
+│ 2 groups                                                                                                             │
+│ - done in 0s                                                                                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ option · Enter change · a ask · Esc the list · ? help
+```
+
+From a script, the line under the options:
+
+```
+$ magi scan jobs/runs --by dim.rack --agg count,sum:seconds,max:seconds --join jobs/hosts host=host
+dim.rack  count  sum:seconds  max:seconds
+rack-a        7         3266         1210
+rack-b        3          557          402
+2 groups
+$ magi scan jobs/runs --by job --where 'status == failed'
+job      count
+backup       1
+reindex      1
+2 groups
+```
+
+A column is a field, `FIELD.KEY` for one key of a field that maps text to text (the journal's `trusted._SYSTEMD_UNIT`), or `dim.FIELD` for the joined stream's. An aggregate is `count`, `sum:FIELD` of an integer field, `min:FIELD` or `max:FIELD`. `--where` takes a condition in the words of a view's plan, and `FIELD begins TEXT` as well. `--top N AGG` keeps the N groups greatest by an aggregate, `--bottom N AGG` the least. A join is inner: a record with no partner is not counted, and the stream joined is meant to be small. A large scan runs on the GPU where the machine has one, with the same answer ([How fast MAGI is](how-fast-magi-is.md)).
+
 ## Reference
 
 | command | |
@@ -234,5 +300,6 @@ A program of yours does not poll a view either. It watches it through magid's cl
 | `magi facts VIEW [--boots N]` | a history view's rows in each of the last N boots (three), each boot with where they are complete |
 | `magi get VIEW KEY`, `magi range VIEW` | a view read by key, as a state stream is |
 | `magi region STREAM` | where a stream or view is complete, per boot |
+| `magi scan STREAM [--by COL,..] [--agg AGG,..] [--where COND] [--top N AGG\|--bottom N AGG] [--join DIM ON=KEY]` | a typed history's records grouped, counted, summed, or their least and most |
 
-On the dashboard: **Facts** (`3`) reads a view, `/` narrows it, `enter` follows a row; **Views** (`4`) shows each plan, and `r` where it is complete. What a view keeps, and what a redaction does to it, is in [What MAGI promises](../reference/magi-contract.md).
+On the dashboard: **Facts** (`4`) reads a view, `/` narrows it, `enter` follows a row; **Views** (`5`) shows each plan, and `r` where it is complete; **Scan** (`7`) asks a question once. What a view keeps, and what a redaction does to it, is in [What MAGI promises](../reference/magi-contract.md).

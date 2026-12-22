@@ -10,6 +10,7 @@ After reading this chapter, you will know:
 - how to keep documents in the store without copying them, and retrieve passages of them by words and by vectors together;
 - how searches use the GPU, and how to let them;
 - how to read a source tree into your store, and ask it where a name is defined, what calls it, and what it calls;
+- how to ask a graph's whole shape: its separate parts, and its most connected vertices;
 - how to change the rules a tree is read by without disturbing the answers you are reading.
 
 Before reading it, you should know:
@@ -28,9 +29,48 @@ The same holds for code. A source tree read into the store is a set of facts, ea
 
 A text view ranks a history's records by the words in their text fields, best first. yui declares one over its conversations, `yui/search`; a program of yours declares one with `--plan "text SOURCE FIELD[*WEIGHT],.. [keys FIELD,..]"`, where a weight counts a field's words more than once and `keys` names the fields a search may be narrowed by.
 
-1. Press `7` for **Ask**. The text views of your store are listed on the left, with each one's plan.
+1. Press `6` for **Search**. The text views of your store are listed on the left.
 2. Select one, press `/`, type your words and press `enter`.
-3. The **output** pane shows the command the dashboard ran, and the best records.
+3. The **answer** below shows the best records. Its options, **lines**, **where** and **not**, are changed as any option is: select it, press `enter`, type, and press `enter`; the search is asked again. The command it runs is the line under the options.
+
+```tui magi-search
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ text views ───────────── 1 ─╮╭─ docs/words ─────────────────────────────────────────────────────────── magi search ─╮
+│ docs/words                   ││   query         rollback slot                                                        │
+│                              ││ ▌ lines         3                                                                    │
+│                              ││   where         -                                                                    │
+│                              ││   not           -                                                                    │
+│                              ││   vector view   -                                                                    │
+│                              ││   vector file   -                                                                    │
+│                              ││   current       -                                                                    │
+│                              ││   -n: the best this many                                                             │
+│                              ││                                                                                      │
+│                              ││ $ magi search docs/words 'rollback slot' -n 3                                        │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ $ magi search docs/words 'rollback slot' -n 3                                                                        │
+│ 1. seq 35: lexical 1                                                                                                 │
+│    words: rollback in body; slot in body                                                                             │
+│    path="handbook/machine/recovery.md" part=7 body="Choosing a slot here boots it this once. Once it is up and wor.. │
+│ 2. seq 29: lexical 2                                                                                                 │
+│    words: rollback in body; slot in body                                                                             │
+│    path="handbook/machine/recovery.md" part=1 body="Rollback, the rescue slot, the morning it will not boot, the f.. │
+│ 3. seq 85: lexical 3                                                                                                 │
+│    words: rollback in body; not found: slot                                                                          │
+│    path="handbook/machine/generations.md" part=35 body="↑↓ select  u update  n new  e exec  s / S seal  v validate.. │
+│ - done in 0s                                                                                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ option · Enter change · a ask · Esc the list · ? help
+```
 
 From a script:
 
@@ -55,7 +95,7 @@ The line is the file's hash, its length, and how it was taken in. On btrfs, as N
 
 A vector view finds the records whose vectors lie nearest one you give it, by cosine similarity, if a program gave each record a vector: `--plan "vectors SOURCE FIELD"`, the field a `vec<f32,N>` or `vec<f16,N>`. Nothing on the machine makes vectors yet; finding passages by their words needs no model.
 
-`magi retrieve` asks a text view, a vector view or both, ranked together:
+`magi retrieve` asks a text view, a vector view or both, ranked together, and so does **Search** when its **vector view** or **current** is set:
 
 ```
 $ magi retrieve --text notes/search "rollback slot" --vector notes/near query.vec -n 5 \
@@ -66,11 +106,11 @@ The query vector is a file of numbers separated by spaces, or `-` for standard i
 
 ## Searching on the GPU
 
-A search, or a scan of a stream's columns, that reads enough to be faster on the GPU runs there. It answers with the same records in the same order, or the same groups, to the bit. magid uses the GPU by default. The first time it starts on a machine, and again whenever the GPU, its driver or MAGI itself changes, it measures from what size the GPU is faster. It does this in the background, once the GPU and the processors are idle, and it takes about ten seconds, of which the GPU is busy for less than one. Until the measurement is in, everything runs on the processors, and nothing waits for it. The journal says when it measured, and what it found:
+A search, a scan of a stream's columns (its groups, the first of them by an aggregate, a join to a small stream), or a question of a whole graph (its clusters, its most-connected vertices, everything a vertex reaches) that reads enough to be faster on the GPU runs there. It answers with the same records in the same order, or the same groups, to the bit. magid uses the GPU by default. The first time it starts on a machine, and again whenever the GPU, its driver or MAGI itself changes, it measures from what size the GPU is faster. It does this in the background, once the GPU and the processors are idle, and it takes about ten seconds, of which the GPU is busy for less than one. Until the measurement is in, everything runs on the processors, and nothing waits for it. The journal says when it measured, and what it found:
 
 ```
 $ journalctl -u magid | grep GPU
-magid: the GPU is measured, in 10.6 s: text from 25569 postings; ...; column scans from 524288 rows
+magid: the GPU is measured, in 10.6 s: text from 25569 postings; ...; column scans from 524288 rows; tables from 65536 rows; graphs: reach from 100672 edges, components from 198310, degree from 198310
 ```
 
 It keeps the result in `/var/lib/magi/gpu-profile` and measures again only when what it measured on changes, never on a schedule. To measure by hand, seeing each size it tries:
@@ -108,43 +148,45 @@ $ magi facts code/magi/names block_stop
 
 Each line is one fact: the file and line, the bytes it was read from, the rule that found it, and in `scope` the function it is in. `block_stop,reference.call` asks for the calls alone. A name is matched as it is written, so two functions of one name in different modules are both answered. `blob` is the hash of the file when it was read, and `magi-code show PATH START END BLOB` prints those bytes and says whether the file still holds them.
 
-On the dashboard, the same is **Facts** (`3`): select `code/magi/names`, press `/` and type the name, then `enter` on a fact to follow it to the file that held it and its bytes:
+On the dashboard, the same is **Facts** (`4`): select a tree's `names`, press `/` and type the name, then `enter` on a fact to follow it to the file that held it and its bytes, and `enter` again for the bytes themselves:
 
 ```tui magi
- MAGI  1 Overview  2 Log  3 Facts  4 Views  5 Claims  6 Peers  7 Ask                 uid 1000  store 355f4c98
-╭─ views with rows ──────── 6 ─╮╭─ provenance ──────────────────────────────────────────────────── Esc back ─╮
-│ code.a/nerv-wip/names        ││ row of code.a/nerv-linux/names                                             │
-│ code.a/nerv-wip/uncovered    ││ record in code.a/nerv-linux/facts                                          │
-│ claim/unverified             ││   path="src/cage/src/cmdline.rs" start=1272 rule="definition.function"     │
-│ claim/pending                ││   name="base_cmdline" end=1377 line=22 scope=""                            │
-│ code.a/nerv-linux/names      ││   blob=0x7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7ecb8a63d27f5dd  │
-│ code.a/nerv-linux/uncovered  ││   projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d6 │
-│                              ││   2b9b lang="rust"                                                         │
-│                              ││ taken in by code.a/nerv-linux/files                                        │
-│                              ││   path="src/cage/src/cmdline.rs"                                           │
-│                              ││   blob=0x7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7ecb8a63d27f5dd  │
-│                              ││   size=13906 lang="rust" state="indexed"                                   │
-│                              ││   projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d6 │
-│                              ││   2b9b facts=128                                                           │
-│                              ││   digest=0xc643166463166015fd2d22a9e93196d18e750c4869ab66a4f62d363bfadd8ae │
-│                              ││   e                                                                        │
-│                              ││   holds the blob this record was read from                                 │
-│                              ││ bytes                                                                      │
-│                              ││   src/cage/src/cmdline.rs [1272, 1377) of blob 7a34cac21365268e            │
-│                              ││   Enter: magi-code show, if the file still holds them                      │
-│                              ││                                                                            │
-│                              ││                                                                            │
-│                              ││                                                                            │
-╰──────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────╯
-╭─ output ───────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ magi-code show src/cage/src/cmdline.rs 1272 1377 7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7ecb.. │
-│ src/cage/src/cmdline.rs:22: bytes 1272..1377 of blob 7a34cac21365268eac85a4f66ecea7fcbfd84f34a06d5a11f7e.. │
-│ pub fn base_cmdline() -> String {                                                                          │
-│     base_cmdline_from(&read_opt("/proc/cmdline").unwrap_or_default())                                      │
-│ }                                                                                                          │
-│ - done in 0s                                                                                               │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-7 screen  ↑↓ select  Enter open  Esc back  r region  / query  ? help  q quit
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ views with rows ──────── 4 ─╮╭─ provenance ────────────────────────────────────────────────────────────── Esc back ─╮
+│ jobs/due                     ││ row of code.a/cage/names                                                             │
+│ jobs/by-owner                ││ record in code.a/cage/facts                                                          │
+│ code.a/cage/names            ││   path="src/cmdline.rs"  start=1272  rule="definition.function"  name="base_cmdline" │
+│ code.a/cage/uncovered        ││    end=1377  line=22  scope=""                                                       │
+│                              ││   blob=0xaa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6            │
+│                              ││   projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d62b9b       │
+│                              ││   lang="rust"                                                                        │
+│                              ││ taken in by code.a/cage/files                                                        │
+│                              ││   path="src/cmdline.rs"                                                              │
+│                              ││   blob=0xaa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6            │
+│                              ││   size=13880  lang="rust"  state="indexed"                                           │
+│                              ││   projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d62b9b       │
+│                              ││   facts=128                                                                          │
+│                              ││   digest=0x8a5b4ac9aa71ba8e8dbcc80b029c67173fe210798c7c48311fda37ea740afd0e          │
+│                              ││   holds the blob this record was read from                                           │
+│                              ││ bytes                                                                                │
+│                              ││   src/cmdline.rs [1272, 1377) of blob aa35eca0393bf29a                               │
+│                              ││   Enter: magi-code show, if the file still holds them                                │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ $ magi-code show src/cmdline.rs 1272 1377 aa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6           │
+│ src/cmdline.rs:22: bytes 1272..1377 of blob aa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6, veri.. │
+│ pub fn base_cmdline() -> String {                                                                                    │
+│     base_cmdline_from(&read_opt("/proc/cmdline").unwrap_or_default())                                                │
+│ }                                                                                                                    │
+│ - done in 0s                                                                                                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
 ```
 
 What calls a function, and what it calls, is a graph: `code/NAME/calls` holds the tree's calls as edges, from each function to what it calls, and `magi reach` follows them to any depth.
@@ -158,6 +200,68 @@ block_stop: 2 reached, in 1 of 1 graph
 
 Each line is how many calls away a function is, the graph it is in, and its name. `--in` follows calls backwards, to what calls the seed; without it, forwards, to what the seed calls; `--both` both ways. Several seeds are asked at once by naming them all. `--depth N` stops after N calls.
 
+On the dashboard, **Graph** (`8`) lists the graph views. Select one, press `→`, and set **seeds** to the vertices to start from; **direction** and **depth** are `--in` or `--both` and `--depth`.
+
+A graph's whole shape is a question of its own. `magi components` says how many separate parts a graph falls into, following an edge whichever way it points, and the largest of them, each named by its least vertex; `magi degree` names the vertices with the most edges, out, in (`--in`) or both:
+
+```
+$ magi components code/cage/calls -n 3
+1259 vertices, 8337 edges, 4 components
+the largest, 3:
+vertices  least vertex
+    1251  Artifact
+       4  CONTROL
+       2  LVFS_CA
+$ magi degree code/cage/calls --in -n 3
+1259 vertices, 8337 edges, 1032 with an edge in
+the most edges, 3:
+degree  vertex
+   291  format
+   204  map
+   196  new
+```
+
+A vertex is in the graph while an edge names it, and an edge counts once however many records name it. On **Graph**, set **question** to `components` or `degree`:
+
+```tui magi-graph
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ graph views ──────────── 2 ─╮╭─ code.a/cage/calls ──────────────────────────────────────────────────── magi degree ─╮
+│ jobs/graph                   ││   question    ‹ degree ›                                                             │
+│ code.a/cage/calls            ││   seeds       -                                                                      │
+│                              ││   direction   ‹ in ›                                                                 │
+│                              ││   depth       -                                                                      │
+│                              ││ ▌ largest     8                                                                      │
+│                              ││   with        -                                                                      │
+│                              ││   same        -                                                                      │
+│                              ││   components and degree -n: how many of the largest                                  │
+│                              ││                                                                                      │
+│                              ││ $ magi degree code.a/cage/calls --in -n 8                                            │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ $ magi degree code.a/cage/calls --in -n 8                                                                            │
+│ 1259 vertices, 8337 edges, 1032 with an edge in                                                                      │
+│ the most edges, 8:                                                                                                   │
+│ degree  vertex                                                                                                       │
+│    291  format                                                                                                       │
+│    204  map                                                                                                          │
+│    196  new                                                                                                          │
+│    173  join                                                                                                         │
+│    168  Ok                                                                                                           │
+│    161  Some                                                                                                         │
+│    153  iter                                                                                                         │
+│    153  to_string                                                                                                    │
+│ - done in 0s                                                                                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ option · Enter change · a ask · Esc the list · ? help
+```
+
 Two trees are two graphs, and one rule joins them, so calls are followed across both. Reading a tree again by new rules beside the live copy, withdrawing a file, and joining trees are all in [magi-code](../reference/magi-code.md).
 
 ## Reference
@@ -168,6 +272,8 @@ Two trees are two graphs, and one rule joins them, so calls are followed across 
 | `magi retrieve [--text VIEW WORDS] [--vector VIEW FILE] [-n N] [--where F=V] [--current FILES]` | a text view, a vector view or both, ranked together |
 | `magi blob FILE...` | take files in, for records to name passages of |
 | `magi reach VIEW[,VIEW..] SEED... [--in \| --both] [--depth N] [--same VIEW]` | what each seed reaches along graph views |
+| `magi components VIEW [-n N]` | how many separate parts a graph falls into, and the largest |
+| `magi degree VIEW [--in \| --both] [-n N]` | the vertices with the most edges |
 | `magi same NS rule NAME A B BY`, `ask`, `yes`, `no` | join two trees' names, and answer what a rule could not settle |
 | `magi-code index [DIR] [--name NAME] [--rules DIR]` | read a source tree into your store |
 | `magi-code show PATH START END BLOB` | the bytes a fact was read from, if the file still holds them |

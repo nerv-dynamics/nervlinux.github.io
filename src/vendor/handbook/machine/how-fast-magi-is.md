@@ -25,7 +25,7 @@ Four things in MAGI's design are where its speed comes from, and each is a conse
 
 **A change is pushed, not polled.** A program following an answer is sent each change as the batch that made it is kept. It hears sooner than any program asking on a timer, and spends nothing while nothing changes.
 
-**Searches read what they need.** A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, and so does a scan of a stream's columns, with the same answers to the bit. magid measures that size itself, and uses the GPU by default.
+**Searches read what they need.** A text search reads the postings of the words asked, and a search for the nearest vectors scans a compact code of each vector and rescores only the best candidates exactly. Both run on the GPU from the size where that is faster on your machine, and so do a scan of a stream's columns (its groups, the first of them by an aggregate, a join to a small stream) and a question of a whole graph, with the same answers to the bit. magid measures that size itself, and uses the GPU by default.
 
 ## The figures
 
@@ -61,6 +61,28 @@ Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex
 | what one function calls, three calls deep, in the same graph | 0.3 ms |
 | the same, just after 1,000 more calls were added (59,000 functions reached) | 14 ms |
 
+**Questions of many rows, on the GPU.** Measured on 21 December 2026 on the GB10 workstation that
+has the GPU, through axon, every answer checked against the rows before it was timed. A journal of
+1,000,000,000 entries, each a time, a priority, one of 1,000 units, a process, one of 1,000,000
+users and a size, kept as a stream's column runs on disk; the columns a question reads held on the
+GPU after the first question reads them.
+
+| | |
+| --- | --- |
+| the warnings and worse, by unit, with their bytes | 0.16 s |
+| the ten users who logged the most bytes | 0.77 s |
+| every entry's bytes by its unit's team, joined to a table of 900 units | 0.18 s |
+| the first of these questions, its columns copied to the GPU as it asks | 0.9 s |
+
+**Graphs, on the GPU.** The same machine and day, a call graph of 100,000,000 calls between
+10,000,000 functions, held on the GPU:
+
+| | |
+| --- | --- |
+| how many separate clusters it falls into, and the largest | 0.14 s (1.5 s on one core) |
+| everything one function reaches, either way, as far as it goes | 0.17 s (4.4 s on one core) |
+| the functions called from the most places | 2 ms (80 ms on one core) |
+
 **Recovery.** After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).
 
 **A replica** ([A store on two machines](replicas.md)). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a `sync` write until the source hears that its replica has the write on its own disk.
@@ -90,7 +112,7 @@ magid measures by itself, the first time it finds the GPU and whenever the GPU, 
 $ doas /usr/libexec/magid profile
 ```
 
-The line it prints says, for a text search, for each code of a vector search, and for a column scan, the size from which the GPU is used; `never` means the processors are faster at every size it tried. A running magid keeps the profile it has until what it measured on changes.
+The line it prints says, for a text search, for each code of a vector search, for a column scan and for each kind of graph question, the size from which the GPU is used; `never` means the processors are faster at every size it tried. A running magid keeps the profile it has until what it measured on changes.
 
 On a GB10, a scan of 20,000,000 journal entries by unit and priority takes 2 to 4 ms on the GPU and 7 to 12 ms across every processor core; a text search of 2,000,000 lines for a common word takes 6 ms on the GPU and 29 ms on one core (measured 21 December 2026).
 

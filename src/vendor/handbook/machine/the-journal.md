@@ -36,6 +36,50 @@ journald numbers every entry it receives, so the journal also knows where it is 
 
 ## Reading an earlier boot
 
+1. Run `doas magi` and press `3` for **Journal**.
+2. Select an option with `↑` and `↓` and press `enter` to change it: **boot** as `-b` counts boots, **unit**, **priority** (`←` and `→` step through them), **grep**, **since** and **until**. The entries come below, asked again at every change, and the command it ran is the line under the options. **show** set to `boots` lists the boots instead.
+
+```tui magi-journal
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ journal ───────────────────────────────────────────────────────────────────────────────────────────── magi journal ─╮
+│   show         ‹ entries ›                                                                                           │
+│   boot         0                                                                                                     │
+│   unit         -                                                                                                     │
+│ ▌ priority     ‹ warning ›                                                                                           │
+│   identifier   -                                                                                                     │
+│   grep         -                                                                                                     │
+│   since        -                                                                                                     │
+│   until        -                                                                                                     │
+│   lines        200                                                                                                   │
+│   output       ‹ short ›                                                                                             │
+│   file         -                                                                                                     │
+│   -p: this priority or higher                                                                                        │
+│                                                                                                                      │
+│ $ magi journal -b 0 -p warning -n 200                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ $ magi journal -b 0 -p warning -n 200                                                                                │
+│ 2026-12-20T20:53:26.000000Z eva-00 cage[404]: seal of @nerv-3 failed: initrd larger than the ESP has room for        │
+│ 2026-12-20T20:53:29.000000Z eva-00 backup[406]: backup: eva-01 did not answer, retrying in 30 s                      │
+│ - done in 0s                                                                                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ option · Enter change · a ask · Esc the list · ? help
+```
+
+From a script:
+
 ```
 $ doas magi journal --list-boots
 $ doas magi journal -b -1 -p err
@@ -84,7 +128,7 @@ Each row is its time into its boot, the entry it came from, and its fields. A vi
 A failure is often the first sign of a change made a little earlier: a package upgraded, a slot made or promoted, firmware applied. `magi before` takes each row of a view, a failed unit or a crash, and lists beside it what changed on the machine in the hour before it, in the same boot: what cage did to the slots and how the boot was judged ([What happened to each slot](generations.md#what-happened-to-each-slot)), each package a transaction changed ([The record of every transaction](software.md#the-record-of-every-transaction)), and what the firmware was given ([Firmware](firmware.md)).
 
 1. Find the failure: `doas magi facts journal/failed-units`.
-2. Ask what came before it: `doas magi before journal/failed-units --boots 1`.
+2. Ask what came before it: `doas magi before journal/failed-units --boots 1`. On the dashboard, select the view on **Views** (`5`) and press `b`.
 
 What you see is each failure, then each change before it, with how long before:
 

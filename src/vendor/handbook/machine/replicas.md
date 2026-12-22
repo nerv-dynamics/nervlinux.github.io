@@ -39,6 +39,51 @@ This lets uid 1000 on eva-01 follow uid 1000's store on eva-00 for thirty days. 
 
 On the machine that will keep it:
 
+1. Run `magi` and press `ctrl+space`.
+2. Choose **replica add**, type the machine's name as Plexus names it, and press `enter`.
+3. Press `0` for **Replicas**. The new replica is listed, with what it is doing.
+
+```tui magi-replicas
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ replicas ──────────────────────────────────────────────── Enter reads it | ctrl+space: replica add, replica remove ─╮
+│   replica          from                   behind      holds  heard         state                                     │
+│ ● this machine     its own store, which magid serves here                                                            │
+│   eva-00           eva-00                    0 B    7.8 MiB  2 s ago       following                                 │
+│   zgx3             zgx3                      0 B       32 B  never         waiting to connect again: connecting to.. │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ each action runs the magi command; its output is shown here                                                          │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
+```
+
+From a script:
+
 ```
 $ magi replica add eva-00
 keeping a replica eva-00; magi replicas says how it goes
@@ -46,18 +91,20 @@ keeping a replica eva-00; magi replicas says how it goes
 
 The replica starts from your store on eva-00 as it is now, and then follows it as it is written. Your store on eva-00 is not touched by this, and goes on being written as before.
 
-When it worked, `magi replicas` names it, `following`, and its end is the end of its source:
+When it worked, **Replicas** and `magi replicas` name it, `following`, and its end is the end of its source:
 
 ```
 $ magi replicas
 eva-00  from eva-00  following  at 1229e53 of 1229e53 (0 B behind)  291.4 MiB  heard 2 s ago
 ```
 
-`magi replica remove eva-00` stops following and deletes everything the replica held. Root's store, the machine's own, is replicated the same way with `doas magi`, under a grant for uid 0.
+**replica remove** in `ctrl+space`, or `magi replica remove eva-00`, stops following and deletes everything the replica held; the dashboard asks before it does. Root's store, the machine's own, is replicated the same way with `doas magi`, under a grant for uid 0.
 
 ## Reading a replica
 
-Put `--replica NAME` in front of any verb that reads:
+On **Replicas** (`0`), select the replica and press `enter`. Every screen now reads the replica in place of your store, and the top line says `replica eva-00`; every command the dashboard runs is the same command with `--replica eva-00`. Select **this machine** and press `enter` to read your own store again.
+
+From a script, put `--replica NAME` in front of any verb that reads:
 
 ```
 $ magi --replica eva-00 status
@@ -71,7 +118,7 @@ Each answer is the store's as of where the replica has got to, and is the answer
 
 A replica holds a batch only once it is durable on its source. When the replica has written that batch to its own disk, it tells the source, so a write the source answered as `sync` is on the replica's disk a few milliseconds later. [How fast MAGI is](how-fast-magi-is.md) has the measured figures.
 
-`magi replicas` shows, for each replica:
+**Replicas** and `magi replicas` show, for each replica:
 
 - **where it ends** and where its source said it had got to, and how far behind that is;
 - **when the source was last heard from.** A source with nothing new still says so every five seconds, so a replica that has not heard from its source for longer has lost the link.
@@ -107,5 +154,7 @@ On the source, a machine that follows the store may do that and nothing else. It
 | `magi replicas` | every replica you keep here: where it ends, how far behind, when its source was last heard from, and each time it started again |
 | `magi --replica NAME VERB ...` | any reading verb, answered from replica NAME |
 | `plexus grant ID MACHINE UID magi SOURCE TTL`, `plexus revoke ID` | let uid UID on MACHINE follow the store of the same uid on SOURCE, and take it back |
+
+On the dashboard, **Replicas** (`0`) lists them and `enter` reads one; `ctrl+space` has **replica add** and **replica remove**.
 
 The services involved are `magi-door.service`, which carries the connections between machines on TCP 18730 (the firewall opens this port only on the WireGuard interface), and `magid-peer.socket`. Both are enabled when MAGI is installed. A machine with no Plexus membership is not reachable by any other machine, and reaches none.

@@ -199,6 +199,7 @@
 <p>When magid is not running, before it starts, after it stops, or because it is what broke, samples go to disk in <code>/var/lib/magi-health</code> and magid takes them in when it is back. Samples are kept with the time they were taken, so a boot's record does not depend on magid having worked during it.</p>
 <h2 id="which-boots-were-cut-off" class="section-title">Which boots were cut off</h2>
 <pre class="term term__body">$ doas magi-health boots</pre>
+<p>On the MAGI dashboard (<code>doas magi</code>), the same is <strong>health boots</strong> in <code>ctrl+space</code>, and <strong>health before</strong> the next section's.</p>
 <p>Each boot the recorder has samples in, oldest first: its id, whether it <strong>shut down</strong> (the machine reached its shutdown), was <strong>cut off</strong> (the record stops with no shutdown: power lost, a reset, a hang the watchdog ended) or is <strong>running</strong>, how long it ran, its hottest reading and which sensor, the GPU's hottest reading and highest draw, and the time the GPU and the CPUs spent throttled by heat or power.</p>
 <pre class="term term__body">$ doas magi-health boots
 boot       ended         uptime hottest                            gpu    gpu W gpu throttled cpu throttled
