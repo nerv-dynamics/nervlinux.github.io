@@ -52,63 +52,49 @@ nav:   home
   <div class="wrap">
     <div class="figures">
       <div class="figure">
-        <span class="figure__n">10&nbsp;&micro;s</span>
-        <p class="figure__what">
-          latency to a second GB10 machine. No clustering code needed.
-          <a href="/system/#remote-gpu">axon &rarr;</a>
-        </p>
+        <span class="figure__n">7.5&times;</span>
+        <p class="figure__what">SQLite's write speed. <a href="/system/#magi">MAGI &rarr;</a></p>
       </div>
       <div class="figure">
         <span class="figure__n">3&times;</span>
-        <p class="figure__what">
-          faster than other state of the art inference engines.
-          <a href="/system/#s2">S2 &rarr;</a>
-        </p>
+        <p class="figure__what">the inference speed of vLLM. <a href="/system/#s2">S2 &rarr;</a></p>
       </div>
       <div class="figure">
-        <span class="figure__n">100%</span>
-        <p class="figure__what">
-          Vulkan speed without extra buffering on shared memory.
-          <a href="/system/#gpu">axon &rarr;</a>
-        </p>
+        <span class="figure__n">10&nbsp;&micro;s</span>
+        <p class="figure__what">to a GPU in another machine. <a href="/system/#remote-gpu">axon &rarr;</a></p>
+      </div>
+      <div class="figure">
+        <span class="figure__n">2&times;</span>
+        <p class="figure__what">glibc's malloc, 88% fewer heap attacks. <a href="/system/#umalloc">umalloc &rarr;</a></p>
       </div>
       <div class="figure">
         <span class="figure__n">3.6&times;</span>
-        <p class="figure__what">
-          lower CPU energy from scheduler optimization.
-          <a href="/system/#scheduler">Scheduler &rarr;</a>
-        </p>
-      </div>
-      <div class="figure">
-        <span class="figure__n">0 GPL-3</span>
-        <p class="figure__what">
-          packages in the core system. Always the latest NVIDIA driver.
-          <a href="/enterprise/#hardware">Licensing &rarr;</a>
-        </p>
+        <p class="figure__what">less CPU energy for the same work. <a href="/system/#scheduler">Scheduler &rarr;</a></p>
       </div>
     </div>
-
     <div class="figures figures--second">
       <div class="figure">
-        <span class="figure__n">2&times;</span>
-        <p class="figure__what">glibc's malloc speed, with 88% fewer heap attacks. <a href="/system/#umalloc">umalloc &rarr;</a></p>
+        <span class="figure__n">1 VPN</span>
+        <p class="figure__what">punching straight through a locked-down FortiGate. <a href="/system/#plexus">Plexus &rarr;</a></p>
       </div>
       <div class="figure">
         <span class="figure__n">40%</span>
-        <p class="figure__what">smaller base container image than fedora-minimal. <a href="/system/#containers">Containers &rarr;</a></p>
+        <p class="figure__what">smaller container base than Fedora's. <a href="/system/#containers">Containers &rarr;</a></p>
       </div>
       <div class="figure">
-        <span class="figure__n">18&times;</span>
-        <p class="figure__what">faster than vLLM at loading a model. <a href="/system/#s2">S2 &rarr;</a></p>
+        <span class="figure__n">2 layers</span>
+        <p class="figure__what">post-quantum and classical, on every connection. <a href="/system/#crypto">Encryption &rarr;</a></p>
+      </div>
+      <div class="figure">
+        <span class="figure__n">0 GPL-3</span>
+        <p class="figure__what">packages in the core system. <a href="/enterprise/#hardware">Licensing &rarr;</a></p>
       </div>
       <div class="figure">
         <span class="figure__n">0</span>
-        <p class="figure__what">unconfined processes, with SELinux security hardening.</p>
+        <p class="figure__what">unconfined processes. <strong class="kw kw--warn">SELinux</strong> everywhere.</p>
       </div>
-      <div class="figure">
-        <span class="figure__n">96%</span>
-        <p class="figure__what">of device-memory bandwidth without GPUDirect. <a href="/system/#remote-gpu">axon &rarr;</a></p>
-      </div>
+    </div>
+    </div>
     </div>
 
     <div class="split">

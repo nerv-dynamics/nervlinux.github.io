@@ -697,30 +697,56 @@
 </section>
 <section class="section" id="magi">
   <div class="wrap">
-    <h2 class="section-title">MAGI, the machine's own record</h2>
+    <h2 class="section-title">MAGI, a GPU accelerated database built into the OS</h2>
     <div class="prose">
-      <p>Every program keeps its history its own way: a log file, a SQLite database, JSON in a dotfile. <span class="kw kw--tool">SQLite</span> is superb at what it is for, a program's own data in a file it owns. But a file belongs to whoever can write it. It cannot say who wrote a record, or whether one was changed afterwards, and two programs that need to trust the same history have nothing to stand on.</p>
-      <p><span class="kw kw--nerv">MAGI</span> is that history, kept by the machine. One daemon writes every store and nothing else does. When a program connects, the kernel tells it which user and which program it is, never the program itself, and a program may write only the streams it declared. Each user has a store of their own that no one else can read.</p>
-      <p>Records are hash-chained, so a change after the fact shows as a break. A batch is atomic across streams, and after a power cut the store comes back as a whole prefix of what was acknowledged. Packages install the schemas for their streams, and a record that does not match is refused. Views (indexes, filters and joins) are kept current in the same batch as the change and can be watched.</p>
-      <p>Today MAGI keeps <span class="kw kw--nerv">yui</span>'s conversations and <span class="kw kw--nerv">geofront</span>'s record of every change to a repository. Answers already say how far the record reaches and never guess beyond it. What comes next is the reason it exists: facts derived from what was observed by declared rules, and a record that replicates so a fleet answers as one.</p>
-      <p>Measured on a GB10, beside the stores a program would use instead. A dash means the store has no way to answer.</p>
+      <p><span class="kw kw--nerv">MAGI</span> is the machine's own record. One daemon writes it, the kernel says which program wrote each record, and records are hash-chained, so a change after the fact shows. Questions you declare are answered on the GPU, kept current as lines arrive, and say how far the record reaches.</p>
     </div>
-    <div class="table-scroll">
-      <table class="data">
-        <thead><tr><th scope="col">What you want</th><th scope="col">MAGI</th><th scope="col">SQLite</th><th scope="col">RocksDB</th><th scope="col">LMDB</th></tr></thead>
-        <tbody>
-          <tr><td>64 programs saving durably at once, commits a second</td><td><strong>95,191</strong>, p99 2.2&nbsp;ms</td><td>28,400, p99 8.8&nbsp;ms</td><td>47,772, p99 3.0&nbsp;ms</td><td>9,434, p99 14.6&nbsp;ms</td></tr>
-          <tr><td>64 programs saving chat turns durably, turns a second</td><td><strong>75,905</strong></td><td>35,390</td><td>44,638</td><td>9,235</td></tr>
-          <tr><td>Saving records while 3 answers are kept current, per record</td><td><strong>2.50&nbsp;&micro;s</strong></td><td>4.92&nbsp;&micro;s</td><td>2.70&nbsp;&micro;s</td><td>3.77&nbsp;&micro;s</td></tr>
-          <tr><td>Another program sees a change, a journal at 20,000 entries a second with 2M behind it</td><td><strong>0.34&nbsp;ms</strong>, p99 0.72</td><td>0.56&nbsp;ms, p99 1.09</td><td>0.56&nbsp;ms, p99 1.08</td><td>0.55&nbsp;ms, p99 1.07</td></tr>
-          <tr><td>The eight best of 2M log lines for a common word</td><td><strong>27.7&nbsp;ms</strong></td><td>819&nbsp;ms</td><td>&mdash;</td><td>&mdash;</td></tr>
-          <tr><td>The same for a rare word</td><td><strong>0.030&nbsp;ms</strong></td><td>0.129&nbsp;ms</td><td>&mdash;</td><td>&mdash;</td></tr>
-          <tr><td>Nearest 10 of 1M vectors, 384 dimensions, exact</td><td><strong>15.2&nbsp;ms</strong>, 1.2&nbsp;ms on the GPU</td><td>611&nbsp;ms</td><td>892&nbsp;ms</td><td>215&nbsp;ms</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="prose">
-      <p>And four things none of the others do. MAGI says where an answer is complete. It tells another program the moment an answer changes. It knows which program wrote every record, because the kernel says so, not the program. And it keeps an answer current from a declared question, with no code; on SQLite that takes triggers written by hand, and on RocksDB and LMDB the program does it all itself.</p>
+    <div class="bars" role="list" aria-label="MAGI beside DuckDB, SQLite, RocksDB and LMDB; shorter is faster">
+      <figure class="bars__panel" role="listitem">
+        <figcaption><span class="bars__q">Clusters in a 2M-call graph <span class="bars__unit">(ms)</span></span></figcaption>
+        <div class="bars__row bars__row--magi" title="MAGI: 0.33 ms"><span class="bars__name">MAGI</span><span class="bars__track"><span class="bars__bar" style="width:0.40%"></span></span><span class="bars__val">0.33</span></div>
+        <div class="bars__row" title="LMDB: 341 ms"><span class="bars__name">LMDB</span><span class="bars__track"><span class="bars__bar" style="width:53.10%"></span></span><span class="bars__val">341</span></div>
+        <div class="bars__row" title="DuckDB: 477 ms"><span class="bars__name">DuckDB</span><span class="bars__track"><span class="bars__bar" style="width:74.28%"></span></span><span class="bars__val">477</span></div>
+        <div class="bars__row" title="RocksDB: 494 ms"><span class="bars__name">RocksDB</span><span class="bars__track"><span class="bars__bar" style="width:76.92%"></span></span><span class="bars__val">494</span></div>
+        <div class="bars__row bars__row--cut" title="SQLite: 20,987 ms"><span class="bars__name">SQLite</span><span class="bars__track"><span class="bars__bar" style="width:100.00%"></span></span><span class="bars__val">20,987</span></div>
+      </figure>
+      <figure class="bars__panel" role="listitem">
+        <figcaption><span class="bars__q">Best 8 matches for a common word, 2M log lines <span class="bars__unit">(ms)</span></span></figcaption>
+        <div class="bars__row bars__row--magi" title="MAGI: 6.4 ms"><span class="bars__name">MAGI</span><span class="bars__track"><span class="bars__bar" style="width:0.78%"></span></span><span class="bars__val">6.4</span></div>
+        <div class="bars__row" title="SQLite: 817 ms"><span class="bars__name">SQLite</span><span class="bars__track"><span class="bars__bar" style="width:100.00%"></span></span><span class="bars__val">817</span></div>
+      </figure>
+      <figure class="bars__panel" role="listitem">
+        <figcaption><span class="bars__q">10 nearest of a million vectors <span class="bars__unit">(ms)</span></span></figcaption>
+        <div class="bars__row bars__row--magi" title="MAGI: 1.8 ms"><span class="bars__name">MAGI</span><span class="bars__track"><span class="bars__bar" style="width:0.40%"></span></span><span class="bars__val">1.8</span></div>
+        <div class="bars__row" title="LMDB: 201 ms"><span class="bars__name">LMDB</span><span class="bars__track"><span class="bars__bar" style="width:22.56%"></span></span><span class="bars__val">201</span></div>
+        <div class="bars__row" title="SQLite: 506 ms"><span class="bars__name">SQLite</span><span class="bars__track"><span class="bars__bar" style="width:56.79%"></span></span><span class="bars__val">506</span></div>
+        <div class="bars__row" title="RocksDB: 891 ms"><span class="bars__name">RocksDB</span><span class="bars__track"><span class="bars__bar" style="width:100.00%"></span></span><span class="bars__val">891</span></div>
+      </figure>
+      <figure class="bars__panel" role="listitem">
+        <figcaption><span class="bars__q">The updated count, after the line that changes it <span class="bars__unit">(ms)</span></span></figcaption>
+        <div class="bars__row bars__row--magi" title="MAGI: 0.36 ms"><span class="bars__name">MAGI</span><span class="bars__track"><span class="bars__bar" style="width:2.16%"></span></span><span class="bars__val">0.36</span></div>
+        <div class="bars__row" title="DuckDB: 12.8 ms"><span class="bars__name">DuckDB</span><span class="bars__track"><span class="bars__bar" style="width:76.92%"></span></span><span class="bars__val">12.8</span></div>
+        <div class="bars__row bars__row--cut" title="SQLite: 5,307 ms"><span class="bars__name">SQLite</span><span class="bars__track"><span class="bars__bar" style="width:100.00%"></span></span><span class="bars__val">5,307</span></div>
+      </figure>
+      <figure class="bars__panel" role="listitem">
+        <figcaption><span class="bars__q">A billion log lines, joined to their teams <span class="bars__unit">(ms)</span></span></figcaption>
+        <div class="bars__row bars__row--magi" title="MAGI: 74 ms"><span class="bars__name">MAGI</span><span class="bars__track"><span class="bars__bar" style="width:12.48%"></span></span><span class="bars__val">74</span></div>
+        <div class="bars__row" title="DuckDB: 593 ms"><span class="bars__name">DuckDB</span><span class="bars__track"><span class="bars__bar" style="width:100.00%"></span></span><span class="bars__val">593</span></div>
+      </figure>
+      <figure class="bars__panel" role="listitem">
+        <figcaption><span class="bars__q">64 programs saving 100,000 records durably <span class="bars__unit">(s)</span></span></figcaption>
+        <div class="bars__row bars__row--magi" title="MAGI: 2.1 s"><span class="bars__name">MAGI</span><span class="bars__track"><span class="bars__bar" style="width:13.38%"></span></span><span class="bars__val">2.1</span></div>
+        <div class="bars__row" title="RocksDB: 3.7 s"><span class="bars__name">RocksDB</span><span class="bars__track"><span class="bars__bar" style="width:23.23%"></span></span><span class="bars__val">3.7</span></div>
+        <div class="bars__row" title="LMDB: 9.9 s"><span class="bars__name">LMDB</span><span class="bars__track"><span class="bars__bar" style="width:61.88%"></span></span><span class="bars__val">9.9</span></div>
+        <div class="bars__row" title="SQLite: 16 s"><span class="bars__name">SQLite</span><span class="bars__track"><span class="bars__bar" style="width:100.00%"></span></span><span class="bars__val">16</span></div>
+      </figure>
+      <figure class="bars__panel" role="listitem">
+        <figcaption><span class="bars__q">Another program sees a change <span class="bars__unit">(&micro;s)</span></span></figcaption>
+        <div class="bars__row bars__row--magi" title="MAGI: 139 &micro;s"><span class="bars__name">MAGI</span><span class="bars__track"><span class="bars__bar" style="width:21.96%"></span></span><span class="bars__val">139</span></div>
+        <div class="bars__row" title="RocksDB: 565 &micro;s"><span class="bars__name">RocksDB</span><span class="bars__track"><span class="bars__bar" style="width:89.26%"></span></span><span class="bars__val">565</span></div>
+        <div class="bars__row" title="LMDB: 602 &micro;s"><span class="bars__name">LMDB</span><span class="bars__track"><span class="bars__bar" style="width:95.10%"></span></span><span class="bars__val">602</span></div>
+        <div class="bars__row" title="SQLite: 633 &micro;s"><span class="bars__name">SQLite</span><span class="bars__track"><span class="bars__bar" style="width:100.00%"></span></span><span class="bars__val">633</span></div>
+      </figure>
     </div>
     <figure class="tui">
       <div class="term term--tui">

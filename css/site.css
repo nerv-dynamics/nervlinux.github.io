@@ -61,6 +61,7 @@ img { max-width: 100%; height: auto; display: block; }
 .kw--tool { color: var(--accent-cyan); }
 .kw--nerv { color: var(--brand); }
 .kw--nvidia { color: var(--accent-green); }
+.kw--warn { color: var(--accent-yellow); font-weight: 700; }
 
 .section { padding-block: var(--s-10); }
 .section--subtle { background: var(--bg-subtle); }
@@ -434,6 +435,12 @@ table.data tbody tr:hover { background: var(--bg-subtle); }
 .section--subtle table.data tbody tr:hover { background: var(--bg); }
 table.data td code { font-size: var(--t-xs); background: var(--bg-sunken); padding: 2px 6px; }
 .col-classic { color: var(--text-tertiary); }
+table.data--bench td:not(:first-child), table.data--bench th:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.data--bench td:first-child { min-width: 18rem; }
+table.data--bench td:nth-child(2), table.data--bench td:nth-child(3) { color: var(--text); }
+table.data--bench td { color: var(--text-secondary); }
+table.data sup { font-size: .7em; color: var(--text-tertiary); margin-left: 1px; }
+.table-note { margin-top: calc(-1 * var(--s-3)); font-family: var(--font-mono); font-size: var(--t-xs); line-height: 1.6; color: var(--text-tertiary); max-width: none; }
 .col-nerv { color: var(--accent-green); font-weight: 600; }
 
 /* --- Benchmark small multiples ------------------------------------------- */
@@ -871,3 +878,26 @@ pre, .table-scroll, .diagram { scrollbar-color: var(--border-strong) transparent
 .jump ~ section[id], .jump ~ section [id] { scroll-margin-top: calc(56px + 44px); }
 /* A merged section's first part needs no rule above it: the section title is. */
 .sub-title--first { margin-top: var(--s-5); padding-top: 0; border-top: 0; }
+
+@media (max-width: 760px) {
+  table.data--bench td:not(:first-child) { text-align: left; white-space: normal; }
+  table.data--bench td:first-child { min-width: 0; }
+}
+
+/* --- Bar panels: one question each, every store's time on its own scale --- */
+.bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--s-6) var(--s-8); margin-block: var(--s-6); }
+.bars__panel { margin: 0; }
+.bars__panel figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); margin-bottom: var(--s-2); font-size: var(--t-sm); color: var(--text); }
+.bars__unit { color: var(--text-tertiary); }
+.bars__x { font-family: var(--font-mono); font-size: var(--t-lg); font-weight: 600; color: var(--brand); white-space: nowrap; }
+.bars__row { display: grid; grid-template-columns: 5.5rem 1fr 4.5rem; align-items: center; gap: var(--s-3); padding: 3px 0; font-family: var(--font-mono); font-size: var(--t-xs); color: var(--text-secondary); }
+.bars__track { height: 10px; }
+.bars__bar { display: block; height: 100%; min-width: 2px; background: var(--border-strong); border-radius: 0 4px 4px 0; }
+.bars__row--magi { color: var(--text); font-weight: 600; }
+.bars__row--magi .bars__bar { background: var(--brand); }
+.bars__val { text-align: right; font-variant-numeric: tabular-nums; }
+.bars__row:hover { color: var(--text); }
+.bars__note { margin: var(--s-1) 0 0; font-size: var(--t-xs); color: var(--text-tertiary); }
+.bars__vs { font-size: var(--t-xs); font-weight: 400; color: var(--text-tertiary); }
+.bars__row--cut .bars__bar { background: linear-gradient(90deg, var(--border-strong) 0 calc(100% - 14px), transparent calc(100% - 14px) calc(100% - 10px), var(--border-strong) calc(100% - 10px)); }
+@media (max-width: 760px) { .bars { grid-template-columns: 1fr; } }
