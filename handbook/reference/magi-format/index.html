@@ -372,10 +372,13 @@
 <tr>
 <td><code>1 &lt;&lt; 7</code></td><td>incompatible</td><td>DELTAS</td><td>the checkpoint is a base (<code>checkpoint</code>, carrying its number) and a chain of deltas after it (<code>checkpoint-&lt;number&gt;</code>)</td>
 </tr>
+<tr>
+<td><code>1 &lt;&lt; 10</code></td><td>incompatible</td><td>OPEN_WINDOWS</td><td>the store declares a count over history (plan 8), whose table holds a row with <code>open</code> for each window not yet decided</td>
+</tr>
 </tbody>
 </table>
 </div>
-<p>A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS, RETIRES and GRAPHS when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. A writer that opens a store already declaring a graph view sets GRAPHS as it opens it. It sets DELTAS in the first checkpoint a MAGI of this release writes, which is a base, and keeps the chain from then on. It sets PREFIX in the first checkpoint whose root names a run with prefix-compressed leaves, which a MAGI of this release writes at its first flush; the segments begun after carry it too. A store keeps reading runs of either layout, and a run of one may merge into a run of the other. No other bit is defined; a store that uses no feature has four zero bytes.</p>
+<p>A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS, RETIRES, GRAPHS and OPEN_WINDOWS when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. A writer that opens a store already declaring a graph view sets GRAPHS as it opens it, and one that opens a store already declaring a count sets OPEN_WINDOWS. It sets DELTAS in the first checkpoint a MAGI of this release writes, which is a base, and keeps the chain from then on. It sets PREFIX in the first checkpoint whose root names a run with prefix-compressed leaves, which a MAGI of this release writes at its first flush; the segments begun after carry it too. A store keeps reading runs of either layout, and a run of one may merge into a run of the other. No other bit is defined; a store that uses no feature has four zero bytes.</p>
 <p><strong>A store from before the freeze.</strong> A segment that begins <code>ENGRAM\0\0</code>, or a checkpoint that begins <code>ENGRAMCK</code>, belongs to a store written before format 1. A reader refuses it by name, giving the revision it holds at bytes 12..16, and does not treat it as damage. The way across is <code>magi export</code> with the MAGI that wrote the store and <code>magi import</code> with a MAGI of format 1 (<a href="/handbook/reference/magi-contract/#updates-and-rollbacks">What MAGI promises</a>).</p>
 <h2 id="log-segments" class="section-title">Log segments</h2>
 <p>A segment opens with a 128-byte header:</p>
@@ -1063,7 +1066,7 @@ x = rotl(h, 29) ^ (h &gt;&gt; 17)
 <td>antijoin</td><td>the left's time and identity</td><td>the left's kept fields under their own ids</td>
 </tr>
 <tr>
-<td>count</td><td>the window's start time, then the <code>by</code> fields' values as a key</td><td>field <code>n + 1</code>, <code>count</code> (<code>u64</code>), and field <code>n + 2</code>, <code>trust</code> (<code>u8</code>: the least trusted class counted), for <code>n</code> by fields; the by fields are numbered 1 to <code>n</code> and are read from the key</td>
+<td>count</td><td>the window's start time, then the <code>by</code> fields' values as a key</td><td>field <code>n + 1</code>, <code>count</code> (<code>u64</code>), and field <code>n + 2</code>, <code>trust</code> (<code>u8</code>: the least trusted class counted), for <code>n</code> by fields; the by fields are numbered 1 to <code>n</code> and are read from the key. With OPEN_WINDOWS, a window not yet decided also has a row: the same fields with the records counted so far, then field <code>n + 3</code>, <code>open</code> (<code>bool</code>, true). Once the window is decided complete its row is the count without <code>open</code>; decided a hole, the row is removed.</td>
 </tr>
 </tbody>
 </table>

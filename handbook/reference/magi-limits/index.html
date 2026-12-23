@@ -291,7 +291,7 @@
 <td>an answer too large for one message</td><td>refused, never cut short.</td>
 </tr>
 <tr>
-<td>a watcher</td><td>is cut off once 8 MiB of changes wait unread for it. A store holds at most 128 MiB of the views watches started from for watchers that have not read them; a watch past that is refused.</td>
+<td>a watcher</td><td>is cut off once 8 MiB of changes wait unread for it. A view of any size can be watched.</td>
 </tr>
 <tr>
 <td>a watch going on from where it was</td><td>possible while MAGI holds every change to the view since: the last 1 MiB of changes and at most 4,096 of them, kept while the store stays open and for a minute after the view's last watcher goes. Past that it starts again from the view as it stands.</td>

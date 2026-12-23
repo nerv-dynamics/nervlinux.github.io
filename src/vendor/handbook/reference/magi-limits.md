@@ -50,7 +50,7 @@ The sizes, counts and rates MAGI holds to, and everything it refuses, with what 
 | a column scan | at most 16 columns to group by, 64 aggregates, 2²⁰ groups, and conditions nested 64 deep. Floats are not summed. |
 | following a graph | at most 4,096 seeds and 2²⁰ rows answered; across islands, at most 64 graphs at once, joined by a resolution of at most 16 streams. |
 | an answer too large for one message | refused, never cut short. |
-| a watcher | is cut off once 8 MiB of changes wait unread for it. A store holds at most 128 MiB of the views watches started from for watchers that have not read them; a watch past that is refused. |
+| a watcher | is cut off once 8 MiB of changes wait unread for it. A view of any size can be watched. |
 | a watch going on from where it was | possible while MAGI holds every change to the view since: the last 1 MiB of changes and at most 4,096 of them, kept while the store stays open and for a minute after the view's last watcher goes. Past that it starts again from the view as it stands. |
 | streams bound | a program's connection binds at most 65,536 streams to append to in blocks; the client library does it for you. |
 | a backup | read 8 MiB at a time, at most 2²⁰ files. |

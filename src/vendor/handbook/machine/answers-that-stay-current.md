@@ -44,6 +44,8 @@ Over a history stream, whose records arrive in order, every row keyed by its tim
 | `hanti L R L=R,.. WITHIN KEEP` | each record of L that no record of R matched within the span: a failure that nothing restarted within 100 ms |
 | `hcount S BY PER [where COND..]` | how many records there were for each value of the BY fields, in each window of PER |
 
+A count's window is known only once it is over, so while one is still open the count holds its running figure instead: how many records of the window have arrived so far, with `open=true`. The figure is exact for what has arrived, and changes as each batch adds to it. When the window is decided, the same row becomes the window's count, without `open`; if the window turns out to have a hole, the figure is taken away. A program watching a count therefore sees a new record within about a millisecond, not when its window ends. A view over a count is only ever given decided counts.
+
 `WITHIN` and `PER` are durations, `500ms`, `5s`, `2m`. A view may read another view, so a count of the failures a filter keeps is one view over the other. A text view, a vector view and a graph view are views too, which [Finding things](finding-things.md) covers.
 
 ## Declaring a view
@@ -198,7 +200,7 @@ From a script: `magi region STREAM`.
 
 systemd starts a unit when a socket is connected to, a path appears, a device is plugged in or a time comes. MAGI adds what a store knows: a view that holds a row is a file, and a path unit starts a unit on it. The unit says which fact it starts on; nothing that writes the store can name a unit, and nothing polls.
 
-- **While a view holds at least one row,** `/run/magi/views/STORE/VIEW` exists, with each `/` in the view's name written `:`. `STORE` is your uid, or `system` for root's store.
+- **While a view holds at least one row,** `/run/magi/views/STORE/VIEW` exists, with each `/` in the view's name written `:`. `STORE` is your uid, or `system` for root's store. A count's running figure is a row, so a count's file appears with the first record of a window.
 - **It appears once the change is kept:** a batch written `group` or `sync` once it is on the disk, a `lazy` one once it is visible, and before the program that wrote it is answered. It goes when the view is empty again.
 - **Your directory is yours.** Only you and root can read it, and only magid writes it.
 - **From boot.** magid opens every store as the machine starts, so a fact that was true before a reboot starts its unit again.
@@ -223,7 +225,7 @@ WantedBy=default.target
 
 ## A program told when an answer changes
 
-A program of yours does not poll a view either. It watches it through magid's client, and is sent each row that came or went, as the batch that moved it is kept, in the order the batches were kept. The dashboard, the path units above, and yui's conversations all follow their answers this way.
+A program of yours does not poll a view either. It watches it through magid's client: it is sent every row the view holds, then each row that came, changed or went, as the batch that moved it is kept, in the order the batches were kept. A view of any size can be watched; the rows it starts with are exactly the view as it stood when the watch began, and every change after them is sent once. The dashboard, the path units above, and yui's conversations all follow their answers this way.
 
 ## A question asked once
 
