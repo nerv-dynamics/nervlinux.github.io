@@ -159,7 +159,7 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
-<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
@@ -218,7 +218,7 @@
 <li><a href="/handbook/machine/health/">The machine&#x27;s health</a><p>The machine&#x27;s temperatures, clocks, power and device health, recorded for every boot in MAGI: which boots ended because the machine was cut off rather than shut down, what it was doing in its last minutes, how hot each boot ran and how long anything was held down by heat, and the warning it gives before it gets there.</p></li>
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a><p>What the machine&#x27;s record does, measured: how many durable writes it takes from many programs at once, how soon a program hears that an answer changed, what keeping answers current costs a write, and how quickly it finds records by their words, by a vector and by what they connect to. Every figure here is stated with the machine, the size and the durability it was measured at, and this chapter shows how to measure the first ones on your own machine.</p></li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a><p>How a program of yours, or a script, keeps its record in MAGI instead of a file of its own: declaring the shape of its records, declaring the streams it writes, writing them, and choosing how durable each write is before it is answered. What it gets for that is a record only it can write, kept whole across a crash, readable by any program you allow, and ready for questions that stay answered.</p></li>
-<li><a href="/handbook/machine/replicas/">A store on two machines</a><p>Keeping a replica of your MAGI store on another of your machines: what is written on one machine can be read on the other, and is answered there as it would be at its source. The replica gives back what its source gives back, and says how current it is. Another machine may follow a store only while your organisation&#x27;s Plexus grants it.</p></li>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a><p>Keeping a backup of your MAGI store on another of your machines, and bringing your store back from it. The backup follows your store as it is written, says how current it is and where it has gaps, and gives your store back checked whole: every record against its chain, and every signature against a key only your machine holds. Another machine may keep your backup only while your organisation&#x27;s Plexus grants it.</p></li>
 <li><a href="/handbook/reference/casper/">Casper</a><p>Casper is the part of MAGI that asks a model: it reads your documents and proposes what they state, in words you declare, about things your machine already records. Everything else in MAGI works without it, and removing it changes nothing else. This page is how to use it; What the machine remembers is where MAGI starts.</p></li>
 </ol>
       </div>

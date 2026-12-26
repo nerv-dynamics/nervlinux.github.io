@@ -46,7 +46,7 @@ Over a history stream, whose records arrive in order, every row keyed by its tim
 
 A count's window is known only once it is over, so while one is still open the count holds its running figure instead: how many records of the window have arrived so far, with `open=true`. The figure is exact for what has arrived, and changes as each batch adds to it. When the window is decided, the same row becomes the window's count, without `open`; if the window turns out to have a hole, the figure is taken away. A program watching a count therefore sees a new record within about a millisecond, not when its window ends. A view over a count is only ever given decided counts.
 
-`WITHIN` and `PER` are durations, `500ms`, `5s`, `2m`. A view may read another view, so a count of the failures a filter keeps is one view over the other. A text view, a vector view and a graph view are views too, which [Finding things](finding-things.md) covers.
+`WITHIN` and `PER` are durations, `500ms`, `5s`, `2m`. A view may read another view, so a count of the failures a filter keeps is one view over the other. A text view, a vector view, a graph view and a fixpoint kept over a graph are views too, which [Finding things](finding-things.md) covers.
 
 ## Declaring a view
 

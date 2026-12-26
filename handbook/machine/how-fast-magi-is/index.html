@@ -167,7 +167,7 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
-<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
@@ -240,7 +240,10 @@
 <td>the same for a rare word</td><td>0.03 ms</td>
 </tr>
 <tr>
-<td>taking a line in, its words indexed when first searched</td><td>1.2 µs a line</td>
+<td>taking a line in, its words indexed as it arrives</td><td>2.6 µs a line (measured on 22 December 2026 on the GPU workstation, btrfs on LUKS)</td>
+</tr>
+<tr>
+<td>the best 8 of 2,000,000 lines for a common word, the first search after magid starts again</td><td>47 ms (the same machine and day)</td>
 </tr>
 <tr>
 <td>the 10 nearest of 1,000,000 vectors of 384 dimensions, exactly, one core</td><td>15 ms</td>
@@ -299,7 +302,7 @@
 </table>
 </div>
 <p><strong>Recovery.</strong> After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).</p>
-<p><strong>A replica</strong> (<a href="/handbook/machine/replicas/">A store on two machines</a>). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a <code>sync</code> write until the source hears that its replica has the write on its own disk.</p>
+<p><strong>A backup on another machine</strong> (<a href="/handbook/machine/replicas/">Backing up to another machine</a>). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a <code>sync</code> write until the source hears that its replica has the write on its own disk.</p>
 <div class="table-scroll">
 <table class="data">
 <tbody>
@@ -311,6 +314,25 @@
 </tr>
 <tr>
 <td>97 MiB written while the replica was stopped</td><td>held 0.74 s after it started again</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Between two GB10 workstations, measured on 23 December 2026, with the backup kept on the second machine and the two connected over the local network through an encrypted pipe:</p>
+<div class="table-scroll">
+<table class="data">
+<tbody>
+<tr>
+<td>one 200-byte record at a time, each written <code>sync</code></td><td>5.5 ms at the median, 9.4 ms p99</td>
+</tr>
+<tr>
+<td>1,000,000 records of 200 bytes, written as fast as the source takes them</td><td>held by the backup 3.9 s after the first, 49 MiB/s</td>
+</tr>
+<tr>
+<td>97 MiB written while the backup was stopped</td><td>held 3.6 s after it started again, 27 MiB/s</td>
+</tr>
+<tr>
+<td>a store of 290 MiB and 1,500,000 records restored from the backup, checked whole</td><td>9.3 to 10.7 s</td>
 </tr>
 </tbody>
 </table>

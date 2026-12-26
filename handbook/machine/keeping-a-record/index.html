@@ -163,6 +163,7 @@
 <li><a href="#why-it-works-this-way">Why it works this way</a></li>
 <li><a href="#declaring-a-type">Declaring a type</a></li>
 <li><a href="#declaring-a-stream">Declaring a stream</a></li>
+<li><a href="#signing-a-stream">Signing a stream</a></li>
 <li><a href="#writing-a-state-stream">Writing a state stream</a></li>
 <li><a href="#writing-a-history">Writing a history</a></li>
 <li><a href="#choosing-how-durable-a-write-is">Choosing how durable a write is</a></li>
@@ -170,7 +171,7 @@
 <li><a href="#reference">Reference</a></li>
 </ol>
 </li>
-<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
@@ -232,7 +233,7 @@ declared jobs/tasks as stream 1, written by magi (uid 1000)</pre>
 <td><code>--trust</code></td><td>where the records come from: <code>native</code> (the program they describe wrote them), <code>upstream</code> (another program's own structured output), <code>parsed</code> (a reading of text), <code>inferred</code> (a model's proposal)</td>
 </tr>
 <tr>
-<td><code>--signing</code></td><td><code>unsigned</code>: the chain proves order and integrity</td>
+<td><code>--signing</code></td><td><code>unsigned</code>: the chain proves order and integrity. <code>signed</code>: it also proves who wrote it (<a href="#signing-a-stream">Signing a stream</a>)</td>
 </tr>
 <tr>
 <td><code>--retention</code></td><td>the most bytes it keeps, and for a history <code>:RECORDS</code> the most records. A history drops its oldest records to stay under it; a state stream refuses a change past it</td>
@@ -254,6 +255,20 @@ declared jobs/tasks as stream 1, written by magi (uid 1000)</pre>
 </div>
 <p>Declaring the same stream again, exactly, changes nothing, so a script can declare its streams every time it starts. Declaring it differently is refused. A view is declared the same way with <code>--plan</code>, which <a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a> covers.</p>
 <p>When it worked, the stream is in <code>magi status</code>, and on the dashboard's <strong>Overview</strong>.</p>
+<h2 id="signing-a-stream" class="section-title">Signing a stream</h2>
+<p>A stream's chain proves that its records are whole and in order. Declared <code>--signing signed</code>, it also proves that they were written here: magid makes the stream a key of its own, and signs the stream's latest record with it as the store goes along and whenever the store closes. Each signature is three signatures made together, by Ed25519, ML-DSA-87 and SLH-DSA, so forging one means breaking three unrelated kinds of mathematics at once.</p>
+<pre class="term term__body">$ magi declare jobs/runs --kind history --schema magi.job \
+    --trust native --signing signed --retention 64M \
+    --consumer jobs --idempotency none --durability group --witness engine
+declared jobs/runs as stream 2, written by magi (uid 1000)</pre>
+<p>The key is kept beside the store, never in it, so a backup or any copy of the store carries the signatures and not the key, and a restore checks them against the key your machine holds (<a href="/handbook/machine/replicas/#restoring-your-store">Backing up to another machine</a>). A copy can be read and checked anywhere, and the stream can be continued only on the machine that holds its key: writing a signed stream elsewhere is refused, <code>its key is not on this machine</code>. Declaring the stream again with <code>--signing signed</code> keeps the key it has.</p>
+<p>When it worked, <code>engram verify</code> on the store, or on any backup of it, checks every signature against the chain and names how far each signed stream is signed:</p>
+<pre class="term term__body">$ doas engram verify /var/lib/magi/stores/1000
+ok: 2 streams, 300000 records (0 redacted), 1 segments, 0 history files
+log: 16 batches to offset 10308878, commit dbea2506ddb8c4d5928c48424e5d19f00293ff1b7d49c688ddd6c48c187ce2d5
+signed: 2 heads checked against the chain and their keys
+  proof/signed: signed through record 150000</pre>
+<p>The records written since the last signature are covered by the chain until the next one.</p>
 <h2 id="writing-a-state-stream" class="section-title">Writing a state stream</h2>
 <p>A state stream holds keys and their current values. With a type, <code>magi put</code> takes the record's fields:</p>
 <pre class="term term__body">$ magi put jobs/tasks name=backup state=due owner=ops
@@ -325,7 +340,7 @@ backup/runs: nothing new (batch 26, durable, 1 duplicate)</pre>
 <td><code>magi schema [TYPE]</code>, <code>magi schema --installed</code></td><td>the types a store holds, or the ones packages installed</td>
 </tr>
 <tr>
-<td><code>magi declare NAME --kind K --schema S --trust T --signing unsigned --retention SIZE[:N] --consumer WHO --idempotency I --durability D --witness W [--plan P]</code></td><td>declare a stream or a view</td>
+<td>`magi declare NAME --kind K --schema S --trust T --signing unsigned\</td><td>signed --retention SIZE[:N] --consumer WHO --idempotency I --durability D --witness W [--plan P]`</td><td>declare a stream or a view</td>
 </tr>
 <tr>
 <td><code>magi put STREAM FIELD=VALUE... [--expect V] [--durability D]</code></td><td>set a typed state stream's record</td>
@@ -347,7 +362,7 @@ backup/runs: nothing new (batch 26, durable, 1 duplicate)</pre>
 </div>
 <p>Every limit a declaration and a write are held to is in <a href="/handbook/reference/magi-limits/">MAGI's limits</a>; what an answer promises is in <a href="/handbook/reference/magi-contract/">What MAGI promises</a>. <code>magi --help</code> lists every command and flag.</p>
       </div>
-      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/how-fast-magi-is/"><span>Previous</span>How fast MAGI is</a><a class="hb-pager__next" href="/handbook/machine/replicas/"><span>Next</span>A store on two machines</a></nav>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/how-fast-magi-is/"><span>Previous</span>How fast MAGI is</a><a class="hb-pager__next" href="/handbook/machine/replicas/"><span>Next</span>Backing up to another machine</a></nav>
     </div>
   </div>
 </section>

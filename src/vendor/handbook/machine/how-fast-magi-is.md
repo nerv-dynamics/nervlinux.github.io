@@ -53,7 +53,8 @@ Measured on 17 December 2026 on a GB10 workstation: 10 Cortex-X925 and 10 Cortex
 | --- | --- |
 | the best 8 of 2,000,000 lines for a common word | 28 ms |
 | the same for a rare word | 0.03 ms |
-| taking a line in, its words indexed when first searched | 1.2 µs a line |
+| taking a line in, its words indexed as it arrives | 2.6 µs a line (measured on 22 December 2026 on the GPU workstation, btrfs on LUKS) |
+| the best 8 of 2,000,000 lines for a common word, the first search after magid starts again | 47 ms (the same machine and day) |
 | the 10 nearest of 1,000,000 vectors of 384 dimensions, exactly, one core | 15 ms |
 | the same on the GPU | 1.2 ms (NVFP4 codes), 1.8 ms (int8) |
 | the 10 nearest of 1,000,000 vectors of 1,024 dimensions, on the GPU | 2.5 ms (NVFP4), 4.1 ms (int8) |
@@ -85,13 +86,22 @@ GPU after the first question reads them.
 
 **Recovery.** After the process is killed outright, a store of 1,000,000 to 2,000,000 records answers again in 25 to 35 ms, with every write it had answered as durable (measured 23 November 2026, the same kind of machine).
 
-**A replica** ([A store on two machines](replicas.md)). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a `sync` write until the source hears that its replica has the write on its own disk.
+**A backup on another machine** ([Backing up to another machine](replicas.md)). Measured on 21 December 2026 on a GB10 workstation, with btrfs on LUKS on NVMe, and source and replica on the same machine. The figure for a write is the time from the source answering a `sync` write until the source hears that its replica has the write on its own disk.
 
 | | |
 | --- | --- |
 | one 200-byte record at a time, each written `sync` | 0.75 ms at the median, 1.4 ms p99 |
 | 1,000,000 records of 200 bytes, written as fast as the source takes them | held by the replica 1.8 s after the first, 109 MiB/s |
 | 97 MiB written while the replica was stopped | held 0.74 s after it started again |
+
+Between two GB10 workstations, measured on 23 December 2026, with the backup kept on the second machine and the two connected over the local network through an encrypted pipe:
+
+| | |
+| --- | --- |
+| one 200-byte record at a time, each written `sync` | 5.5 ms at the median, 9.4 ms p99 |
+| 1,000,000 records of 200 bytes, written as fast as the source takes them | held by the backup 3.9 s after the first, 49 MiB/s |
+| 97 MiB written while the backup was stopped | held 3.6 s after it started again, 27 MiB/s |
+| a store of 290 MiB and 1,500,000 records restored from the backup, checked whole | 9.3 to 10.7 s |
 
 ## Measuring many writers on your machine
 

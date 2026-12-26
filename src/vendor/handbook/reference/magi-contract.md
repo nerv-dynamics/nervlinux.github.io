@@ -48,7 +48,8 @@ What the store cannot keep, stated plainly:
 Every record is chained by its hash to the one before it in its stream, and every batch to the batch before it.
 
 - **A record changed, removed or reordered shows**, to `engram verify` and to every read that passes it.
-- **The chain is evidence, not a lock.** Whoever can write the store's files (root, or magid's own user) can rewrite a stream's chain from any point on, and nothing in the store tells. Signing a stream's head, which ties it to a key held elsewhere, is on the roadmap.
+- **An unsigned chain is evidence, not a lock.** Whoever can write the store's files (root, or magid's own user) can rewrite an unsigned stream's chain from any point on, and nothing in the store tells.
+- **A signed stream's chain is tied to its key** ([Signing a stream](../machine/keeping-a-record.md#signing-a-stream)). Its head is signed as the store checkpoints and when it closes, by Ed25519, ML-DSA-87 and SLH-DSA together, all three of which must verify. Opening a store, or a backup of it, refuses a signed head its key did not sign, and `engram verify` checks every one against the chain. The key is kept outside the store, so no copy can continue the stream. Records after the last signature are covered by the chain alone until the next.
 - **A stream whose oldest records retention let go** has its first record still on disk checked against the next, not against the ones before it, which are gone.
 
 ## Retention and what a stream forgets
@@ -128,7 +129,7 @@ A name both define with nothing else in common stays two things, and is not aske
 - **The record's batch-mates leave the views too.** On a stream whose records take their time from their batch, the other records of that batch share the instant, so they are withdrawn from the views with it. They stay in the stream.
 - **A file's bytes go with the last record that names them.** Redacting every record that names bytes of a file taken in removes the file from the store before `magi redact` returns. While any other record still names it, it stays.
 - **One place inside the store is not reached:** if the redacted value was the key through which one view was being filled from another, the store's catalogue can still hold it as that fill's position.
-- **A replica is reached** ([A store on two machines](../machine/replicas.md)): the record is removed from every file of every replica that follows the store, shortly after the source has finished.
+- **A backup is reached** ([Backing up to another machine](../machine/replicas.md)): the record is removed from every file of every replica that follows the store, shortly after the source has finished.
 - **Outside the store and its replicas, nothing is reached:** a backup taken before, an export, a copy someone else made, and the blocks the filesystem freed but has not yet reused.
 - **A redaction is refused while a backup is being taken**, and says so. Run it again when the backup returns.
 - **The store waits for it.** A redaction rewrites the store's tables, and batches that arrive meanwhile wait until it is done.
@@ -150,20 +151,22 @@ A name both define with nothing else in common stays two things, and is not aske
 
 [Backing up a store](../machine/backup-and-redaction.md#backing-up-a-store) says how. A backup is the store at one moment, every record and key of it, verified before `magi backup` returns.
 
-- **The indexes are not in it.** Searches and column scans are built again from the copy when they are first asked, and connections between records when the copy is first opened, which takes the time building them takes.
+- **The indexes are not in it.** Searches and connections between records are built again from the copy when it is first opened, and column scans when they are first asked, which takes the time building them takes.
 - **What happens after is not in it**, a redaction included: a redaction made after a backup does not reach the backup.
 
-## Replicas
+## Backups on another machine
 
-[A store on two machines](../machine/replicas.md) says how. A replica is its source's store, file for file, as far as it has got.
+[Backing up to another machine](../machine/replicas.md) says how. A backup is its source's store, file for file, as far as it has got.
 
 - **It holds only what its source had made durable**, so a source that crashes never comes back behind its replica, and a replica never has to be taken back.
 - **Nothing it says it holds is lost by a crash of either machine.** A replica writes each piece to its own disk before it tells its source that it holds it. A piece cut off half-way by a dropped link or a crash is never read, and is taken again.
 - **Every piece is checked as it arrives**: it must continue the replica's own chain of commits, and a checkpoint must name a point on that chain. A replica that does not continue its source's chain starts again from the store as it now is, and says so. The replica's chain then verifies with `engram verify`, as the source's does.
 - **It is answered as its source was at the same point**, every read and view, because it is the same files read the same way.
 - **It gives back what its source gives back**: retention, retirement and redaction reach it.
-- **It is followed only under a Plexus grant** of the service `magi`, over the organisation's WireGuard network. A grant that ends, ends the following.
-- **A replica away for longer than its source holds the log for it**, seven days or 4 GiB of log behind, starts again from the store as it now is, and `magi replicas` reports that it did.
+- **It is followed only under a Plexus grant** of the service `magi`, over the organisation's WireGuard network. The user a machine is served as is the one the grant names, never one the connection claims, and a machine granted `magi` for more than one user onto the same machine is refused. A grant that ends, ends the following.
+- **A gap is never silent.** Every cut of its link stays on record, with when and how long, and whether what its source held only meanwhile is missing from it.
+- **A restore writes nothing until all of it checks**: every piece against the chain of commits, every record against its stream's chain, and every signature against its stream's key, which must be one the restoring machine holds. It goes into an empty store only, never merged into a live one.
+- **A replica away for longer than its source holds the log for it**, seven days or 4 GiB of log behind, starts again from the store as it now is, and `magi replicas` reports the gap.
 
 ## Export and import
 

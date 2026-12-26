@@ -1,47 +1,50 @@
-# A store on two machines
+# Backing up to another machine
 
-Keeping a replica of your MAGI store on another of your machines: what is written on one machine can be read on the other, and is answered there as it would be at its source. The replica gives back what its source gives back, and says how current it is. Another machine may follow a store only while your organisation's Plexus grants it.
+Keeping a backup of your MAGI store on another of your machines, and bringing your store back from it. The backup follows your store as it is written, says how current it is and where it has gaps, and gives your store back checked whole: every record against its chain, and every signature against a key only your machine holds. Another machine may keep your backup only while your organisation's Plexus grants it.
 
 ## Synopsis
 
 After reading this chapter, you will know:
 
-- how to let one machine follow your store on another, and how to take that away;
-- how to keep a replica, read it, and see how current it is;
-- what a replica gives back as its source does, and what it does when the link is cut;
-- what a replica refuses.
+- how to let another machine keep a backup of your store, and how to take that away;
+- how to keep a backup, and see how current it is and where it has gaps;
+- how to bring your store back from its backup, and what is checked before it is;
+- what a backup gives back as its source does, and what it refuses.
 
 Before reading it, you should know:
 
 - what a store, a stream and a view are, and reading them with `magi`: [The machine's record](what-the-machine-remembers.md);
+- signing a stream, which lets a restore prove its records are yours: [Keeping a program's record](keeping-a-record.md#signing-a-stream);
 - what redaction and retirement do: [Backup, redaction and retirement](backup-and-redaction.md);
 - what an organisation's grants are, and granting one service: [Plexus](plexus.md).
 
 ## Why it works this way
 
-Every stream in a store has one writer, on one machine. So keeping that store on a second machine needs no agreement between the two: one machine writes, and the other copies what it wrote, in the order it wrote it, and checks each piece as it arrives. The copy is the same store, file for file. It answers every read as its source does, because it is read by the same code from the same bytes.
+Every stream in a store has one writer, on one machine. So keeping that store on a second machine needs no agreement between the two: one machine writes, and the other copies what it wrote, in the order it wrote it, and checks each piece as it arrives. The copy is the same store, file for file, so it is a backup that is never more than a few milliseconds old while the two machines can reach each other.
 
-Copying everything would make the replica only ever grow, so the replica also takes the source's decisions about what to let go. Records that retention drops, streams that are retired, and records that are redacted all leave the replica too, so it never holds more than its source does.
+A backup you cannot trust is worse than none, so a restore trusts nothing the backup says about itself. Each piece must continue the chain of hashes your store was written with, and a signed stream's signatures must be made by a key your own machine holds, never by one the backup brings. A machine that keeps your backup can lose it or damage it, but it cannot hand you records you did not write.
 
-Who may follow whom is decided in Plexus and nowhere else. A machine reaches another's store only over the organisation's WireGuard network, and only while a grant of the service `magi` says that the user on the following machine may follow the store of the same user on the other. When the grant ends, so does the following.
+A backup that stopped following is stale, and says so. When the link between the machines is cut, the backup still holds what it had, and the cut stays on record as a gap: when it began, how long it lasted, and whether anything your machine held only meanwhile is missing from the backup.
 
-## Letting another machine follow your store
+Who may keep whose backup is decided in Plexus and nowhere else. A machine reaches another's store only over the organisation's WireGuard network, and only while a grant of the service `magi` allows it. The network proves which machine is calling and nothing more, so the user it acts for is the one the grant names, never one the calling machine claims.
 
-On an admin device of your organisation, grant the service `magi` to the machine that will keep the replica. The grant names your user on that machine, and the machine whose store it follows:
+## Letting another machine keep your backup
+
+On an admin device of your organisation, grant the service `magi` to the machine that will keep the backup, naming your user there and your machine:
 
 ```
 $ plexus grant magi-office eva-01 1000 magi eva-00 2592000
 ```
 
-This lets uid 1000 on eva-01 follow uid 1000's store on eva-00 for thirty days. A grant covers one direction: grant it the other way as well if each machine is to keep the other's store. **Revoke access** (`plexus revoke ID`) takes it back. A follow that is running ends within a second, and the replica keeps what it had.
+This lets uid 1000 on eva-01 keep a backup of uid 1000's store on eva-00 for thirty days. To restore from that backup, eva-00 needs the grant the other way as well, which is the same command with the machines swapped. Grant `magi` from one machine to another for one user only: a machine granted it for two users onto the same machine is refused, since nothing the network proves tells them apart. **Revoke access** (`plexus revoke ID`) takes a grant back, and a backup that is following ends within a second, keeping what it had.
 
-## Keeping a replica
+## Keeping a backup
 
 On the machine that will keep it:
 
 1. Run `magi` and press `ctrl+space`.
 2. Choose **replica add**, type the machine's name as Plexus names it, and press `enter`.
-3. Press `0` for **Replicas**. The new replica is listed, with what it is doing.
+3. Press `0` for **Replicas**. The new backup is listed, with what it is doing.
 
 ```tui magi-replicas
  MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
@@ -89,72 +92,109 @@ $ magi replica add eva-00
 keeping a replica eva-00; magi replicas says how it goes
 ```
 
-The replica starts from your store on eva-00 as it is now, and then follows it as it is written. Your store on eva-00 is not touched by this, and goes on being written as before.
+The backup starts from your store on eva-00 as it is now, and then follows it as it is written. Your store on eva-00 is not touched by this. **replica remove** in `ctrl+space`, or `magi replica remove eva-00`, stops following and deletes everything the backup held. Root's store, the machine's own, is backed up the same way with `doas magi`, under a grant for uid 0.
 
-When it worked, **Replicas** and `magi replicas` name it, `following`, and its end is the end of its source:
+## How current a backup is
+
+A backup holds a batch only once it is durable on its source, and tells the source when it has the batch on its own disk, so a write the source answered as `sync` is in the backup a few milliseconds later. [How fast MAGI is](how-fast-magi-is.md) has the measured figures.
+
+`magi replicas`, and **Replicas** (`0`), show where each backup ends against its source, when the source was last heard from, what it is doing (`following`, `catching up`, `seeding`, or why it is waiting to connect again), and every gap in its link:
 
 ```
 $ magi replicas
-eva-00  from eva-00  following  at 1229e53 of 1229e53 (0 B behind)  291.4 MiB  heard 2 s ago
+eva-00  from eva-00  following  at 9cc577 of 9cc577 (0 B behind)  9.8 MiB  heard 1 s ago
+  link cut 2 min ago, for 151 s; caught up, nothing missing
 ```
 
-**replica remove** in `ctrl+space`, or `magi replica remove eva-00`, stops following and deletes everything the replica held; the dashboard asks before it does. Root's store, the machine's own, is replicated the same way with `doas magi`, under a grant for uid 0.
+**A link that is cut** is retried every few seconds at first, and then every thirty. When it comes back, the backup goes on from where it was, and the cut stays on record as a gap. The source keeps what the backup has not taken yet for up to seven days, and for up to 4 GiB of log behind its end. A backup away longer than that, or further behind, starts again from the store as it now is, and its gap says that what the source held only meanwhile is not in it.
 
-## Reading a replica
+**The backup's own record.** The machine keeping a backup writes, in a store of its own beside it, what it holds and what happened to its link: `replica/held` says that the backup was on its disk up to a point of its source's log, and `replica/link` each cut, return and new start:
 
-On **Replicas** (`0`), select the replica and press `enter`. Every screen now reads the replica in place of your store, and the top line says `replica eva-00`; every command the dashboard runs is the same command with `--replica eva-00`. Select **this machine** and press `enter` to read your own store again.
+```
+$ magi --replica eva-00.ledger tail replica/link -n 2
+3 86504cd8+26110.473294445s cut from=1797986732 why=the source closed the connection
+4 86504cd8+26261.763040166s back at=1797986883 from=1797986732 gone=151
+```
 
-From a script, put `--replica NAME` in front of any verb that reads:
+**On your machine,** `magi followers` lists every machine that keeps a backup of your store, how far it holds it, and whether your store still keeps its log for it:
+
+```
+$ magi followers
+peer:eva-01  holds 9cc577 of 9cc577 (0 B behind)  heard 1 s ago  following
+```
+
+## Restoring your store
+
+When your store is lost or damaged, bring it back from its backup into an empty store. A store that holds anything is never restored into: move it aside first, and restart magid if it is open.
+
+1. Run `magi` and press `ctrl+space`.
+2. Choose **restore**, type the name of the machine that keeps the backup, and press `enter`.
+3. Confirm. The output panel says what came back.
+
+From a script:
+
+```
+$ magi restore --from eva-01
+restored 2 streams, 300000 records, from the replica eva-01 keeps (eva-00)
+  the store to 9d4d0e, batch 16, commit dbea2506ddb8c4d5
+  eva-01 last heard from this machine 5 s ago; it was then 0 B behind
+  proof/signed: signed through record 150000 of 150000
+  proof/plain: 150000 records, unsigned: whole and in order, not proven to be this machine's
+  the link was cut 3 min ago for 151 s; the backup caught up, nothing missing
+```
+
+Before any of it becomes your store, the backup is taken into a directory beside it and checked whole:
+
+- **every piece continues your store's chain of commits**, as it arrives;
+- **every record of every stream is checked against its chain**, from its first to its last;
+- **every signature on a signed stream is checked** against the chain and against the stream's key, and the key must be one your machine holds. A backup whose signed stream is declared with any other key is refused, because the machine keeping it could have written that stream itself.
+
+If anything does not check, nothing is restored, the copy is removed, and `magi restore` says what failed:
+
+```
+$ magi restore --from eva-01
+magi: refused: the copy does not verify: corrupt: proof/plain: the chain breaks at record 56180
+```
+
+What comes back is your store as the backup held it: what you wrote after the backup last heard from your machine is not in it, and the report says how far behind that was and names every gap. A signed stream is proven yours up to its last signature, and the records after it by its chain; an unsigned stream is whole and in order, but nothing proves who wrote it.
+
+**When your machine's keys were lost with its store**, nothing on the machine can vouch for the backup's signed streams. `magi restore --from eva-01 --trust-backup-keys` takes the backup's keys as they are, and the report names every stream whose authorship is then not proven.
+
+## Reading a backup
+
+Put `--replica NAME` in front of any verb that reads, and it is answered from the backup as its source answered it at that point:
 
 ```
 $ magi --replica eva-00 status
-$ magi --replica eva-00 tail journal/entries -n 20
-$ magi --replica eva-00 facts journal/failed-units
 ```
 
-Each answer is the store's as of where the replica has got to, and is the answer its source gave at that point. A program does the same with `Client::use_replica`, or the `Use` request of the wire protocol.
+On **Replicas** (`0`), select the backup and press `enter`: every screen reads it until you select **this machine** again.
 
-## How current a replica is
+## What a backup gives back
 
-A replica holds a batch only once it is durable on its source. When the replica has written that batch to its own disk, it tells the source, so a write the source answered as `sync` is on the replica's disk a few milliseconds later. [How fast MAGI is](how-fast-magi-is.md) has the measured figures.
+- **Retention:** the records a stream drops on its source are dropped on the backup, and their space is reclaimed.
+- **Retirement:** a stream retired on its source is gone from the backup, with its files.
+- **Redaction:** a record redacted on the source is removed from every file of the backup, shortly after the source has finished redacting it.
 
-**Replicas** and `magi replicas` show, for each replica:
+A backup is never larger than its source's store, apart from up to one stretch of log that is still in transit.
 
-- **where it ends** and where its source said it had got to, and how far behind that is;
-- **when the source was last heard from.** A source with nothing new still says so every five seconds, so a replica that has not heard from its source for longer has lost the link.
-- **what it is doing:** `following`, `catching up`, `seeding` (taking the store from the start), `connecting`, or why it is waiting to connect again. If the grant is missing, it says so.
+## What a backup refuses
 
-**A link that is cut** is retried every few seconds at first, and then every thirty. When it comes back, the replica goes on from where it was. The source keeps what the replica has not taken yet for up to seven days, and for up to 4 GiB of log behind its end. If the replica was away longer than that, or further behind, it starts again from the store as it now is, and `magi replicas` says so on a line of its own, `seeded again N times; the last:` and why. A gap is never left unreported.
-
-## What a replica gives back
-
-- **Retention:** the records a stream drops on its source are dropped on the replica, and their space is reclaimed.
-- **Retirement:** a stream retired on its source is gone from the replica, with its files.
-- **Redaction:** a record redacted on the source is removed from every file of the replica, as it is from the source's own. This happens shortly after the source has finished redacting it.
-- **Backups and exports** taken *from* a replica hold what the replica held when they were taken, as they do on the source.
-
-A replica is never larger than its source's store, apart from up to one stretch of log that is still in transit.
-
-## What a replica refuses
-
-A replica is only read. It refuses:
-
-- every write, whose one writer is its source;
-- watching a view, because nothing is ever committed on the replica that would move it;
-- being followed in turn: a third machine follows the source.
-
-On the source, a machine that follows the store may do that and nothing else. It cannot write, or read the store a piece at a time.
+A backup is only read. It refuses every write, whose one writer is its source; watching a view; and being followed in turn, since a third machine follows the source. A machine that keeps your backup may follow your store and nothing else on your machine, and your machine may ask it for your backup back and nothing else on it.
 
 ## Reference
 
 | command | |
 | --- | --- |
-| `magi replica add NAME` | keep a replica of your store on the machine NAME |
-| `magi replica remove NAME` | stop following it, and delete everything it held |
-| `magi replicas` | every replica you keep here: where it ends, how far behind, when its source was last heard from, and each time it started again |
-| `magi --replica NAME VERB ...` | any reading verb, answered from replica NAME |
-| `plexus grant ID MACHINE UID magi SOURCE TTL`, `plexus revoke ID` | let uid UID on MACHINE follow the store of the same uid on SOURCE, and take it back |
+| `magi replica add NAME` | keep a backup of your store on the machine NAME |
+| `magi replica remove NAME` | stop keeping it, and delete everything it held |
+| `magi replicas` | every backup kept here: where it ends, how far behind, when its source was last heard from, and every gap |
+| `magi restore --from NAME [--trust-backup-keys]` | bring your store back, into an empty store, from the backup NAME keeps |
+| `magi followers` | every machine that keeps a backup of your store, and how far it holds it |
+| `magi --replica NAME VERB ...` | any reading verb, answered from the backup NAME keeps here |
+| `magi --replica NAME.ledger tail replica/link` | the backup's own record of its link |
+| `plexus grant ID MACHINE UID magi SOURCE TTL`, `plexus revoke ID` | let uid UID on MACHINE keep a backup of, or restore from, the same uid's store on SOURCE, and take it back |
 
-On the dashboard, **Replicas** (`0`) lists them and `enter` reads one; `ctrl+space` has **replica add** and **replica remove**.
+On the dashboard, **Replicas** (`0`) lists backups and `enter` reads one; `ctrl+space` has **replica add**, **replica remove**, **restore** and **followers**.
 
 The services involved are `magi-door.service`, which carries the connections between machines on TCP 18730 (the firewall opens this port only on the WireGuard interface), and `magid-peer.socket`. Both are enabled when MAGI is installed. A machine with no Plexus membership is not reachable by any other machine, and reaches none.

@@ -11,6 +11,7 @@ After reading this chapter, you will know:
 - how searches use the GPU, and how to let them;
 - how to read a source tree into your store, and ask it where a name is defined, what calls it, and what it calls;
 - how to ask a graph's whole shape: its separate parts, and its most connected vertices;
+- how to ask how each vertex of a graph is reached: in the fewest steps, at the earliest moment, or along the most trusted path, and how to keep that answer current;
 - how to change the rules a tree is read by without disturbing the answers you are reading.
 
 Before reading it, you should know:
@@ -80,7 +81,7 @@ $ magi search yui/search "rollback slot" --where project=nerv-linux -n 5
 
 Each record found is printed as a numbered entry: its sequence in the stream and its place in the ranking (`1. seq 48121: lexical 1`), then `words:`, each word of yours it holds with the fields it is in, and after `not found:` any it does not, then the record itself. `--where FIELD=VALUE` keeps only records with that value in a key field, `--not FIELD=VALUE` leaves them out, and `-n` says how many.
 
-A text view's index follows its stream when a search first asks, so the first search after many records arrive takes longer than the ones after it.
+A text view's index is kept as its stream is written, beside the writer, and kept on disk, so the first search is as fast as the ones after it, after a restart too.
 
 ## Finding passages of your documents
 
@@ -113,7 +114,7 @@ $ journalctl -u magid | grep GPU
 magid: the GPU is measured, in 10.6 s: text from 25569 postings; ...; column scans from 524288 rows; tables from 65536 rows; graphs: reach from 100672 edges, components from 198310, degree from 198310
 ```
 
-It keeps the result in `/var/lib/magi/gpu-profile` and measures again only when what it measured on changes, never on a schedule. To measure by hand, seeing each size it tries:
+It keeps the result in `/var/lib/magi/gpu-profile` and measures again only when what it measured on changes, never on a schedule. The GPU's code, compiled for your GPU and driver, is kept beside it in `/var/lib/magi/gpu-profile-kernels`, so a magid started again does not compile it again. What a store held on the GPU when it closed is copied back as the store opens, so the first question after a restart does not wait for it. To measure by hand, seeing each size it tries:
 
 ```
 $ doas /usr/libexec/magid profile
@@ -206,19 +207,19 @@ A graph's whole shape is a question of its own. `magi components` says how many 
 
 ```
 $ magi components code/cage/calls -n 3
-1259 vertices, 8337 edges, 4 components
+1259 vertices, 8350 edges, 4 components
 the largest, 3:
 vertices  least vertex
     1251  Artifact
        4  CONTROL
        2  LVFS_CA
 $ magi degree code/cage/calls --in -n 3
-1259 vertices, 8337 edges, 1032 with an edge in
+1259 vertices, 8350 edges, 1032 with an edge in
 the most edges, 3:
 degree  vertex
    291  format
    204  map
-   196  new
+   197  new
 ```
 
 A vertex is in the graph while an edge names it, and an edge counts once however many records name it. On **Graph**, set **question** to `components` or `degree`:
@@ -226,10 +227,13 @@ A vertex is in the graph while an edge names it, and an edge counts once however
 ```tui magi-graph
  MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
 ╭─ graph views ──────────── 2 ─╮╭─ code.a/cage/calls ──────────────────────────────────────────────────── magi degree ─╮
-│ jobs/graph                   ││   question    ‹ degree ›                                                             │
-│ code.a/cage/calls            ││   seeds       -                                                                      │
+│ code.a/cage/calls            ││   question    ‹ degree ›                                                             │
+│ yui/lineage-graph            ││   seeds       -                                                                      │
+│                              ││   value       ‹ hops ›                                                               │
 │                              ││   direction   ‹ in ›                                                                 │
 │                              ││   depth       -                                                                      │
+│                              ││   band        -                                                                      │
+│                              ││   as of       -                                                                      │
 │                              ││ ▌ largest     8                                                                      │
 │                              ││   with        -                                                                      │
 │                              ││   same        -                                                                      │
@@ -239,21 +243,18 @@ A vertex is in the graph while an edge names it, and an edge counts once however
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ $ magi degree code.a/cage/calls --in -n 8                                                                            │
-│ 1259 vertices, 8337 edges, 1032 with an edge in                                                                      │
+│ 1259 vertices, 8350 edges, 1032 with an edge in                                                                      │
 │ the most edges, 8:                                                                                                   │
 │ degree  vertex                                                                                                       │
 │    291  format                                                                                                       │
 │    204  map                                                                                                          │
-│    196  new                                                                                                          │
+│    197  new                                                                                                          │
 │    173  join                                                                                                         │
-│    168  Ok                                                                                                           │
+│    169  Ok                                                                                                           │
 │    161  Some                                                                                                         │
 │    153  iter                                                                                                         │
 │    153  to_string                                                                                                    │
 │ - done in 0s                                                                                                         │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -264,6 +265,99 @@ A vertex is in the graph while an edge names it, and an edge counts once however
 
 Two trees are two graphs, and one rule joins them, so calls are followed across both. Reading a tree again by new rules beside the live copy, withdrawing a file, and joining trees are all in [magi-code](../reference/magi-code.md).
 
+## Asking how each vertex is reached
+
+A graph view's edges may carry a label: a number each record gives its edge, such as the moment it happened or how far what moved along it is trusted. yui records what could have influenced what as it works, in `yui/lineage`: one edge per record, from a turn to the turns that saw it, from a turn to the calls it made, from a call to its result, from a result to the files it wrote. Each edge is labelled with the trust of what moved along it: 3 for you, 2 for this machine, 1 for another agent, 0 for anything from outside, such as a fetched web page. Its graph view, `yui/lineage-graph`, is `edges yui/lineage from=from to=to label=trust`; a view of yours names its label the same way, `--plan "edges SOURCE from=FIELD to=FIELD label=FIELD"`, the field a number.
+
+`magi fixpoint` follows the edges from each seed as `magi reach` does, and gives each vertex it reaches a value, which `--value` chooses:
+
+| value | each vertex reached holds |
+| --- | --- |
+| `hops` | the fewest edges from the seed |
+| `earliest` | the earliest the seed could have influenced it: the least label at the end of a path whose labels never go back in time. It follows edges forward only |
+| `trust` | how far the most trusted path from the seed is trusted, a path being as trusted as its least trusted edge |
+| `reach` | nothing: only that it is reached |
+
+What could have influenced a file an agent wrote, and how far the best path from each of them to the file is trusted:
+
+```
+$ magi fixpoint yui/lineage-graph file:/home/me/notes.md --in --value trust
+file:/home/me/notes.md: 8 reached
+  trust  vertex
+  seed   file:/home/me/notes.md
+      2  call:notes/3/c2
+      2  turn:notes/0
+      2  turn:notes/1
+      2  turn:notes/3
+      2  turn:notes/4
+      0  call:notes/1/c1
+      0  turn:notes/2
+```
+
+`--in` follows the edges backwards, from the file to what led to it. Each vertex is listed best first, and the seed itself holds no value. The page fetched by `call:notes/1/c1`, and the turn that read it, hold 0: whatever they gave the file passed through something from outside. `--band LO..HI` follows only the edges whose label lies between LO and HI, both included, so `--band 2..3` follows only what you and this machine gave. `--depth N` stops after N edges. Over a history, `--as-of SEQ` asks the graph as it stood when the history held its records up to SEQ, the number `magi tail` prints first.
+
+On **Graph**, set **question** to `fixpoint`, **seeds** to the vertices to start from, and **value**, **direction**, **depth**, **band** and **as of** to its options:
+
+```tui magi-fixpoint
+ MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+╭─ graph views ──────────── 2 ─╮╭─ yui/lineage-graph ────────────────────────────────────────────────── magi fixpoint ─╮
+│ code.a/cage/calls            ││   question    ‹ fixpoint ›                                                           │
+│ yui/lineage-graph            ││   seeds       file:/home/me/notes.md                                                 │
+│                              ││ ▌ value       ‹ trust ›                                                              │
+│                              ││   direction   ‹ in ›                                                                 │
+│                              ││   depth       -                                                                      │
+│                              ││   band        -                                                                      │
+│                              ││   as of       -                                                                      │
+│                              ││   largest     8                                                                      │
+│                              ││   with        -                                                                      │
+│                              ││   same        -                                                                      │
+│                              ││   fixpoint --value: the fewest hops; the most trusted path's least label; the        │
+│                              ││   earliest label on a path forward in time; or reached alone                         │
+│                              ││                                                                                      │
+│                              ││ $ magi fixpoint yui/lineage-graph file:/home/me/notes.md --value trust --in          │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ $ magi fixpoint yui/lineage-graph file:/home/me/notes.md --value trust --in                                          │
+│ file:/home/me/notes.md: 8 reached                                                                                    │
+│   trust  vertex                                                                                                      │
+│   seed   file:/home/me/notes.md                                                                                      │
+│       2  call:notes/3/c2                                                                                             │
+│       2  turn:notes/0                                                                                                │
+│       2  turn:notes/1                                                                                                │
+│       2  turn:notes/3                                                                                                │
+│       2  turn:notes/4                                                                                                │
+│       0  call:notes/1/c1                                                                                             │
+│       0  turn:notes/2                                                                                                │
+│ - done in 0s                                                                                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ option · Enter change · a ask · Esc the list · ? help
+```
+
+A fixpoint asked often, or followed as it changes, is declared as a view and kept current as its graph is written, each new or withdrawn edge changing only the rows it moves. Its plan is `fixpoint GRAPH value=VALUE [dir=in|both] [depth=K] [band=LO..HI] seeds=A,B,..`, with `\,` for a comma in a seed:
+
+```
+$ magi declare notes/sources --kind view --schema bytes \
+    --plan "fixpoint yui/lineage-graph value=trust dir=in seeds=file:/home/me/notes.md" \
+    --trust native --signing unsigned --retention 1M \
+    --consumer me --idempotency none --durability group --witness engine
+declared notes/sources as stream 11, written by magi (uid 1000)
+$ magi facts notes/sources
+21 seed="file:/home/me/notes.md" vertex="call:notes/1/c1" trust=0
+21 seed="file:/home/me/notes.md" vertex="call:notes/3/c2" trust=2
+21 seed="file:/home/me/notes.md" vertex="file:/home/me/notes.md"
+21 seed="file:/home/me/notes.md" vertex="turn:notes/0" trust=2
+21 seed="file:/home/me/notes.md" vertex="turn:notes/1" trust=2
+21 seed="file:/home/me/notes.md" vertex="turn:notes/2" trust=0
+21 seed="file:/home/me/notes.md" vertex="turn:notes/3" trust=2
+21 seed="file:/home/me/notes.md" vertex="turn:notes/4" trust=2
+```
+
+Each row is the batch that last moved it, a seed, a vertex the seed reaches, and its value, in the order of the seeds and then of the vertices. `magi facts VIEW SEED` reads one seed's rows and `magi get VIEW SEED,VERTEX` one row. A kept `earliest` or `trust` takes no depth. On the dashboard, **Facts** shows its rows, and a program of yours watches it as it watches any view, told each row that comes or goes as the batch that moved it is kept ([Answers that stay current](answers-that-stay-current.md)).
+
 ## Reference
 
 | command | |
@@ -272,6 +366,7 @@ Two trees are two graphs, and one rule joins them, so calls are followed across 
 | `magi retrieve [--text VIEW WORDS] [--vector VIEW FILE] [-n N] [--where F=V] [--current FILES]` | a text view, a vector view or both, ranked together |
 | `magi blob FILE...` | take files in, for records to name passages of |
 | `magi reach VIEW[,VIEW..] SEED... [--in \| --both] [--depth N] [--same VIEW]` | what each seed reaches along graph views |
+| `magi fixpoint VIEW SEED... --value hops\|earliest\|trust\|reach [--in \| --both] [--depth N] [--band LO..HI] [--as-of SEQ]` | what each seed reaches along a graph view, and each vertex's value |
 | `magi components VIEW [-n N]` | how many separate parts a graph falls into, and the largest |
 | `magi degree VIEW [--in \| --both] [-n N]` | the vertices with the most edges |
 | `magi same NS rule NAME A B BY`, `ask`, `yes`, `no` | join two trees' names, and answer what a rule could not settle |

@@ -67,7 +67,7 @@ A chapter marked *(stub)* is an outline, and the website skips it until it is wr
 | [**The journal**](machine/the-journal.md) | What every service, the kernel and the initrd said, kept for every boot in MAGI, read for any boot, even with magid broken, and how to go from a symptom to its cause. |
 | [**The machine's health**](machine/health.md) | Temperatures, clocks, power and device health for every boot: which boots were cut off rather than shut down, the minutes before, the hottest reading and time throttled, and the warning before the firmware's cutoff. |
 | [**Backup, redaction and retirement**](machine/backup-and-redaction.md) | A store backed up while it is written, put back, exported and imported, checked with nothing running; a record removed from everything that read it; a stream ended. |
-| [**A store on two machines**](machine/replicas.md) | A replica of your store on another of your machines, under a Plexus grant: read there as at its source, giving back what its source gives back, and saying how current it is. |
+| [**Backing up to another machine**](machine/replicas.md) | A backup of your store on another of your machines, under a Plexus grant: how current it is and where it has gaps, and your store brought back from it, every record and signature checked first. |
 | [**How fast MAGI is**](machine/how-fast-magi-is.md) | What the machine's record does on a GB10 workstation, measured, with the conditions of each figure. |
 | [**Your files**](machine/yours-and-not-yours.md) | Seele: your work, rebuildable residue and unexplained bytes, and what follows you to the next machine. *(stub)* |
 

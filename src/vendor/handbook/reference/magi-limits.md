@@ -82,4 +82,4 @@ The sizes, counts and rates MAGI holds to, and everything it refuses, with what 
 - **Write across stores.** A batch is atomic within one store, and nothing orders two stores' batches against each other.
 - **Compress.** A store's files are not compressed by the filesystem; a mount that forces compression ignores that.
 - **Sign.** Streams are declared `unsigned`; signing a stream's head is on the roadmap.
-- **Write a store on two machines.** A store has one writer, on its own machine; another machine keeps a replica of it, which it reads ([A store on two machines](../machine/replicas.md)). Answering one question across several machines' stores is on the roadmap.
+- **Write a store on two machines.** A store has one writer, on its own machine; another machine keeps a backup of it, which it can read and restore from ([Backing up to another machine](../machine/replicas.md)). Answering one question across several machines' stores is not something MAGI does.

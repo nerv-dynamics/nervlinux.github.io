@@ -178,7 +178,7 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
-<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
@@ -299,7 +299,7 @@
 <td><code>checkpoint.tmp</code>, <code>hist-&lt;stream&gt;-&lt;segment&gt;.tmp</code></td><td>a file being written when the writer stopped</td><td>ignores it; a writer removes it</td>
 </tr>
 <tr>
-<td><code>text-*</code>, <code>vec-*</code>, <code>cols-*</code>, <code>graph-*</code></td><td>search, vector, column and graph indexes: a graph view's is <code>graph-&lt;view&gt;-base-&lt;offset&gt;</code>, its edges as of a log offset, and <code>graph-&lt;view&gt;-delta</code>, what changed since</td><td>not part of format 1</td>
+<td><code>text-*</code>, <code>vec-*</code>, <code>cols-*</code>, <code>graph-*</code></td><td>search, vector, column and graph indexes: a graph view's is <code>graph-&lt;view&gt;-base-&lt;offset&gt;</code>, its edges as of a log offset, and <code>graph-&lt;view&gt;-journal2</code>, what changed since</td><td>not part of format 1</td>
 </tr>
 </tbody>
 </table>
@@ -373,12 +373,21 @@
 <td><code>1 &lt;&lt; 7</code></td><td>incompatible</td><td>DELTAS</td><td>the checkpoint is a base (<code>checkpoint</code>, carrying its number) and a chain of deltas after it (<code>checkpoint-&lt;number&gt;</code>)</td>
 </tr>
 <tr>
+<td><code>1 &lt;&lt; 8</code></td><td>incompatible</td><td>LABELS</td><td>the store declares a graph view with a label (plan 17)</td>
+</tr>
+<tr>
+<td><code>1 &lt;&lt; 9</code></td><td>incompatible</td><td>FIXPOINTS</td><td>the store declares a kept fixpoint (plan 18)</td>
+</tr>
+<tr>
 <td><code>1 &lt;&lt; 10</code></td><td>incompatible</td><td>OPEN_WINDOWS</td><td>the store declares a count over history (plan 8), whose table holds a row with <code>open</code> for each window not yet decided</td>
+</tr>
+<tr>
+<td><code>1 &lt;&lt; 11</code></td><td>incompatible</td><td>TEXTS</td><td>the store declares a text view, whose postings it keeps as its source is written and reads back when it opens</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS, RETIRES, GRAPHS and OPEN_WINDOWS when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. A writer that opens a store already declaring a graph view sets GRAPHS as it opens it, and one that opens a store already declaring a count sets OPEN_WINDOWS. It sets DELTAS in the first checkpoint a MAGI of this release writes, which is a base, and keeps the chain from then on. It sets PREFIX in the first checkpoint whose root names a run with prefix-compressed leaves, which a MAGI of this release writes at its first flush; the segments begun after carry it too. A store keeps reading runs of either layout, and a run of one may merge into a run of the other. No other bit is defined; a store that uses no feature has four zero bytes.</p>
+<p>A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS, RETIRES, GRAPHS, LABELS, FIXPOINTS, OPEN_WINDOWS and TEXTS when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. A writer that opens a store already declaring a graph view sets GRAPHS as it opens it, and one that opens a store already declaring a count sets OPEN_WINDOWS. It sets DELTAS in the first checkpoint a MAGI of this release writes, which is a base, and keeps the chain from then on. It sets PREFIX in the first checkpoint whose root names a run with prefix-compressed leaves, which a MAGI of this release writes at its first flush; the segments begun after carry it too. A store keeps reading runs of either layout, and a run of one may merge into a run of the other. No other bit is defined; a store that uses no feature has four zero bytes.</p>
 <p><strong>A store from before the freeze.</strong> A segment that begins <code>ENGRAM\0\0</code>, or a checkpoint that begins <code>ENGRAMCK</code>, belongs to a store written before format 1. A reader refuses it by name, giving the revision it holds at bytes 12..16, and does not treat it as damage. The way across is <code>magi export</code> with the MAGI that wrote the store and <code>magi import</code> with a MAGI of format 1 (<a href="/handbook/reference/magi-contract/#updates-and-rollbacks">What MAGI promises</a>).</p>
 <h2 id="log-segments" class="section-title">Log segments</h2>
 <p>A segment opens with a 128-byte header:</p>
@@ -661,6 +670,12 @@ end [32]  H(every byte before)</pre>
 <td>11</td><td>edges</td><td><code>str</code> source, <code>u16</code> from field, <code>u16</code> to field</td>
 </tr>
 <tr>
+<td>17</td><td>labelled edges</td><td><code>str</code> source, <code>u16</code> from field, <code>u16</code> to field, <code>u16</code> label field</td>
+</tr>
+<tr>
+<td>18</td><td>fixpoint</td><td><code>str</code> graph view, <code>u8</code> value (0 reach, 1 hops, 2 earliest, 3 trust), <code>u8</code> direction (0 out, 1 in, 2 both), <code>u8</code> has depth, <code>u32</code> depth, <code>u8</code> has band, then two values (low, high), <code>u32</code> count, then that many values (seeds)</td>
+</tr>
+<tr>
 <td>14</td><td>vectors</td><td><code>str</code> source, <code>u16</code> field, a <code>vec&lt;f32,N&gt;</code> or <code>vec&lt;f16,N&gt;</code> with N at most 65,536</td>
 </tr>
 <tr>
@@ -669,7 +684,7 @@ end [32]  H(every byte before)</pre>
 </tbody>
 </table>
 </div>
-<p>Plans 1 to 4, 12 and 13 are over typed state streams; 5 to 9 over typed history streams or history views; 10 and 14 over a typed history stream; 11 over a typed history or state stream; 15 over typed state streams of one type, whose island fields are <code>text</code>. A text search, edges, vectors or resolution view holds no rows: its index is derived, outside format 1, and only its declaration is in the store. A text search's field is <code>text</code> or <code>span</code>; a span's bytes are searched as UTF-8, each sequence that is not read as U+FFFD.</p>
+<p>Plans 1 to 4, 12 and 13 are over typed state streams; 5 to 9 over typed history streams or history views; 10 and 14 over a typed history stream; 11 and 17 over a typed history or state stream, 17's label a numeric field; 18 over a graph view; 15 over typed state streams of one type, whose island fields are <code>text</code>. A text search, edges, vectors, fixpoint or resolution view holds no rows: its index is derived, outside format 1, and only its declaration is in the store. A text search's field is <code>text</code> or <code>span</code>; a span's bytes are searched as UTF-8, each sequence that is not read as U+FFFD.</p>
 <p>A <strong>predicate</strong> is a <code>u8</code> tag, nested at most 64 deep:</p>
 <div class="table-scroll">
 <table class="data">

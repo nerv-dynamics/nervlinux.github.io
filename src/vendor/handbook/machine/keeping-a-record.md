@@ -61,7 +61,7 @@ declared jobs/tasks as stream 1, written by magi (uid 1000)
 | `--kind` | `history`, `state` or `view` |
 | `--schema` | a type, or `bytes` for records without fields |
 | `--trust` | where the records come from: `native` (the program they describe wrote them), `upstream` (another program's own structured output), `parsed` (a reading of text), `inferred` (a model's proposal) |
-| `--signing` | `unsigned`: the chain proves order and integrity |
+| `--signing` | `unsigned`: the chain proves order and integrity. `signed`: it also proves who wrote it ([Signing a stream](#signing-a-stream)) |
 | `--retention` | the most bytes it keeps, and for a history `:RECORDS` the most records. A history drops its oldest records to stay under it; a state stream refuses a change past it |
 | `--consumer` | who reads it, in a word, for the person looking at the store |
 | `--idempotency` | `none`, or `sequence` when the writer numbers its appends, so a retried one is recognised |
@@ -71,6 +71,31 @@ declared jobs/tasks as stream 1, written by magi (uid 1000)
 Declaring the same stream again, exactly, changes nothing, so a script can declare its streams every time it starts. Declaring it differently is refused. A view is declared the same way with `--plan`, which [Answers that stay current](answers-that-stay-current.md) covers.
 
 When it worked, the stream is in `magi status`, and on the dashboard's **Overview**.
+
+## Signing a stream
+
+A stream's chain proves that its records are whole and in order. Declared `--signing signed`, it also proves that they were written here: magid makes the stream a key of its own, and signs the stream's latest record with it as the store goes along and whenever the store closes. Each signature is three signatures made together, by Ed25519, ML-DSA-87 and SLH-DSA, so forging one means breaking three unrelated kinds of mathematics at once.
+
+```
+$ magi declare jobs/runs --kind history --schema magi.job \
+    --trust native --signing signed --retention 64M \
+    --consumer jobs --idempotency none --durability group --witness engine
+declared jobs/runs as stream 2, written by magi (uid 1000)
+```
+
+The key is kept beside the store, never in it, so a backup or any copy of the store carries the signatures and not the key, and a restore checks them against the key your machine holds ([Backing up to another machine](replicas.md#restoring-your-store)). A copy can be read and checked anywhere, and the stream can be continued only on the machine that holds its key: writing a signed stream elsewhere is refused, `its key is not on this machine`. Declaring the stream again with `--signing signed` keeps the key it has.
+
+When it worked, `engram verify` on the store, or on any backup of it, checks every signature against the chain and names how far each signed stream is signed:
+
+```
+$ doas engram verify /var/lib/magi/stores/1000
+ok: 2 streams, 300000 records (0 redacted), 1 segments, 0 history files
+log: 16 batches to offset 10308878, commit dbea2506ddb8c4d5928c48424e5d19f00293ff1b7d49c688ddd6c48c187ce2d5
+signed: 2 heads checked against the chain and their keys
+  proof/signed: signed through record 150000
+```
+
+The records written since the last signature are covered by the chain until the next one.
 
 ## Writing a state stream
 
@@ -155,7 +180,7 @@ Nothing on the machine can change a record once it is kept, the writer included.
 | --- | --- |
 | `magi type FILE` | declare a type, or its next version |
 | `magi schema [TYPE]`, `magi schema --installed` | the types a store holds, or the ones packages installed |
-| `magi declare NAME --kind K --schema S --trust T --signing unsigned --retention SIZE[:N] --consumer WHO --idempotency I --durability D --witness W [--plan P]` | declare a stream or a view |
+| `magi declare NAME --kind K --schema S --trust T --signing unsigned\|signed --retention SIZE[:N] --consumer WHO --idempotency I --durability D --witness W [--plan P]` | declare a stream or a view |
 | `magi put STREAM FIELD=VALUE... [--expect V] [--durability D]` | set a typed state stream's record |
 | `magi put STREAM KEY [VALUE] [--expect V] [--durability D]` | set a key; standard input without VALUE |
 | `magi del STREAM KEY [--expect V]` | delete a key |

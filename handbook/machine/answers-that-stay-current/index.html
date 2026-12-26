@@ -171,7 +171,7 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
-<li><a href="/handbook/machine/replicas/">A store on two machines</a>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
@@ -244,7 +244,7 @@
 </table>
 </div>
 <p>A count's window is known only once it is over, so while one is still open the count holds its running figure instead: how many records of the window have arrived so far, with <code>open=true</code>. The figure is exact for what has arrived, and changes as each batch adds to it. When the window is decided, the same row becomes the window's count, without <code>open</code>; if the window turns out to have a hole, the figure is taken away. A program watching a count therefore sees a new record within about a millisecond, not when its window ends. A view over a count is only ever given decided counts.</p>
-<p><code>WITHIN</code> and <code>PER</code> are durations, <code>500ms</code>, <code>5s</code>, <code>2m</code>. A view may read another view, so a count of the failures a filter keeps is one view over the other. A text view, a vector view and a graph view are views too, which <a href="/handbook/machine/finding-things/">Finding things</a> covers.</p>
+<p><code>WITHIN</code> and <code>PER</code> are durations, <code>500ms</code>, <code>5s</code>, <code>2m</code>. A view may read another view, so a count of the failures a filter keeps is one view over the other. A text view, a vector view, a graph view and a fixpoint kept over a graph are views too, which <a href="/handbook/machine/finding-things/">Finding things</a> covers.</p>
 <h2 id="declaring-a-view" class="section-title">Declaring a view</h2>
 <p>A view is declared as any stream is, with <code>--kind view</code> and its question as <code>--plan</code>:</p>
 <pre class="term term__body">$ magi declare jobs/due --kind view --schema bytes \

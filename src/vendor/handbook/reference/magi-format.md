@@ -52,7 +52,7 @@ A store is one flat directory. Every name below uses 16 lower-case hexadecimal d
 | `map-<segment>` | where each stream's blocks lie in one segment | may ignore it, and walk the segment |
 | `blob-<hash>` | a file taken in, its bytes as they were, named by their BLAKE3 hash in 64 hexadecimal digits | needs it to read the bytes a `span` names |
 | `checkpoint.tmp`, `hist-<stream>-<segment>.tmp` | a file being written when the writer stopped | ignores it; a writer removes it |
-| `text-*`, `vec-*`, `cols-*`, `graph-*` | search, vector, column and graph indexes: a graph view's is `graph-<view>-base-<offset>`, its edges as of a log offset, and `graph-<view>-delta`, what changed since | not part of format 1 |
+| `text-*`, `vec-*`, `cols-*`, `graph-*` | search, vector, column and graph indexes: a graph view's is `graph-<view>-base-<offset>`, its edges as of a log offset, and `graph-<view>-journal2`, what changed since | not part of format 1 |
 
 **The log** is one sequence of bytes, addressed by a **log offset**, cut into segment files. A segment named `log-X.seg` begins with a 128-byte header, and the byte at position `p` of the file, for `p ≥ 128`, is at log offset `X + p − 128`: headers take no log offsets. Segments hold groups of batches, each group whole within one segment. The segments a store keeps are in log order, and a segment the writer reclaimed leaves a gap; after the checkpoint's offset, every segment begins exactly where the one before it ends.
 
@@ -96,9 +96,12 @@ Features are sticky. Every segment header and every checkpoint carries every fea
 | `1 << 5` | incompatible | GRAPHS | the store declares a graph view (plan 11), whose edges the writer keeps current in `graph-*` files as the view's source is written, and takes a redacted record's vertex out of |
 | `1 << 6` | incompatible | PREFIX | a table run the checkpoint's root names has prefix-compressed leaves (footer byte 45 is 1, leaf pages of kind 4) |
 | `1 << 7` | incompatible | DELTAS | the checkpoint is a base (`checkpoint`, carrying its number) and a chain of deltas after it (`checkpoint-<number>`) |
+| `1 << 8` | incompatible | LABELS | the store declares a graph view with a label (plan 17) |
+| `1 << 9` | incompatible | FIXPOINTS | the store declares a kept fixpoint (plan 18) |
 | `1 << 10` | incompatible | OPEN_WINDOWS | the store declares a count over history (plan 8), whose table holds a row with `open` for each window not yet decided |
+| `1 << 11` | incompatible | TEXTS | the store declares a text view, whose postings it keeps as its source is written and reads back when it opens |
 
-A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS, RETIRES, GRAPHS and OPEN_WINDOWS when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. A writer that opens a store already declaring a graph view sets GRAPHS as it opens it, and one that opens a store already declaring a count sets OPEN_WINDOWS. It sets DELTAS in the first checkpoint a MAGI of this release writes, which is a base, and keeps the chain from then on. It sets PREFIX in the first checkpoint whose root names a run with prefix-compressed leaves, which a MAGI of this release writes at its first flush; the segments begun after carry it too. A store keeps reading runs of either layout, and a run of one may merge into a run of the other. No other bit is defined; a store that uses no feature has four zero bytes.
+A writer sets SPANS, VECTORS, ALIASES, RESOLUTIONS, RETIRES, GRAPHS, LABELS, FIXPOINTS, OPEN_WINDOWS and TEXTS when the catalogue first holds what they name, and writes a checkpoint carrying them before it answers. A writer that opens a store already declaring a graph view sets GRAPHS as it opens it, and one that opens a store already declaring a count sets OPEN_WINDOWS. It sets DELTAS in the first checkpoint a MAGI of this release writes, which is a base, and keeps the chain from then on. It sets PREFIX in the first checkpoint whose root names a run with prefix-compressed leaves, which a MAGI of this release writes at its first flush; the segments begun after carry it too. A store keeps reading runs of either layout, and a run of one may merge into a run of the other. No other bit is defined; a store that uses no feature has four zero bytes.
 
 **A store from before the freeze.** A segment that begins `ENGRAM\0\0`, or a checkpoint that begins `ENGRAMCK`, belongs to a store written before format 1. A reader refuses it by name, giving the revision it holds at bytes 12..16, and does not treat it as damage. The way across is `magi export` with the MAGI that wrote the store and `magi import` with a MAGI of format 1 ([What MAGI promises](magi-contract.md#updates-and-rollbacks)).
 
@@ -328,10 +331,12 @@ A plan is a `u8` tag and its fields. Within a plan:
 | 8 | count | `str` source, `ids` by, `u64` window width in nanoseconds, `pred?` |
 | 10 | text search | `str` source, `u32` count, then per field: `u16` field, `u8` weight; then `ids` key fields |
 | 11 | edges | `str` source, `u16` from field, `u16` to field |
+| 17 | labelled edges | `str` source, `u16` from field, `u16` to field, `u16` label field |
+| 18 | fixpoint | `str` graph view, `u8` value (0 reach, 1 hops, 2 earliest, 3 trust), `u8` direction (0 out, 1 in, 2 both), `u8` has depth, `u32` depth, `u8` has band, then two values (low, high), `u32` count, then that many values (seeds) |
 | 14 | vectors | `str` source, `u16` field, a `vec<f32,N>` or `vec<f16,N>` with N at most 65,536 |
 | 15 | resolution | `u32` count (1 to 16), then that many `str` sources; `u16` island and `u16` value field of one end, then of the other; `pred?` |
 
-Plans 1 to 4, 12 and 13 are over typed state streams; 5 to 9 over typed history streams or history views; 10 and 14 over a typed history stream; 11 over a typed history or state stream; 15 over typed state streams of one type, whose island fields are `text`. A text search, edges, vectors or resolution view holds no rows: its index is derived, outside format 1, and only its declaration is in the store. A text search's field is `text` or `span`; a span's bytes are searched as UTF-8, each sequence that is not read as U+FFFD.
+Plans 1 to 4, 12 and 13 are over typed state streams; 5 to 9 over typed history streams or history views; 10 and 14 over a typed history stream; 11 and 17 over a typed history or state stream, 17's label a numeric field; 18 over a graph view; 15 over typed state streams of one type, whose island fields are `text`. A text search, edges, vectors, fixpoint or resolution view holds no rows: its index is derived, outside format 1, and only its declaration is in the store. A text search's field is `text` or `span`; a span's bytes are searched as UTF-8, each sequence that is not read as U+FFFD.
 
 A **predicate** is a `u8` tag, nested at most 64 deep:
 
