@@ -173,6 +173,8 @@
 <li><a href="#reference">Reference</a></li>
 </ol>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -183,10 +185,10 @@
 <ul class="list">
 <li><strong>A model's answer is kept as it was given.</strong> Each answer is a record in <code>casper/raw</code>, with the question it answers, and a question that has an answer is never asked again. Run Casper over the same documents a second time and it asks nothing.</li>
 <li><strong>What Casper makes, it makes from those answers alone.</strong> Facts, proposed claims and proposed identities are made by a program that asks no model, so a better version of that program, or a new vocabulary's reading of answers already kept, costs no model time.</li>
-<li><strong>Nothing it writes is the machine's own word.</strong> Every stream it writes is marked <em>inferred</em>. A proposed claim waits for you to adopt it with <code>balthasar claim --from</code>; a proposed identity waits for your <code>magi same … yes</code>. Casper cannot write either.</li>
+<li><strong>Nothing it writes is the machine's own word.</strong> Every stream it writes is marked <em>inferred</em>. A proposed claim waits for you to adopt it with <code>balthasar claim --from</code>; a proposed identity waits for your <code>magi graph same … yes</code>. Casper cannot write either.</li>
 <li><strong>Only words you declared.</strong> A model is held to your vocabulary while it answers, and every fact must name things a program on your machine already records: a function or a file of a tree <code>magi-code</code> read. Anything else is refused, and counted.</li>
 <li><strong>Only a model that keeps to the vocabulary while it answers.</strong> Casper checks this itself when you add a model, and again on every answer.</li>
-<li><strong>Removing it changes nothing else.</strong> <code>doas dnf remove nerv-casper</code> leaves <code>magi-code</code>, the journal, <code>magi search</code> and <code>magi reach</code> as they were, and what Casper made stays readable. <code>doas dnf install nerv-casper</code> brings it back with nothing asked or made again.</li>
+<li><strong>Removing it changes nothing else.</strong> <code>doas dnf remove nerv-casper</code> leaves <code>magi-code</code>, the journal, <code>magi find</code> and <code>magi graph reach</code> as they were, and what Casper made stays readable. <code>doas dnf install nerv-casper</code> brings it back with nothing asked or made again.</li>
 </ul>
 <h2 id="installing-it" class="section-title">Installing it</h2>
 <p>No profile installs Casper; a machine has it when you ask for it:</p>
@@ -215,7 +217,7 @@ vocabulary code 734409385522: 2 kinds, 2 predicates (declared; the next extract 
 <pre class="term term__body">$ magi range casper/live/proposals
 $ balthasar claim --from casper/live/proposals 'setting-required-for(kernelcore=16G, context-creation-under-load)'</pre>
 <p>balthasar shows the claim and the passages it was read from, and asks before recording it as yours, unverified.</p>
-<p><code>casper same</code> asks, for each rule of <code>magi same code.same/</code>, which definition in one tree a name the other uses and defines nowhere is. A match goes among the proposals that <code>magi same code.same/ ask</code> shows, marked <code>candidate:casper:MODEL</code>, and joins nothing until you answer <code>yes</code>.</p>
+<p><code>casper same</code> asks, for each rule of <code>magi graph same code.same/</code>, which definition in one tree a name the other uses and defines nowhere is. A match goes among the proposals that <code>magi graph same code.same/ ask</code> shows, marked <code>candidate:casper:MODEL</code>, and joins nothing until you answer <code>yes</code>.</p>
 <h2 id="a-new-model-or-a-new-vocabulary" class="section-title">A new model, or a new vocabulary</h2>
 <p>What Casper makes is kept in two copies, and readers see one, <code>casper/live/</code>. A run with another model or another vocabulary makes the other copy beside it. <code>casper diff</code> shows what would change, and <code>casper promote</code> makes it the one readers see, all at once; <code>casper promote</code> again switches back. A new vocabulary asks its questions again; a new version of Casper reads the answers already kept, with no model.</p>
 <h2 id="reference" class="section-title">Reference</h2>
@@ -260,7 +262,7 @@ $ balthasar claim --from casper/live/proposals 'setting-required-for(kernelcore=
 </div>
 <p><code>--model</code> and <code>--vocab</code> choose another than the one added last. <code>tldr casper</code> has the commands you use most.</p>
       </div>
-      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/replicas/"><span>Previous</span>Backing up to another machine</a></nav>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/replicas/"><span>Previous</span>Backing up to another machine</a><a class="hb-pager__next" href="/handbook/reference/nerv-tui/"><span>Next</span>nerv-tui</a></nav>
     </div>
   </div>
 </section>

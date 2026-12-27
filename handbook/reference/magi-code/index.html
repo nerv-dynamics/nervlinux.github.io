@@ -170,6 +170,8 @@
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -184,8 +186,8 @@ $ magi-code index
 319492 facts written, 0 retracted, in code/nerv-linux/facts
 not parsed, no grammar: 420 spec, 318 patch, 108 none, 107 c, 91 toml, 69 md, 53 conf, 48 cfg, ...
 $ magi facts code/nerv-linux/names base_cmdline
-160641 path="src/cage/src/cmdline.rs" start=1272 rule="definition.function" name="base_cmdline" end=1377 line=22 scope="" blob=0x7a34… projector=0xda4e… lang="rust"
-172636 path="src/cage/src/seal.rs" start=24461 rule="reference.call-in-macro" name="base_cmdline" end=24473 line=493 scope="cmd_seal" blob=0xd0f2… projector=0xda4e… lang="rust"
+v160641 path="src/cage/src/cmdline.rs" start=1272 rule="definition.function" name="base_cmdline" end=1377 line=22 scope="" blob=0x7a34… projector=0xda4e… lang="rust"
+v172636 path="src/cage/src/seal.rs" start=24461 rule="reference.call-in-macro" name="base_cmdline" end=24473 line=493 scope="cmd_seal" blob=0xd0f2… projector=0xda4e… lang="rust"
 …</pre>
 <p>Each line is one fact: the file and line, the byte range it was read from, the rule that found it, and in <code>scope</code> the function it is in. <code>base_cmdline,reference.call</code> asks for the calls alone. <code>blob</code> is the hash of the file's bytes when they were read, and <code>magi-code show PATH START END BLOB</code> prints that range and says whether the file still holds those bytes. A name is matched as it is written, so two functions of one name in different modules are both answered.</p>
 <h2 id="reading-it-again" class="section-title">Reading it again</h2>
@@ -207,12 +209,12 @@ code/nerv-linux/ is code.b/nerv-linux/ now: version c65ce09734bd, 297398 facts, 
 <h2 id="withdrawing-a-file" class="section-title">Withdrawing a file</h2>
 <p><code>magi-code retract BLOB</code>, the blob as a fact shows it, withdraws the facts of every file holding those bytes, and later runs leave them out while the file holds them. A name stays while another file still mentions it: retracting the file that defines a function keeps the function wherever it is called. <code>--undo</code> lets the next run read the file again.</p>
 <h2 id="following-calls" class="section-title">Following calls</h2>
-<p><code>code/NAME/calls</code> is the tree as a graph, from each function to what it calls, and <code>magi reach</code> follows it through any depth: <code>--in</code> for what calls a function, <code>--depth N</code> to stop. Two trees are two islands: a call into a library read as another tree stops at the call. One rule joins them, <code>magi same code.same/ rule NAME code/A/ code/B/ BY</code>, and <code>magi-code link</code> writes a pair for each name the rule joins, without reading either tree again. A pair it cannot settle is asked, <code>magi same code.same/ ask</code>, and <code>yes</code> or <code>no</code> answers it.</p>
-<pre class="term term__body">$ magi same code.same/ rule magid-axon code/magi/ code/axon/ imported
+<p><code>code/NAME/calls</code> is the tree as a graph, from each function to what it calls, and <code>magi graph reach</code> follows it through any depth: <code>--in</code> for what calls a function, <code>--depth N</code> to stop. Two trees are two islands: a call into a library read as another tree stops at the call. One rule joins them, <code>magi graph same code.same/ rule NAME code/A/ code/B/ BY</code>, and <code>magi-code link</code> writes a pair for each name the rule joins, without reading either tree again. A pair it cannot settle is asked, <code>magi graph same code.same/ ask</code>, and <code>yes</code> or <code>no</code> answers it.</p>
+<pre class="term term__body">$ magi graph same code.same/ rule magid-axon code/magi/ code/axon/ imported
 $ magi-code link
   linked: 32 pairs
-proposed: 7 (7 normalised-name); 7 wait for an answer: magi same code.same/ ask
-$ magi reach code/magi/calls,code/axon/calls alloc --depth 1 --same code.same/identity
+proposed: 7 (7 normalised-name); 7 wait for an answer: magi graph same code.same/ ask
+$ magi graph reach code/magi/calls,code/axon/calls alloc --depth 1 --same code.same/identity
 alloc: 13 reached, in 2 of 2 graphs
     0  code/magi/calls           alloc
     1  code/magi/calls           mem_alloc

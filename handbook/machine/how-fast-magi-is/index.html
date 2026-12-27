@@ -171,6 +171,8 @@
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -338,10 +340,11 @@
 </table>
 </div>
 <h2 id="measuring-many-writers-on-your-machine" class="section-title">Measuring many writers on your machine</h2>
-<p><code>magi load</code> runs a seeded workload through magid into streams of its own, <code>load/…</code>, in your store, and says what it cost:</p>
-<pre class="term term__body">$ magi load --clients 64 --records 64000 --size 200 --durability group
-64000 records of 200 B in batches of 1, 64 clients, group: 131010 records/s; per call p50 474.7 us, p99 889.0 us</pre>
-<p>This one ran on a store in memory, so its syncs cost nothing; on your disk the figure is your disk's. <code>--clients 1</code> shows what one program pays, and <code>--durability sync</code> what a sync of its own costs. Afterwards, end the streams it made: <code>magi status</code> lists them, and <code>magi retire load/s1-0 load/s1-1 …</code> removes them (<a href="/handbook/machine/backup-and-redaction/#ending-a-stream">Ending a stream</a>).</p>
+<p><code>magi bench</code> runs a seeded workload and says what it cost. By default it runs in its own process, on a scratch store it makes in your cache directory and removes when it is done, so a measurement leaves nothing behind. <code>--magid</code> runs it through magid instead, many clients at once, on streams of its own, <code>bench/…</code>, in your store, which it retires when it is done:</p>
+<pre class="term term__body">$ magi bench --magid --clients 64 --records 64000 --size 200 --durability group
+64000 records of 200 B in batches of 1, 64 clients, group: 131010 records/s; per call p50 474.7 us, p99 889.0 us
+  through magid, in your store; its 4 streams retired</pre>
+<p>This one ran on a store in memory, so its syncs cost nothing; on your disk the figure is your disk's. <code>--clients 1</code> shows what one program pays, and <code>--durability sync</code> what a sync of its own costs. The difference between a run with <code>--magid</code> and one without is what the socket and magid add to a batch. <code>--store DIR</code> runs it in a directory you choose, and leaves it there to look at.</p>
 <h2 id="measuring-the-gpu-on-your-machine" class="section-title">Measuring the GPU on your machine</h2>
 <p>magid measures by itself, the first time it finds the GPU and whenever the GPU, its driver or MAGI changes, from what size each kind of search, and each column scan, is faster on the GPU (<a href="/handbook/machine/finding-things/#searching-on-the-gpu">Searching on the GPU</a>). To measure by hand and see every size it tries:</p>
 <pre class="term term__body">$ doas /usr/libexec/magid profile</pre>
@@ -355,10 +358,13 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>many writers, one writer, each durability</td><td><code>magi load [--clients N] [--records N] [--size B] [--batch N] [--durability D]</code></td>
+<td>one writer in this process, on a scratch store it removes</td><td><code>magi bench [--records N] [--size B] [--batch N] [--durability D]</code></td>
 </tr>
 <tr>
-<td>the same in this process, with no magid</td><td><code>magi load --store DIR</code></td>
+<td>many writers through magid, on streams it retires after</td><td><code>magi bench --magid [--clients N] [--buffered] ...</code></td>
+</tr>
+<tr>
+<td>the same in a directory you keep</td><td><code>magi bench --store DIR</code></td>
 </tr>
 <tr>
 <td>where the GPU pays (magid measures it itself)</td><td><code>doas /usr/libexec/magid profile</code></td>

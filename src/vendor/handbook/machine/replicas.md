@@ -42,18 +42,18 @@ This lets uid 1000 on eva-01 keep a backup of uid 1000's store on eva-00 for thi
 
 On the machine that will keep it:
 
-1. Run `magi` and press `ctrl+space`.
+1. Run `magi` and press `:`.
 2. Choose **replica add**, type the machine's name as Plexus names it, and press `enter`.
 3. Press `0` for **Replicas**. The new backup is listed, with what it is doing.
 
 ```tui magi-replicas
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ replicas ──────────────────────────────────────────────── Enter reads it | ctrl+space: replica add, replica remove ─╮
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ replicas ────────────────────────────────────────────────────────── Enter reads it · : replica add, replica remove ─╮
 │   replica          from                   behind      holds  heard         state                                     │
 │ ● this machine     its own store, which magid serves here                                                            │
-│   eva-00           eva-00                    0 B    7.8 MiB  2 s ago       following                                 │
-│   zgx3             zgx3                      0 B       32 B  never         waiting to connect again: connecting to.. │
 │                                                                                                                      │
+│ no replicas: the palette's replica add (:, ctrl+space or Ctrl-p) keeps one of a machine your organisation's Plexus   │
+│ lets this one follow                                                                                                 │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -82,7 +82,7 @@ On the machine that will keep it:
 │                                                                                                                      │
 │                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · : Ctrl-p every verb · ? help · q quit
 ```
 
 From a script:
@@ -92,7 +92,7 @@ $ magi replica add eva-00
 keeping a replica eva-00; magi replicas says how it goes
 ```
 
-The backup starts from your store on eva-00 as it is now, and then follows it as it is written. Your store on eva-00 is not touched by this. **replica remove** in `ctrl+space`, or `magi replica remove eva-00`, stops following and deletes everything the backup held. Root's store, the machine's own, is backed up the same way with `doas magi`, under a grant for uid 0.
+The backup starts from your store on eva-00 as it is now, and then follows it as it is written. Your store on eva-00 is not touched by this. **replica remove** in the palette (`:`), or `magi replica remove eva-00`, stops following and deletes everything the backup held; it says how much that is and asks first, as every act that ends something does (`--yes` does not ask, `--dry-run` only says). Root's store, the machine's own, is backed up the same way with `doas magi`, under a grant for uid 0.
 
 ## How current a backup is
 
@@ -112,8 +112,8 @@ eva-00  from eva-00  following  at 9cc577 of 9cc577 (0 B behind)  9.8 MiB  heard
 
 ```
 $ magi --replica eva-00.ledger tail replica/link -n 2
-3 86504cd8+26110.473294445s cut from=1797986732 why=the source closed the connection
-4 86504cd8+26261.763040166s back at=1797986883 from=1797986732 gone=151
+3 12-24 14:02:11.473 cut from=1797986732 why=the source closed the connection
+4 12-24 14:04:42.763 back at=1797986883 from=1797986732 gone=151
 ```
 
 **On your machine,** `magi followers` lists every machine that keeps a backup of your store, how far it holds it, and whether your store still keeps its log for it:
@@ -125,16 +125,24 @@ peer:eva-01  holds 9cc577 of 9cc577 (0 B behind)  heard 1 s ago  following
 
 ## Restoring your store
 
-When your store is lost or damaged, bring it back from its backup into an empty store. A store that holds anything is never restored into: move it aside first, and restart magid if it is open.
-
-1. Run `magi` and press `ctrl+space`.
-2. Choose **restore**, type the name of the machine that keeps the backup, and press `enter`.
-3. Confirm. The output panel says what came back.
-
-From a script:
+When your store is lost or damaged, bring it back from its backup into an empty store. A store that holds anything, a stream, one retired or a type, is never restored into; `magi restore` refuses it and says how to set it aside whole, which takes root because the store is magid's:
 
 ```
 $ magi restore --from eva-01
+magi: your store holds 3 streams and 1 type: a restore goes into an empty store only, never merging into a live one. To set it aside whole and keep it:
+  doas mv /var/lib/magi/stores/1000 /var/lib/magi/stores/1000.before-restore
+  doas systemctl restart magid
+then magi restore again
+```
+
+1. Run `magi` and press `:`.
+2. Choose **restore**, type the name of the machine that keeps the backup, and press `enter`.
+3. The confirmation says what the restore will do. Choose **restore**, or press `y`; `No` is chosen until you do. The output panel says what came back.
+
+From a script, `magi restore` asks the same on a terminal, `--yes` does not ask, `--dry-run` only says, and without a terminal to ask on it refuses unless given `--yes`.
+
+```
+$ magi restore --from eva-01 --yes
 restored 2 streams, 300000 records, from the replica eva-01 keeps (eva-00)
   the store to 9d4d0e, batch 16, commit dbea2506ddb8c4d5
   eva-01 last heard from this machine 5 s ago; it was then 0 B behind
@@ -187,14 +195,14 @@ A backup is only read. It refuses every write, whose one writer is its source; w
 | command | |
 | --- | --- |
 | `magi replica add NAME` | keep a backup of your store on the machine NAME |
-| `magi replica remove NAME` | stop keeping it, and delete everything it held |
+| `magi replica remove NAME [--yes] [--dry-run]` | stop keeping it, and delete everything it held, after saying how much and asking |
 | `magi replicas` | every backup kept here: where it ends, how far behind, when its source was last heard from, and every gap |
-| `magi restore --from NAME [--trust-backup-keys]` | bring your store back, into an empty store, from the backup NAME keeps |
+| `magi restore --from NAME [--trust-backup-keys] [--yes] [--dry-run]` | bring your store back, into an empty store, from the backup NAME keeps |
 | `magi followers` | every machine that keeps a backup of your store, and how far it holds it |
 | `magi --replica NAME VERB ...` | any reading verb, answered from the backup NAME keeps here |
 | `magi --replica NAME.ledger tail replica/link` | the backup's own record of its link |
 | `plexus grant ID MACHINE UID magi SOURCE TTL`, `plexus revoke ID` | let uid UID on MACHINE keep a backup of, or restore from, the same uid's store on SOURCE, and take it back |
 
-On the dashboard, **Replicas** (`0`) lists backups and `enter` reads one; `ctrl+space` has **replica add**, **replica remove**, **restore** and **followers**.
+Each that answers takes `--json` and `--jsonl`. On the dashboard, **Replicas** (`0`) lists backups and `enter` reads one; the palette (`:`) has **replica add**, **replica remove**, **restore** and **followers**.
 
 The services involved are `magi-door.service`, which carries the connections between machines on TCP 18730 (the firewall opens this port only on the WireGuard interface), and `magid-peer.socket`. Both are enabled when MAGI is installed. A machine with no Plexus membership is not reachable by any other machine, and reaches none.

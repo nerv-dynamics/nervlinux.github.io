@@ -6,10 +6,10 @@ Casper is the part of MAGI that asks a model: it reads your documents and propos
 
 - **A model's answer is kept as it was given.** Each answer is a record in `casper/raw`, with the question it answers, and a question that has an answer is never asked again. Run Casper over the same documents a second time and it asks nothing.
 - **What Casper makes, it makes from those answers alone.** Facts, proposed claims and proposed identities are made by a program that asks no model, so a better version of that program, or a new vocabulary's reading of answers already kept, costs no model time.
-- **Nothing it writes is the machine's own word.** Every stream it writes is marked *inferred*. A proposed claim waits for you to adopt it with `balthasar claim --from`; a proposed identity waits for your `magi same … yes`. Casper cannot write either.
+- **Nothing it writes is the machine's own word.** Every stream it writes is marked *inferred*. A proposed claim waits for you to adopt it with `balthasar claim --from`; a proposed identity waits for your `magi graph same … yes`. Casper cannot write either.
 - **Only words you declared.** A model is held to your vocabulary while it answers, and every fact must name things a program on your machine already records: a function or a file of a tree `magi-code` read. Anything else is refused, and counted.
 - **Only a model that keeps to the vocabulary while it answers.** Casper checks this itself when you add a model, and again on every answer.
-- **Removing it changes nothing else.** `doas dnf remove nerv-casper` leaves `magi-code`, the journal, `magi search` and `magi reach` as they were, and what Casper made stays readable. `doas dnf install nerv-casper` brings it back with nothing asked or made again.
+- **Removing it changes nothing else.** `doas dnf remove nerv-casper` leaves `magi-code`, the journal, `magi find` and `magi graph reach` as they were, and what Casper made stays readable. `doas dnf install nerv-casper` brings it back with nothing asked or made again.
 
 ## Installing it
 
@@ -69,7 +69,7 @@ $ balthasar claim --from casper/live/proposals 'setting-required-for(kernelcore=
 
 balthasar shows the claim and the passages it was read from, and asks before recording it as yours, unverified.
 
-`casper same` asks, for each rule of `magi same code.same/`, which definition in one tree a name the other uses and defines nowhere is. A match goes among the proposals that `magi same code.same/ ask` shows, marked `candidate:casper:MODEL`, and joins nothing until you answer `yes`.
+`casper same` asks, for each rule of `magi graph same code.same/`, which definition in one tree a name the other uses and defines nowhere is. A match goes among the proposals that `magi graph same code.same/ ask` shows, marked `candidate:casper:MODEL`, and joins nothing until you answer `yes`.
 
 ## A new model, or a new vocabulary
 

@@ -145,6 +145,8 @@
 <li><a href="#agents-on-other-machines">Agents on other machines</a></li>
 <li><a href="#questions">Questions</a></li>
 <li><a href="#sub-agents">Sub-agents</a></li>
+<li><a href="#instructions-for-every-agent">Instructions for every agent</a></li>
+<li><a href="#limits-on-a-turn">Limits on a turn</a></li>
 <li><a href="#memory">Memory</a></li>
 <li><a href="#earlier-conversations">Earlier conversations</a></li>
 <li><a href="#long-conversations">Long conversations</a></li>
@@ -189,6 +191,8 @@
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -206,7 +210,7 @@ $ (umask 077; cat &gt; ~/.config/yui/keys/10.0.0.5:8000)</pre>
 <p>The S2 that yui started runs until <code>ctrl+space</code>, then <em>Stop S2</em>, or until yui's background agent stops. An S2 you run yourself, as <a href="/handbook/machine/ai-development/#serving-a-model">AI development</a> shows, is used as it is and left alone.</p>
 <h2 id="conversations-from-a-script" class="section-title">Conversations from a script</h2>
 <p><code>ctrl+s</code> lists every conversation, the most recently used first, with what the one under the cursor is about and its last exchange. What it is about is the goal its summary states once it is long enough to be summarized, and before that the first thing you wrote in it; typing finds a conversation by that too, not only by its title. Choosing one moves yui into the directory it was held in. <code>yui sessions</code> prints the same list, with each conversation's name.</p>
-<p>A conversation is called by the first line you wrote in it until you rename it: <code>ctrl+r</code> (or <code>F2</code>) on it in <code>ctrl+s</code>, <em>Rename</em> in <code>ctrl+space</code> or <code>/rename NAME</code> for the one you are in, or <code>yui rename NAME TITLE…</code> from a script. An empty name gives the first line back. The switcher, the board and a search's hits all say the new name.</p>
+<p>A conversation is called by the first line you wrote in it until you rename it: <code>ctrl+r</code> (or <code>F2</code>) on it in <code>ctrl+s</code>, <em>Rename</em> in <code>ctrl+space</code> or <code>/rename NAME</code> for the one you are in, or <code>yui rename NAME TITLE…</code> from a script. An empty name gives the first line back. The header, the switcher, the board and a search's hits all say the new name.</p>
 <p><code>delete</code> (or <code>ctrl+x</code>) on a conversation in <code>ctrl+s</code> asks to forget it, and a second press forgets it: the conversation, the messages other agents sent it, its turns in the search, its summary, its card and what plugins kept for it are gone, and the disk they took comes back. What other conversations hold stays: a message it sent, and the approvals it gave or was given. One that is open in a terminal, taking a turn or waiting on you is not forgotten until it is not. <code>yui forget NAME…</code> forgets from a script, several at once.</p>
 <p><code>yui show NAME</code> prints a conversation as plain text, for a script or an agent elsewhere: its last five messages and what ran between them, each output cut to a few lines. <code>--full</code> prints all of it, whole, and <code>--follow</code> stays and prints it as it goes on. <code>yui send NAME TEXT</code> asks it and prints the answer as it comes, until the turn ends, or until a question for you waits, which only you answer. What <code>send</code> asks counts as another agent's words, not yours: once it has written in a conversation, your standing grants no longer cover the agent's calls there.</p>
 <p><code>yui open NAME</code> opens the conversation NAME names: its name, the end of it, or words of its title, as long as only one conversation answers. Each terminal is a yui of its own, so one tmux window per conversation is <code>tmux new-window 'yui open build'</code>, <code>tmux new-window 'yui open review'</code>, and so on. Moving to another conversation in one window moves no other.</p>
@@ -214,7 +218,7 @@ $ (umask 077; cat &gt; ~/.config/yui/keys/10.0.0.5:8000)</pre>
 <p><code>yui ps</code> shows what every agent is doing: <em>working</em>, <em>needs-you</em> when a question waits for you, <em>done-waiting</em> when it has finished and waits for the next message, or <em>blocked</em> when its turn failed. With each comes since when, the machine, the directory and branch it works in, and what it waits on or what you asked it. An agent working when the machine stopped is shown blocked until you open its conversation again. <code>yui ps --follow</code> stays open and prints an agent's line again each time it changes.</p>
 <p>The same state shows in two more places, as a glyph: a yellow ◆ for <em>needs-you</em>, a cyan ● for <em>working</em>, a green ○ for <em>done-waiting</em> and a red ✕ for <em>blocked</em>. In <code>ctrl+s</code> it comes before each conversation, and a blocked one says why. Inside tmux, each window carries one glyph per agent open in it, so you see every agent from whichever window you are in, and the terminal bell rings when an agent comes to need you. An agent another yui holds shows the state its own yui gives it.</p>
 <h2 id="settings-from-a-script" class="section-title">Settings from a script</h2>
-<p>Everything <code>ctrl+space</code> changes is a command too, for a script, or an agent elsewhere, to change without a terminal to draw in. Each one given nothing more prints how things stand; given more, it changes them first and prints how they stand after. NAME is a conversation, as for <code>yui open</code>.</p>
+<p><code>yui --help</code> lists every verb in a line, <code>yui help VERB</code> says what one does, and a mistyped verb is answered with the nearest. Everything <code>ctrl+space</code> changes is a command too, for a script, or an agent elsewhere, to change without a terminal to draw in. Each one given nothing more prints how things stand; given more, it changes them first and prints how they stand after. NAME is a conversation, as for <code>yui open</code>.</p>
 <div class="table-scroll">
 <table class="data">
 <thead><tr>
@@ -222,7 +226,7 @@ $ (umask 077; cat &gt; ~/.config/yui/keys/10.0.0.5:8000)</pre>
 </tr></thead>
 <tbody>
 <tr>
-<td><code>yui model NAME [MODEL] [--endpoint E] [--effort E]</code></td><td>the model a conversation talks to, and how hard it thinks</td>
+<td>`yui model NAME [MODEL] [--endpoint E] [--effort E] [--steps N\</td><td>off] [--think N\</td><td>off]`</td><td>the model a conversation talks to, how hard it thinks, and its <a href="#limits-on-a-turn">limits on a turn</a></td>
 </tr>
 <tr>
 <td>`yui sandbox NAME [grant PATH [--write] \</td><td>revoke PATH \</td><td>net on\</td><td>off]`</td><td>what its agent can reach</td>
@@ -273,9 +277,9 @@ $ (umask 077; cat &gt; ~/.config/yui/keys/10.0.0.5:8000)</pre>
 <p>These are yours, as the TUI is. What keeps an agent of yui's from running them is its sandbox, not the program you happen to use: no sandbox holds yuid's socket or yui's files (<a href="#the-sandbox">The sandbox</a>).</p>
 <h2 id="the-board" class="section-title">The board</h2>
 <p><em>Board</em> in the commands (<code>ctrl+space</code>), or <code>yui board</code>, shows every agent at once, one tile each: its state and since when, where it works and on which branch, the last lines of what it is doing, and the question it waits on, if one. <code>y</code> or <code>n</code> answers that question from the board; anything more, such as editing the call, opens the conversation with <code>enter</code>. On a narrow terminal the tiles become a list.</p>
-<p>The board is the same in every yui, on any terminal: <code>p</code> pins a tile first, <code>&lt;</code> and <code>&gt;</code> move it, and <code>x</code> takes it off until its agent next works or needs you. <em>Next that needs you</em>, in the commands, opens the next agent in the board's order that a question waits on. yui has no keys of its own between agents: give each agent a tmux window, and move between them as between any windows.</p>
+<p>The board is the same in every yui, on any terminal: <code>p</code> pins a tile first, <code>&lt;</code> and <code>&gt;</code> move it, and <code>x</code> takes it off until its agent next works or needs you. <em>Next waiting agent</em>, in the commands, opens the next agent in the board's order that a question waits on. <code>ctrl+b</code> shows the board from a conversation, and <code>esc</code> or <code>ctrl+b</code> goes back. Otherwise, give each agent a tmux window, and move between them as between any windows.</p>
 <p>What you were writing to one agent, sent or not yet, waits in its composer until you come back. While another agent needs you, the footer says so.</p>
-<p>An agent keeps a to-do list for its work with the <code>todo</code> tool. Each task is to do, doing or done, and the agent writes the whole list each time. The list stays with the conversation, after a restart too. It shows in a panel at the top right; <em>Show or hide panels</em>, in the commands, puts it away.</p>
+<p>An agent keeps a to-do list for its work with the <code>todo</code> tool. Each task is to do, doing or done, and the agent writes the whole list each time. The list stays with the conversation, after a restart too. It shows in a panel at the top right; <em>Panels</em>, in the commands, puts it away.</p>
 <p>Its tile, <code>yui ps</code> and the other agents read how far it has got: <code>2 of 5 done</code>. A list holds up to 50 tasks of one line each.</p>
 <h2 id="agents-talking-to-each-other" class="section-title">Agents talking to each other</h2>
 <p>Each agent can see the others and write to them. It lists them with <code>agents</code> (the same cards <code>yui ps</code> shows) and sends with <code>message</code>: a note, a question, a request, a reply or a done. Each message is addressed to one agent, on a thread, and can refer to issues, branches or paths.</p>
@@ -295,8 +299,29 @@ session-1734-ab12 is here now; `yui open session-1734-ab12` goes on with it</pre
 <h2 id="questions" class="section-title">Questions</h2>
 <p>An agent that needs your decision asks it on a card, with up to nine choices: a number answers, the arrows and <code>enter</code> choose, and anything you type is your answer instead. A reply that starts with a digit is begun with a space. Where several choices may be taken, a number or the space bar marks one and <code>enter</code> sends them all. From the board, the tile's number answers it. A question is yours: no approver is shown it, and no "always" covers it.</p>
 <h2 id="sub-agents" class="section-title">Sub-agents</h2>
-<p>An agent can hand a task to a sub-agent and wait for its answer. The sub-agent is an agent of its own, on the board, its card marked <code>↳</code> with the name of the one that started it; you can open it and answer its cards. It is given the task and nothing else of the conversation, and the sandbox its parent had when it started, the network only if the parent had it. While it works, its parent's call shows what it is doing. Stopping the parent stops it. Sub-agents start sub-agents of their own two levels down and no further.</p>
-<p>What a sub-agent answers is trusted as far as its own conversation: one that read a web page answers with outside content, and its parent's later sends are asked for.</p>
+<p>An agent can hand a task to a sub-agent. The sub-agent is an agent of its own, on the board, its card marked <code>↳</code> with the name of the one that started it; you can open it and answer its cards. It is given the task and nothing else of the conversation. Sub-agents start sub-agents of their own two levels down and no further.</p>
+<p>By default the agent waits for the sub-agent's answer, and its call shows what the sub-agent is doing meanwhile; stopping the agent stops it. Started in the background, the sub-agent works while the agent goes on: the call returns its name at once, and each time it finishes a turn, its last words reach the agent as a reply, which starts the agent's next turn if it has nothing to do (<a href="#agents-talking-to-each-other">Agents talking to each other</a>). An agent that starts several in the background has them work at the same time. Stopping the agent stops none of them, and one that you go on talking to reports each later turn too, also after yui's daemon has started again.</p>
+<p>On this machine, a sub-agent has the sandbox its parent had when it started, the network only if the parent had it. An agent can also start one on another machine, by the machine's name as <code>agents</code> gives it. There it is always in the background, named <code>NAME@MACHINE</code>, and has the sandbox a conversation on that machine starts with, which is not its parent's to give: starting one asks for your approval, or the approver's. It works in the directory it is given, which must exist there; given none, in its parent's directory when that machine has the same one, and in your home when it does not.</p>
+<p>What a sub-agent answers is trusted as far as its own conversation: one that read a web page answers with outside content, and its parent's later sends are asked for. One on another machine is trusted as a message from there is, never above another agent's words.</p>
+<h3 id="roles" class="sub-title">Roles</h3>
+<p>A role is a kind of sub-agent you describe once, for agents to start by name. Each is a file in <code>~/.config/yui/agents/</code>, named for the role:</p>
+<pre class="term term__body">---
+description: Reviews a change for bugs, and changes nothing
+model: qwen3-coder
+steps: 30
+think: 4000
+---
+You review. Read the change you are given, and the code around it…</pre>
+<p>The agent is shown each role's name and description, and chooses one when it starts a sub-agent. The text below the header goes before the sub-agent's task. <code>description</code> is required; <code>model</code> (another model on the same endpoint), <code>steps</code> and <code>think</code> (<a href="#limits-on-a-turn">Limits on a turn</a>) are optional, and a key that is none of these makes the file refused rather than read half-way. A role decides how a sub-agent is instructed, never what it can reach: that is its parent's, as for any sub-agent. Roles come from your configuration only, never from a project's files.</p>
+<h2 id="instructions-for-every-agent" class="section-title">Instructions for every agent</h2>
+<p><code>AGENTS.md</code> files say what every agent working somewhere should know: how the project builds, what not to touch, how its changes are made. An agent is given yours, <code>~/.config/yui/AGENTS.md</code>, then the project's: each <code>AGENTS.md</code> from the project's root, the directory holding its <code>.git</code>, down to the directory the conversation works in, the most general first. Outside a project, only that directory's own is read. They come before the conversation, with memory's line, and what you say in the conversation comes first.</p>
+<p>A change to one reaches a conversation the next time it starts, or after it has been idle ten minutes, never halfway through. Each file is given up to 64 KiB, and all of them together up to 128 KiB; past that the agent is told where they were cut.</p>
+<h2 id="limits-on-a-turn" class="section-title">Limits on a turn</h2>
+<p>Two limits, both off until you set them for a conversation with <code>yui model NAME --steps N --think N</code> (<a href="#settings-from-a-script">Settings from a script</a>); <code>off</code> in place of a number takes one off again. A sub-agent starts with its parent's, or its role's.</p>
+<ul class="list">
+<li><strong>Steps.</strong> A turn asks the model for at most N replies. The last is asked with the agent's tools taken away and a word that it is the last, so the agent says what it did, what it found and what is left, rather than stopping in the middle of a call.</li>
+<li><strong>Thinking.</strong> A reply thinks for about N tokens at most. Past that, its thinking is ended in its own words, <em>Alright, I've thought about this long enough. Time to act on what I have.</em>, and the model goes on from there to act. This needs an endpoint that continues a reply it is given the start of, as vLLM's <code>continue_final_message</code> does; one that cannot, S2 among them, starts the reply again instead, and the budget does not hold there.</li>
+</ul>
 <h2 id="memory" class="section-title">Memory</h2>
 <p>An agent can keep a short note for later conversations, under a title, for this project (its git repository) or for every project. Writing again under a title the project already has rewrites that note rather than adding another.</p>
 <p>Nothing of the notes is put in front of an agent. It is told how many it has, and searches them with its <code>recall</code> tool when its work calls for it: by the words it expects in them, then reading one whole. A change reaches a conversation the next time it starts, or after it has been idle ten minutes, never halfway through.</p>
@@ -307,7 +332,7 @@ session-1734-ab12 is here now; `yui open session-1734-ab12` goes on with it</pre
 <p>A conversation can go on longer than a model can read at once. Before it gets there, yui has the model summarize it, beside the work and without stopping it, once a request fills 75% of what the model can read. From the next request on, the model is sent the summary in place of the conversation's start, then the messages you wrote in that part word for word, newest first, as many as fit in 24 KiB, then the names it used (issues, merge requests, commits, paths, addresses), and then the most recent part of the conversation as it was, about 10,000 to 25,000 tokens of it. Your last message is always sent whole. A line in the conversation says when it happens.</p>
 <p>You do not wait for a summary unless a request comes close to filling the model, at 92.5%, before the summary is written, or the model refuses a request as too long: then that request waits for it. If the model cannot write one, yui makes one from your messages, the names, and the previous summary. The next summary is written from the last one and what came after it. The whole conversation is still kept: <code>history</code> finds and reads any of it. The summary is kept with the conversation, so a conversation you come back to after a restart goes on from it.</p>
 <p>How much a model can read is what its server says (<code>max_model_len</code>, as vLLM gives it); for a server that says nothing, yui takes 128K tokens. A conversation with Claude is summarized by Claude Code itself.</p>
-<p><code>ctrl+space</code>, then <em>Context</em>, turns summarizing on or off and sets where it starts, from 50% to 90%; a request then waits from seven tenths of the way from there to the whole window. Starting later summarizes less often, so less is lost to summaries, and sends longer requests in between. The same picker switches the pruning strategies, which leave out what a conversation no longer needs: a call's output repeated by a later one, the middle of a very large output, a failure a later call got past, earlier reasoning, a failed call's arguments, and a file's earlier reads once it was read or changed again. What is left out can be recalled whole. The choices are kept in <code>~/.config/yui/context</code> and hold for every conversation from its next turn.</p>
+<p><code>ctrl+space</code>, then <em>Long conversations</em>, turns summarizing on or off and sets where it starts, from 50% to 90%; a request then waits from seven tenths of the way from there to the whole window. Starting later summarizes less often, so less is lost to summaries, and sends longer requests in between. The same picker switches the pruning strategies, which leave out what a conversation no longer needs: a call's output repeated by a later one, the middle of a very large output, a failure a later call got past, earlier reasoning, a failed call's arguments, and a file's earlier reads once it was read or changed again. What is left out can be recalled whole. The choices are kept in <code>~/.config/yui/context</code> and hold for every conversation from its next turn.</p>
 <h2 id="the-handbook" class="section-title">The handbook</h2>
 <p>This handbook is on the machine, in <code>/usr/share/doc/nerv/handbook</code>, as it stands for the software installed. An agent searches it with <code>nerv doc</code> and its words, and reads a section with <code>nerv doc read</code>, before guessing how something on Nerv works.</p>
 <h2 id="the-sandbox" class="section-title">The sandbox</h2>
@@ -328,7 +353,7 @@ session-1734-ab12 is here now; `yui open session-1734-ab12` goes on with it</pre
 <td><code>n</code></td><td>refuse; type why, or nothing, and press enter</td>
 </tr>
 <tr>
-<td><code>e</code></td><td>change what it would do, then press enter</td>
+<td><code>e</code></td><td>change what it would do, then press enter: a command as the command, a file's new text as the text, anything else as its arguments</td>
 </tr>
 <tr>
 <td><code>esc</code></td><td>stop the agent</td>
@@ -339,8 +364,8 @@ session-1734-ab12 is here now; `yui open session-1734-ab12` goes on with it</pre
 <p><code>ctrl+space</code>, then <em>Sandbox</em>, lists what the agent can reach. Enter on a path takes it back; enter on the network gives it or takes it back. What you give is kept with the conversation.</p>
 <p>yui's own files are never in the sandbox, whatever you grant: <code>~/.config/yui</code>, <code>~/.local/state/yui</code>, your runtime directory under <code>/run/user</code>, and magi's sockets. A grant of your home directory leaves them out, and a grant of one of them is refused. What reached them could change what holds the agent, or speak to yui as you, through its socket or the settings' commands. A conversation started inside one of them gets no default grant, as one started in your home directory does not.</p>
 <p>What you type is yours to act on; text that came from elsewhere is not. Once a conversation holds outside content, a command that could reach the network is asked for again, the card saying why. A paste of eight lines or more counts as outside content: it usually came from a log, a page or a message. Typing and short pastes are yours. So does what a command prints while the agent has the network, since it could have fetched it from anywhere.</p>
-<p>On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, <code>a</code> on a card allows that tool in the conversation from then on, after a restart too, but never once outside content has arrived.</p>
-<p><code>ctrl+space</code>, then <em>Standing grants</em>, lists every <code>a</code> you have given and that still holds: the tool, the conversation it holds in (every conversation, for starting S2), who gave it and since when. Enter on one takes it back. The next such call is asked for again, in a turn already under way too.</p>
+<p>On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, <code>a</code> on a card allows that tool in the conversation from then on, after a restart too, but never once outside content has arrived. A card offers <code>a</code> only where it would hold: not once outside content has arrived, and not for a question only you answer each time, such as a grant; the card says which.</p>
+<p><code>ctrl+space</code>, then <em>Standing grants</em> (<code>/grants</code>), lists every <code>a</code> you have given and that still holds: the tool, the conversation it holds in (every conversation, for starting S2), who gave it and since when. Enter on one takes it back. The next such call is asked for again, in a turn already under way too.</p>
 <h2 id="an-agent-that-approves-for-the-others" class="section-title">An agent that approves for the others</h2>
 <p>The questions an agent asks are of two kinds. Some only you can answer: a path outside the sandbox, the network itself, a command where there is no sandbox. Others another agent may answer for you. Today that is one thing: reaching the network after outside content has arrived.</p>
 <p><code>ctrl+space</code>, then <em>Approver</em>, makes the conversation you are in the approver. Tell it in your own words what to allow. From then on, when another agent asks something an approver may answer, the question goes to the approver as well as up on that agent's card. The approver allows it, refuses it, or hands it to you. Its turn starts by itself, the asking agent shows <em>working</em> while it waits, and whichever of you answers first decides. If the approver ends its turn without deciding, or hands the question on, the asking agent shows <em>needs-you</em>. <em>Approver</em> again in the same conversation leaves no approver.</p>
@@ -399,7 +424,7 @@ args issue list -R *</pre>
 <p>A plugin is held like a command. Its own process, which sees each call before it runs, gets a sandbox of its own: the system read-only, a directory under yui's state, and no network. Each call of one of its tools runs inside the conversation's sandbox, seeing what the agent sees and reaching the network only when the agent was granted it; what it answers then counts as outside content, as a networked command's output does. Where yui cannot make a sandbox, a plugin runs as you, and its tools count as reaching outward.</p>
 <p>A plugin is set up in the TUI. <code>ctrl+space</code>, then <em>Plugins</em>, lists every plugin, whether it is on and what it gives: its tools, the calls or replies it checks, a channel, models. Enter on one shows <em>On</em>, which switches it for this machine, and its settings: on-off ones are switched, choices picked, text and secrets written in the composer (<code>enter</code> keeps it, an empty one goes back to the plugin's own, <code>esc</code> leaves it), and lists added to and taken from. On a wide terminal the chosen setting shows whole beside the list, so a long one is read without editing it, and after a change the list shows it. yui keeps them in <code>~/.config/yui/settings</code>, readable by you alone, hands them to the plugin when it starts, and starts it again when one changes. A secret is never shown again, only whether it is set. What a plugin says is wrong with its settings is listed under them. A plugin reads nothing else of yours.</p>
 <p>A plugin may also keep a little state for each conversation, draw a panel, and put one line on the agent's card. yuid keeps the state in magi and hands it back with each call. The plugin never reaches magi itself.</p>
-<p>A panel is a title, a list and lines. yui draws it in its own colours and shows nothing else a plugin sends. <em>Show or hide panels</em>, in the commands, shows or hides them all, and <em>Panels</em> chooses which. A plugin may read the agent's finished reply and ask for it again, once a turn at most, or warn you.</p>
+<p>A panel is a title, a list and lines. yui draws it in its own colours and shows nothing else a plugin sends. <em>Panels</em>, in the commands, shows or hides them all at once, on its first line, and each plugin's on the lines after. A plugin may read the agent's finished reply and ask for it again, once a turn at most, or warn you.</p>
 <p>A plugin may also serve models: yuid starts its endpoint apart, when a conversation first talks to one of them or the model switcher asks what it serves, and the model switcher lists them as the plugin says. Its agent's calls come back to yui and are decided like any other. yui's own <code>claude</code> is one; it runs as yuid does, since Claude Code is a program of yours, signed in as you. Another plugin's endpoint runs in a sandbox of its own with the network.</p>
 <p>A plugin may also be a channel: a way to reach conversations from somewhere else, a chat service, say. yuid starts the channel apart from the plugin's own process, with the network and the plugin's directory, and keeps it running. Each chat it holds is a client of its own, seeing a conversation as a terminal does, but allowed less: it opens conversations, asks them, stops them, and answers the agent's questions and only the cards an approver agent could answer too. Grants, the policy and the sandbox stay with you, at the terminal, whatever the plugin is. A channel cannot change its own settings: it can only ask you to add a line to one, saying why, and the question waits under the plugin in <em>Plugins</em>, and in a line in each open conversation, until you allow or refuse it. While a channel is ready, yuid does not exit when the terminals close; to have it running from login, <code>systemctl --user enable --now yui</code>.</p>
 <h3 id="fetching-pages" class="sub-title">Fetching pages</h3>
@@ -446,7 +471,7 @@ signed in to github</pre>
 <p>yuid follows the directory as it changes: a new file starts its server, a removed one stops it, and a changed one starts it again, all from the next request and with no restart. A server that runs here and stops is started again once; if it stops again it is left down, and <em>Tools</em> says so until its file changes.</p>
 <p>The file is followed only while it is yours and no one else can write it. A line yui does not understand leaves that server down, naming the file and the line.</p>
 <h2 id="switching-tools" class="section-title">Switching tools</h2>
-<p><code>ctrl+space</code>, then <em>Tools</em>, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one switches it on or off for this machine, or for this conversation only, which is kept with the conversation and overrides the machine. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off. A plugin switched off for the machine, here or in <em>Plugins</em>, does nothing at all: no calls or replies checked, no channel, no models.</p>
+<p><code>ctrl+space</code>, then <em>Tools</em>, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one shows its two switches, <em>This machine</em> and <em>This conversation</em>, each with where it stands; enter on either moves it on, from on to off to not switched. The conversation's is kept with it and overrides the machine's. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off. A plugin switched off for the machine, here or in <em>Plugins</em>, does nothing at all: no calls or replies checked, no channel, no models.</p>
 <p>The machine's switches are kept in <code>~/.config/yui/tools</code>, <code>off NAME</code> or <code>on NAME</code> to a line, which you may also edit by hand; a change holds from the next request. What the machine's policy denies stays off, whatever is switched. <code>approve</code> cannot be switched off: the approver decides with it, so choose the approver instead.</p>
 <h2 id="telegram" class="section-title">Telegram</h2>
 <p>A conversation can be reached from a Telegram chat, through yui's own <code>telegram</code> channel. Make a bot with Telegram's BotFather, then give yui its token: <code>ctrl+space</code>, then <em>Plugins</em>, then <em>telegram</em>, then <em>Bot token</em>. To have yuid running from login, so the bot answers with no terminal open:</p>
@@ -480,6 +505,7 @@ signed in to github</pre>
 <p>What you write in the chat is asked as if you typed it in the terminal, and the answer appears as it is written, with a line for each tool the agent runs. The terminal shows the same conversation, and the chat shows what was asked from the terminal. A message sent while the agent works goes when its turn ends. <code>/stop</code> ends the turn, <code>/new</code> starts a new conversation, <code>/open WORDS</code> opens the one the words name, and <code>/status</code> says which one this is. A reply too long for a few messages also comes as a file. A text file you send is read, as outside content, since anyone could have written it; voice notes and pictures are not read.</p>
 <p>A question the agent asks comes with its choices as buttons, and whatever you write while it waits is your answer. A card the agent raises comes with <em>Allow</em>, <em>Always</em> and <em>Refuse</em> when it is one an approver agent could answer; any other says to answer it in the terminal. Telegram carries the chat and can read it, which is why grants never go through it. Only private chats are answered: a group the bot is added to is ignored.</p>
 <h2 id="copy-and-paste" class="section-title">Copy and paste</h2>
+<p>The agent's replies are drawn as markdown: headings, lists nested and ticked, quotes, rules, code coloured by its language, links with their address beside them, and tables in boxes fitted to the width, their widest cells wrapped. A table too wide to box at all is shown a row at a time, each cell under its column's name. Code is never wrapped: a line too long is cut, and the cut marked.</p>
 <p>Drag across the conversation to copy; the text goes to your clipboard, over SSH and through tmux, without the frames around it. <code>ctrl+y</code> copies the agent's last answer, and the commands (<code>ctrl+space</code>) copy the last code block or the last command's output. Hold shift to use your terminal's own selection instead.</p>
 <p>A file dropped onto the terminal, or a pasted path, is attached to your message. A long paste is shown as a single line, <code>[paste 1 · 240 lines]</code>, and sent whole.</p>
 <h2 id="keys" class="section-title">Keys</h2>
@@ -499,13 +525,25 @@ signed in to github</pre>
 <td><code>esc</code></td><td>stop the agent</td>
 </tr>
 <tr>
-<td><code>ctrl+space</code> or <code>/</code></td><td>commands; in them, <code>esc</code> goes back a step</td>
+<td><code>ctrl+space</code></td><td>every command, in sections; in them, <code>esc</code> goes back a step</td>
+</tr>
+<tr>
+<td><code>/</code></td><td>a command, typed: the list shows what it may be, <code>tab</code> completes it, <code>enter</code> runs it</td>
 </tr>
 <tr>
 <td><code>ctrl+s</code></td><td>conversations</td>
 </tr>
 <tr>
+<td><code>ctrl+b</code></td><td>the board</td>
+</tr>
+<tr>
 <td><code>@</code></td><td>attach a file</td>
+</tr>
+<tr>
+<td><code>ctrl+g</code></td><td>write the message in your editor, <code>$VISUAL</code> or <code>$EDITOR</code></td>
+</tr>
+<tr>
+<td><code>↑</code> <code>↓</code></td><td>in an empty composer, your earlier messages in this conversation</td>
 </tr>
 <tr>
 <td><code>shift+tab</code></td><td>how hard the model thinks</td>
@@ -514,7 +552,10 @@ signed in to github</pre>
 <td><code>ctrl+t</code></td><td>show the model's thinking</td>
 </tr>
 <tr>
-<td><code>ctrl+o</code></td><td>open or close the last tool call; a click does the same</td>
+<td><code>ctrl+↑</code> <code>ctrl+↓</code></td><td>move between tool calls</td>
+</tr>
+<tr>
+<td><code>ctrl+o</code></td><td>open or close the call chosen, or else the last; a click does the same</td>
 </tr>
 <tr>
 <td><code>ctrl+d</code></td><td>leave; the agent carries on</td>
@@ -522,6 +563,9 @@ signed in to github</pre>
 </tbody>
 </table>
 </div>
+<p><em>Keys</em>, in the commands, lists them all, and <code>yui help keys</code> prints them. A list says every key it answers along its bottom edge, and asks there too: forgetting a conversation in <code>ctrl+s</code> asks along it before a second <code>del</code> forgets. Every command has a name after <code>/</code>, the same in the palette and the composer: <code>/rename NAME</code>, <code>/effort high</code>, <code>/model</code>, <code>/board</code>. A line whose first word names no command is sent as a message, so a path can start one; a word alone is taken for a command mistyped, and stays in the composer.</p>
+<p>A call that failed shows the last lines of what it printed without being opened, and an error from yui itself stays in the conversation, in red, where it can be read after.</p>
+<p>The header says how full the model is, <code>41% of 128K</code>, once a reply has said so and the server says how much it reads: in yellow once a summary is being written, in red once a request would wait for one (see <a href="#long-conversations">Long conversations</a>).</p>
 <p>In the composer, <code>ctrl+z</code> undoes and <code>ctrl+shift+z</code> redoes, what you sent and what <code>ctrl+u</code> or <code>ctrl+w</code> took included, and <code>ctrl+left</code> and <code>ctrl+right</code> move by word.</p>
 <p>yui draws in Myelin, dark unless <code>NERV_THEME=light</code>, and moves briefly where something opens, changes or asks for you unless <code>NERV_MOTION=off</code>, as <a href="/handbook/machine/the-first-hour/#nervs-own-full-screen-programs">Nerv's own full-screen programs</a> all do.</p>
       </div>

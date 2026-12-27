@@ -13,8 +13,8 @@ $ magi-code index
 319492 facts written, 0 retracted, in code/nerv-linux/facts
 not parsed, no grammar: 420 spec, 318 patch, 108 none, 107 c, 91 toml, 69 md, 53 conf, 48 cfg, ...
 $ magi facts code/nerv-linux/names base_cmdline
-160641 path="src/cage/src/cmdline.rs" start=1272 rule="definition.function" name="base_cmdline" end=1377 line=22 scope="" blob=0x7a34… projector=0xda4e… lang="rust"
-172636 path="src/cage/src/seal.rs" start=24461 rule="reference.call-in-macro" name="base_cmdline" end=24473 line=493 scope="cmd_seal" blob=0xd0f2… projector=0xda4e… lang="rust"
+v160641 path="src/cage/src/cmdline.rs" start=1272 rule="definition.function" name="base_cmdline" end=1377 line=22 scope="" blob=0x7a34… projector=0xda4e… lang="rust"
+v172636 path="src/cage/src/seal.rs" start=24461 rule="reference.call-in-macro" name="base_cmdline" end=24473 line=493 scope="cmd_seal" blob=0xd0f2… projector=0xda4e… lang="rust"
 …
 ```
 
@@ -49,14 +49,14 @@ code/nerv-linux/ is code.b/nerv-linux/ now: version c65ce09734bd, 297398 facts, 
 
 ## Following calls
 
-`code/NAME/calls` is the tree as a graph, from each function to what it calls, and `magi reach` follows it through any depth: `--in` for what calls a function, `--depth N` to stop. Two trees are two islands: a call into a library read as another tree stops at the call. One rule joins them, `magi same code.same/ rule NAME code/A/ code/B/ BY`, and `magi-code link` writes a pair for each name the rule joins, without reading either tree again. A pair it cannot settle is asked, `magi same code.same/ ask`, and `yes` or `no` answers it.
+`code/NAME/calls` is the tree as a graph, from each function to what it calls, and `magi graph reach` follows it through any depth: `--in` for what calls a function, `--depth N` to stop. Two trees are two islands: a call into a library read as another tree stops at the call. One rule joins them, `magi graph same code.same/ rule NAME code/A/ code/B/ BY`, and `magi-code link` writes a pair for each name the rule joins, without reading either tree again. A pair it cannot settle is asked, `magi graph same code.same/ ask`, and `yes` or `no` answers it.
 
 ```
-$ magi same code.same/ rule magid-axon code/magi/ code/axon/ imported
+$ magi graph same code.same/ rule magid-axon code/magi/ code/axon/ imported
 $ magi-code link
   linked: 32 pairs
-proposed: 7 (7 normalised-name); 7 wait for an answer: magi same code.same/ ask
-$ magi reach code/magi/calls,code/axon/calls alloc --depth 1 --same code.same/identity
+proposed: 7 (7 normalised-name); 7 wait for an answer: magi graph same code.same/ ask
+$ magi graph reach code/magi/calls,code/axon/calls alloc --depth 1 --same code.same/identity
 alloc: 13 reached, in 2 of 2 graphs
     0  code/magi/calls           alloc
     1  code/magi/calls           mem_alloc

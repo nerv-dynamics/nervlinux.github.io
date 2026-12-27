@@ -163,6 +163,8 @@
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -220,6 +222,7 @@
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a><p>How a program of yours, or a script, keeps its record in MAGI instead of a file of its own: declaring the shape of its records, declaring the streams it writes, writing them, and choosing how durable each write is before it is answered. What it gets for that is a record only it can write, kept whole across a crash, readable by any program you allow, and ready for questions that stay answered.</p></li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a><p>Keeping a backup of your MAGI store on another of your machines, and bringing your store back from it. The backup follows your store as it is written, says how current it is and where it has gaps, and gives your store back checked whole: every record against its chain, and every signature against a key only your machine holds. Another machine may keep your backup only while your organisation&#x27;s Plexus grants it.</p></li>
 <li><a href="/handbook/reference/casper/">Casper</a><p>Casper is the part of MAGI that asks a model: it reads your documents and proposes what they state, in words you declare, about things your machine already records. Everything else in MAGI works without it, and removing it changes nothing else. This page is how to use it; What the machine remembers is where MAGI starts.</p></li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a><p>The look every Nerv terminal interface shares — cage, magi, yui, the installer and S2&#x27;s dashboard — as a Rust library (src/nerv-tui, on ratatui). It is how a new interface gets the same colours, keys and shapes as the others without drawing them again. This page says what each part is for; each module&#x27;s documentation says how to use it.</p></li>
 </ol>
       </div>
       

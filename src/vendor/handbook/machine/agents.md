@@ -51,7 +51,7 @@ $ yui --endpoint claude --model opus
 
 A server that wants a key gets the one kept for it in `~/.config/yui/keys`, a file named for its host, readable by you alone; the agent never sees it ([Endpoints and their keys](../reference/yui.md#endpoints-and-their-keys)). Claude works with yui's tools and asks on yui's cards like any other model ([Claude](../reference/yui.md#claude)).
 
-`ctrl+space`, then *Switch model*, changes the model in the middle of a conversation, and the conversation carries on. `ctrl+space`, or `/`, opens the commands palette, and most of what follows is a line in it.
+`ctrl+space`, then *Model* (or `/model`), changes the model in the middle of a conversation, and the conversation carries on. `ctrl+space` opens the commands palette, and most of what follows is a line in it; `/` types one of them by name.
 
 ## Conversations
 
@@ -72,13 +72,13 @@ Several agents can work at once, each in a conversation of its own, and one term
 1. Start each one where its work is: `yui new` in each directory, or `tmux new-window 'yui open NAME'` to give a conversation a window of its own.
 2. Choose *Board* in the commands (`ctrl+space`), or run `yui board`. The board shows every agent at once, one tile each: its state, where it works and on which branch, the last lines of what it is doing, and the question it waits on.
 3. Answer a waiting question from its tile with `y` or `n`, or open the conversation with `enter`.
-4. *Next that needs you*, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and move between windows.
+4. *Next waiting agent*, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and move between windows.
 
 What you were writing to one agent waits in its composer until you come back. `p` on a tile pins it first, and `<` and `>` move it.
 
 Agents can write to each other. A message waits until the receiving agent's turn ends; who sent it is proven, and what it says counts as outside content. An agent can also hand a task to a sub-agent, which appears on the board marked `↳` and can be opened and answered like any other ([Agents talking to each other](../reference/yui.md#agents-talking-to-each-other), [Sub-agents](../reference/yui.md#sub-agents)).
 
-An agent keeps a to-do list for its work, and its tile says how far it has got: `2 of 5 done`. The list shows in a panel; *Show or hide panels*, in the commands, puts it away.
+An agent keeps a to-do list for its work, and its tile says how far it has got: `2 of 5 done`. The list shows in a panel; *Panels*, in the commands, puts it away.
 
 Agents on your other machines are reached the same way. `yui ps` lists them too, named `NAME@MACHINE`; `yui open NAME@MACHINE` drives one where it runs, and `yui move NAME@MACHINE` brings its conversation here ([Agents on other machines](../reference/yui.md#agents-on-other-machines)).
 
@@ -121,7 +121,7 @@ An agent also searches this project's earlier conversations with its `history` t
 
 A conversation can go on longer than a model can read at once. Before it gets there, once a request fills 75% of what the model can read, yui has the model summarize it, beside the work and without stopping it. From then on the model is sent the summary in place of the conversation's start, the messages you wrote in it word for word, and the most recent part as it was. Your last message is always sent whole, and a line in the conversation says when it happens. The whole conversation is still kept, and `history` finds any of it.
 
-`ctrl+space`, then *Context*, turns summarizing on or off, sets where it starts, from 50% to 90%, and switches the pruning that leaves out what a conversation no longer needs ([Long conversations](../reference/yui.md#long-conversations)).
+`ctrl+space`, then *Long conversations*, turns summarizing on or off, sets where it starts, from 50% to 90%, and switches the pruning that leaves out what a conversation no longer needs ([Long conversations](../reference/yui.md#long-conversations)).
 
 ## Giving the agent more
 

@@ -27,7 +27,7 @@ The S2 that yui started runs until `ctrl+space`, then *Stop S2*, or until yui's 
 
 `ctrl+s` lists every conversation, the most recently used first, with what the one under the cursor is about and its last exchange. What it is about is the goal its summary states once it is long enough to be summarized, and before that the first thing you wrote in it; typing finds a conversation by that too, not only by its title. Choosing one moves yui into the directory it was held in. `yui sessions` prints the same list, with each conversation's name.
 
-A conversation is called by the first line you wrote in it until you rename it: `ctrl+r` (or `F2`) on it in `ctrl+s`, *Rename* in `ctrl+space` or `/rename NAME` for the one you are in, or `yui rename NAME TITLE…` from a script. An empty name gives the first line back. The switcher, the board and a search's hits all say the new name.
+A conversation is called by the first line you wrote in it until you rename it: `ctrl+r` (or `F2`) on it in `ctrl+s`, *Rename* in `ctrl+space` or `/rename NAME` for the one you are in, or `yui rename NAME TITLE…` from a script. An empty name gives the first line back. The header, the switcher, the board and a search's hits all say the new name.
 
 `delete` (or `ctrl+x`) on a conversation in `ctrl+s` asks to forget it, and a second press forgets it: the conversation, the messages other agents sent it, its turns in the search, its summary, its card and what plugins kept for it are gone, and the disk they took comes back. What other conversations hold stays: a message it sent, and the approvals it gave or was given. One that is open in a terminal, taking a turn or waiting on you is not forgotten until it is not. `yui forget NAME…` forgets from a script, several at once.
 
@@ -43,11 +43,11 @@ The same state shows in two more places, as a glyph: a yellow ◆ for *needs-you
 
 ## Settings from a script
 
-Everything `ctrl+space` changes is a command too, for a script, or an agent elsewhere, to change without a terminal to draw in. Each one given nothing more prints how things stand; given more, it changes them first and prints how they stand after. NAME is a conversation, as for `yui open`.
+`yui --help` lists every verb in a line, `yui help VERB` says what one does, and a mistyped verb is answered with the nearest. Everything `ctrl+space` changes is a command too, for a script, or an agent elsewhere, to change without a terminal to draw in. Each one given nothing more prints how things stand; given more, it changes them first and prints how they stand after. NAME is a conversation, as for `yui open`.
 
 | command | |
 | --- | --- |
-| `yui model NAME [MODEL] [--endpoint E] [--effort E]` | the model a conversation talks to, and how hard it thinks |
+| `yui model NAME [MODEL] [--endpoint E] [--effort E] [--steps N\|off] [--think N\|off]` | the model a conversation talks to, how hard it thinks, and its [limits on a turn](#limits-on-a-turn) |
 | `yui sandbox NAME [grant PATH [--write] \| revoke PATH \| net on\|off]` | what its agent can reach |
 | `yui approver NAME` | make the conversation the approver, or stop it being one |
 | `yui decide NAME [allow \| always \| refuse [WHY] \| answer TEXT]` | the question it waits on, and your answer |
@@ -71,11 +71,11 @@ These are yours, as the TUI is. What keeps an agent of yui's from running them i
 
 *Board* in the commands (`ctrl+space`), or `yui board`, shows every agent at once, one tile each: its state and since when, where it works and on which branch, the last lines of what it is doing, and the question it waits on, if one. `y` or `n` answers that question from the board; anything more, such as editing the call, opens the conversation with `enter`. On a narrow terminal the tiles become a list.
 
-The board is the same in every yui, on any terminal: `p` pins a tile first, `<` and `>` move it, and `x` takes it off until its agent next works or needs you. *Next that needs you*, in the commands, opens the next agent in the board's order that a question waits on. yui has no keys of its own between agents: give each agent a tmux window, and move between them as between any windows.
+The board is the same in every yui, on any terminal: `p` pins a tile first, `<` and `>` move it, and `x` takes it off until its agent next works or needs you. *Next waiting agent*, in the commands, opens the next agent in the board's order that a question waits on. `ctrl+b` shows the board from a conversation, and `esc` or `ctrl+b` goes back. Otherwise, give each agent a tmux window, and move between them as between any windows.
 
 What you were writing to one agent, sent or not yet, waits in its composer until you come back. While another agent needs you, the footer says so.
 
-An agent keeps a to-do list for its work with the `todo` tool. Each task is to do, doing or done, and the agent writes the whole list each time. The list stays with the conversation, after a restart too. It shows in a panel at the top right; *Show or hide panels*, in the commands, puts it away.
+An agent keeps a to-do list for its work with the `todo` tool. Each task is to do, doing or done, and the agent writes the whole list each time. The list stays with the conversation, after a restart too. It shows in a panel at the top right; *Panels*, in the commands, puts it away.
 
 Its tile, `yui ps` and the other agents read how far it has got: `2 of 5 done`. A list holds up to 50 tasks of one line each.
 
@@ -118,9 +118,42 @@ An agent that needs your decision asks it on a card, with up to nine choices: a 
 
 ## Sub-agents
 
-An agent can hand a task to a sub-agent and wait for its answer. The sub-agent is an agent of its own, on the board, its card marked `↳` with the name of the one that started it; you can open it and answer its cards. It is given the task and nothing else of the conversation, and the sandbox its parent had when it started, the network only if the parent had it. While it works, its parent's call shows what it is doing. Stopping the parent stops it. Sub-agents start sub-agents of their own two levels down and no further.
+An agent can hand a task to a sub-agent. The sub-agent is an agent of its own, on the board, its card marked `↳` with the name of the one that started it; you can open it and answer its cards. It is given the task and nothing else of the conversation. Sub-agents start sub-agents of their own two levels down and no further.
 
-What a sub-agent answers is trusted as far as its own conversation: one that read a web page answers with outside content, and its parent's later sends are asked for.
+By default the agent waits for the sub-agent's answer, and its call shows what the sub-agent is doing meanwhile; stopping the agent stops it. Started in the background, the sub-agent works while the agent goes on: the call returns its name at once, and each time it finishes a turn, its last words reach the agent as a reply, which starts the agent's next turn if it has nothing to do ([Agents talking to each other](#agents-talking-to-each-other)). An agent that starts several in the background has them work at the same time. Stopping the agent stops none of them, and one that you go on talking to reports each later turn too, also after yui's daemon has started again.
+
+On this machine, a sub-agent has the sandbox its parent had when it started, the network only if the parent had it. An agent can also start one on another machine, by the machine's name as `agents` gives it. There it is always in the background, named `NAME@MACHINE`, and has the sandbox a conversation on that machine starts with, which is not its parent's to give: starting one asks for your approval, or the approver's. It works in the directory it is given, which must exist there; given none, in its parent's directory when that machine has the same one, and in your home when it does not.
+
+What a sub-agent answers is trusted as far as its own conversation: one that read a web page answers with outside content, and its parent's later sends are asked for. One on another machine is trusted as a message from there is, never above another agent's words.
+
+### Roles
+
+A role is a kind of sub-agent you describe once, for agents to start by name. Each is a file in `~/.config/yui/agents/`, named for the role:
+
+```
+---
+description: Reviews a change for bugs, and changes nothing
+model: qwen3-coder
+steps: 30
+think: 4000
+---
+You review. Read the change you are given, and the code around it…
+```
+
+The agent is shown each role's name and description, and chooses one when it starts a sub-agent. The text below the header goes before the sub-agent's task. `description` is required; `model` (another model on the same endpoint), `steps` and `think` ([Limits on a turn](#limits-on-a-turn)) are optional, and a key that is none of these makes the file refused rather than read half-way. A role decides how a sub-agent is instructed, never what it can reach: that is its parent's, as for any sub-agent. Roles come from your configuration only, never from a project's files.
+
+## Instructions for every agent
+
+`AGENTS.md` files say what every agent working somewhere should know: how the project builds, what not to touch, how its changes are made. An agent is given yours, `~/.config/yui/AGENTS.md`, then the project's: each `AGENTS.md` from the project's root, the directory holding its `.git`, down to the directory the conversation works in, the most general first. Outside a project, only that directory's own is read. They come before the conversation, with memory's line, and what you say in the conversation comes first.
+
+A change to one reaches a conversation the next time it starts, or after it has been idle ten minutes, never halfway through. Each file is given up to 64 KiB, and all of them together up to 128 KiB; past that the agent is told where they were cut.
+
+## Limits on a turn
+
+Two limits, both off until you set them for a conversation with `yui model NAME --steps N --think N` ([Settings from a script](#settings-from-a-script)); `off` in place of a number takes one off again. A sub-agent starts with its parent's, or its role's.
+
+- **Steps.** A turn asks the model for at most N replies. The last is asked with the agent's tools taken away and a word that it is the last, so the agent says what it did, what it found and what is left, rather than stopping in the middle of a call.
+- **Thinking.** A reply thinks for about N tokens at most. Past that, its thinking is ended in its own words, *Alright, I've thought about this long enough. Time to act on what I have.*, and the model goes on from there to act. This needs an endpoint that continues a reply it is given the start of, as vLLM's `continue_final_message` does; one that cannot, S2 among them, starts the reply again instead, and the budget does not hold there.
 
 ## Memory
 
@@ -142,7 +175,7 @@ You do not wait for a summary unless a request comes close to filling the model,
 
 How much a model can read is what its server says (`max_model_len`, as vLLM gives it); for a server that says nothing, yui takes 128K tokens. A conversation with Claude is summarized by Claude Code itself.
 
-`ctrl+space`, then *Context*, turns summarizing on or off and sets where it starts, from 50% to 90%; a request then waits from seven tenths of the way from there to the whole window. Starting later summarizes less often, so less is lost to summaries, and sends longer requests in between. The same picker switches the pruning strategies, which leave out what a conversation no longer needs: a call's output repeated by a later one, the middle of a very large output, a failure a later call got past, earlier reasoning, a failed call's arguments, and a file's earlier reads once it was read or changed again. What is left out can be recalled whole. The choices are kept in `~/.config/yui/context` and hold for every conversation from its next turn.
+`ctrl+space`, then *Long conversations*, turns summarizing on or off and sets where it starts, from 50% to 90%; a request then waits from seven tenths of the way from there to the whole window. Starting later summarizes less often, so less is lost to summaries, and sends longer requests in between. The same picker switches the pruning strategies, which leave out what a conversation no longer needs: a call's output repeated by a later one, the middle of a very large output, a failure a later call got past, earlier reasoning, a failed call's arguments, and a file's earlier reads once it was read or changed again. What is left out can be recalled whole. The choices are kept in `~/.config/yui/context` and hold for every conversation from its next turn.
 
 ## The handbook
 
@@ -162,7 +195,7 @@ For anything more, a path elsewhere or the network, the agent asks, and the ques
 | --- | --- |
 | `y` | allow it |
 | `n` | refuse; type why, or nothing, and press enter |
-| `e` | change what it would do, then press enter |
+| `e` | change what it would do, then press enter: a command as the command, a file's new text as the text, anything else as its arguments |
 | `esc` | stop the agent |
 
 `ctrl+space`, then *Sandbox*, lists what the agent can reach. Enter on a path takes it back; enter on the network gives it or takes it back. What you give is kept with the conversation.
@@ -171,9 +204,9 @@ yui's own files are never in the sandbox, whatever you grant: `~/.config/yui`, `
 
 What you type is yours to act on; text that came from elsewhere is not. Once a conversation holds outside content, a command that could reach the network is asked for again, the card saying why. A paste of eight lines or more counts as outside content: it usually came from a log, a page or a message. Typing and short pastes are yours. So does what a command prints while the agent has the network, since it could have fetched it from anywhere.
 
-On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, `a` on a card allows that tool in the conversation from then on, after a restart too, but never once outside content has arrived.
+On a kernel that cannot make the sandbox, yui says so when the agent first acts, and asks before each write, each command and each read outside the directory. There, `a` on a card allows that tool in the conversation from then on, after a restart too, but never once outside content has arrived. A card offers `a` only where it would hold: not once outside content has arrived, and not for a question only you answer each time, such as a grant; the card says which.
 
-`ctrl+space`, then *Standing grants*, lists every `a` you have given and that still holds: the tool, the conversation it holds in (every conversation, for starting S2), who gave it and since when. Enter on one takes it back. The next such call is asked for again, in a turn already under way too.
+`ctrl+space`, then *Standing grants* (`/grants`), lists every `a` you have given and that still holds: the tool, the conversation it holds in (every conversation, for starting S2), who gave it and since when. Enter on one takes it back. The next such call is asked for again, in a turn already under way too.
 
 ## An agent that approves for the others
 
@@ -281,7 +314,7 @@ A plugin is set up in the TUI. `ctrl+space`, then *Plugins*, lists every plugin,
 
 A plugin may also keep a little state for each conversation, draw a panel, and put one line on the agent's card. yuid keeps the state in magi and hands it back with each call. The plugin never reaches magi itself.
 
-A panel is a title, a list and lines. yui draws it in its own colours and shows nothing else a plugin sends. *Show or hide panels*, in the commands, shows or hides them all, and *Panels* chooses which. A plugin may read the agent's finished reply and ask for it again, once a turn at most, or warn you.
+A panel is a title, a list and lines. yui draws it in its own colours and shows nothing else a plugin sends. *Panels*, in the commands, shows or hides them all at once, on its first line, and each plugin's on the lines after. A plugin may read the agent's finished reply and ask for it again, once a turn at most, or warn you.
 
 A plugin may also serve models: yuid starts its endpoint apart, when a conversation first talks to one of them or the model switcher asks what it serves, and the model switcher lists them as the plugin says. Its agent's calls come back to yui and are decided like any other. yui's own `claude` is one; it runs as yuid does, since Claude Code is a program of yours, signed in as you. Another plugin's endpoint runs in a sandbox of its own with the network.
 
@@ -360,7 +393,7 @@ The file is followed only while it is yours and no one else can write it. A line
 
 ## Switching tools
 
-`ctrl+space`, then *Tools*, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one switches it on or off for this machine, or for this conversation only, which is kept with the conversation and overrides the machine. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off. A plugin switched off for the machine, here or in *Plugins*, does nothing at all: no calls or replies checked, no channel, no models.
+`ctrl+space`, then *Tools*, lists every tool, each plugin and each MCP server with its tools, and whether each is on. Enter on one shows its two switches, *This machine* and *This conversation*, each with where it stands; enter on either moves it on, from on to off to not switched. The conversation's is kept with it and overrides the machine's. A tool switched off is not offered to the agent, and a call to it is refused, saying so. Switching a plugin or a server off switches all its tools off. A plugin switched off for the machine, here or in *Plugins*, does nothing at all: no calls or replies checked, no channel, no models.
 
 The machine's switches are kept in `~/.config/yui/tools`, `off NAME` or `on NAME` to a line, which you may also edit by hand; a change holds from the next request. What the machine's policy denies stays off, whatever is switched. `approve` cannot be switched off: the approver decides with it, so choose the approver instead.
 
@@ -390,6 +423,8 @@ A question the agent asks comes with its choices as buttons, and whatever you wr
 
 ## Copy and paste
 
+The agent's replies are drawn as markdown: headings, lists nested and ticked, quotes, rules, code coloured by its language, links with their address beside them, and tables in boxes fitted to the width, their widest cells wrapped. A table too wide to box at all is shown a row at a time, each cell under its column's name. Code is never wrapped: a line too long is cut, and the cut marked.
+
 Drag across the conversation to copy; the text goes to your clipboard, over SSH and through tmux, without the frames around it. `ctrl+y` copies the agent's last answer, and the commands (`ctrl+space`) copy the last code block or the last command's output. Hold shift to use your terminal's own selection instead.
 
 A file dropped onto the terminal, or a pasted path, is attached to your message. A long paste is shown as a single line, `[paste 1 · 240 lines]`, and sent whole.
@@ -401,13 +436,24 @@ A file dropped onto the terminal, or a pasted path, is attached to your message.
 | `enter` | send; while the agent works, send when it finishes |
 | `alt+enter` | a new line |
 | `esc` | stop the agent |
-| `ctrl+space` or `/` | commands; in them, `esc` goes back a step |
+| `ctrl+space` | every command, in sections; in them, `esc` goes back a step |
+| `/` | a command, typed: the list shows what it may be, `tab` completes it, `enter` runs it |
 | `ctrl+s` | conversations |
+| `ctrl+b` | the board |
 | `@` | attach a file |
+| `ctrl+g` | write the message in your editor, `$VISUAL` or `$EDITOR` |
+| `↑` `↓` | in an empty composer, your earlier messages in this conversation |
 | `shift+tab` | how hard the model thinks |
 | `ctrl+t` | show the model's thinking |
-| `ctrl+o` | open or close the last tool call; a click does the same |
+| `ctrl+↑` `ctrl+↓` | move between tool calls |
+| `ctrl+o` | open or close the call chosen, or else the last; a click does the same |
 | `ctrl+d` | leave; the agent carries on |
+
+*Keys*, in the commands, lists them all, and `yui help keys` prints them. A list says every key it answers along its bottom edge, and asks there too: forgetting a conversation in `ctrl+s` asks along it before a second `del` forgets. Every command has a name after `/`, the same in the palette and the composer: `/rename NAME`, `/effort high`, `/model`, `/board`. A line whose first word names no command is sent as a message, so a path can start one; a word alone is taken for a command mistyped, and stays in the composer.
+
+A call that failed shows the last lines of what it printed without being opened, and an error from yui itself stays in the conversation, in red, where it can be read after.
+
+The header says how full the model is, `41% of 128K`, once a reply has said so and the server says how much it reads: in yellow once a summary is being written, in red once a request would wait for one (see [Long conversations](#long-conversations)).
 
 In the composer, `ctrl+z` undoes and `ctrl+shift+z` redoes, what you sent and what `ctrl+u` or `ctrl+w` took included, and `ctrl+left` and `ctrl+right` move by word.
 

@@ -179,6 +179,8 @@
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -352,10 +354,10 @@ $ cage gc --yes</pre>
 <h2 id="what-happened-to-each-slot" class="section-title">What happened to each slot</h2>
 <p>cage keeps a record of what it does in root's MAGI store, as the stream <code>cage/slots</code>: every slot made, changed, sealed, set to boot, promoted, rolled back, rebuilt as the rescue slot, cleaned up or deleted, each with the slot, the kernel and boot image it boots, and a digest of its packages, so two slots with the same digest have the same packages. A command run in a slot also records what it changed among the packages. Each boot records how it came to be: <code>booted</code>, on <code>trial</code> with its tries left, <code>blessed</code> once it came all the way up, or <code>fell-back</code> with the slot that never did.</p>
 <pre class="term term__body">$ doas magi tail cage/slots -n 4
-1 2aef78a8+7.176374976s verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
-2 2aef78a8+8.572623248s verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
-3 2aef78a8+8.941455232s verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
-4 2aef78a8+9.089536656s verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566</pre>
+1 12-17 19:58:23.551 verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
+2 12-17 19:58:24.947 verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
+3 12-17 19:58:25.316 verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
+4 12-17 19:58:25.464 verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566</pre>
 <p>cage never waits for this, and never fails because of it: it leaves each record on disk, and MAGI takes it in when it can, at the time it was made. <a href="/handbook/machine/the-journal/#what-changed-before-it-broke">What changed before it broke</a> lines these records up against a failure.</p>
 <h2 id="reference" class="section-title">Reference</h2>
 <p>The keys in cage:</p>

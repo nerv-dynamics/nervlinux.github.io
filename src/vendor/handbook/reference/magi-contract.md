@@ -68,6 +68,7 @@ A stream keeps what its declaration says, and the store says what it forgot.
 A view changes in the same batch as what it reads, so it is never behind what it is over.
 
 - **A view says where it is complete.** Where its sources are complete, so is it; where a source has a hole, so does the view, and it says so rather than answer as if nothing were there.
+- **A hole means records may be missing, and nothing else.** A writer that was attached and went without saying so, failed to start, records retention let go, a redaction, or a source that said so. Where no writer held a stream open, as for a stream written by commands that come and go, the store says the span is **unwitnessed** instead: every record written there is there, and nothing vouches that nothing else happened. A question that needs completeness treats both alike.
 - **A source caught contradicting itself loses its claim.** A record arriving on a stream whose writer had marked that span of its source's clock complete, as having no such record, is kept, and the store no longer claims anything about that whole marked span: it becomes a hole, in the stream and in every view over it.
 - **A view keeps what it declares.** A field a view did not declare is not in its rows.
 - **A view declared over records already written is filled from them**, and answers as not yet known over what it has not reached.
@@ -106,7 +107,7 @@ A program that watches a view is sent the view as it stands, then each change to
 A program names what it reads in a namespace of its own, an island: `code/magi/` for one tree, `code/axon/` for another. The same name in two islands is two things until something says otherwise, so a reach over two islands' graphs never crosses from one to the other by itself.
 
 - **Two things become one only by a pair that counts.** A resolution (`same`, such as `code.same/identity`) reads pairs from the streams it names, and nothing else joins two islands.
-- **You decide what counts.** A rule, `magi same NS rule NAME A B BY`, is yours, and `magi-code link` writes a pair for each name it joins, citing it. A pair a program guesses is a proposal, never read by a resolution, until you answer `yes`. `no` keeps a pair apart for good, whatever a rule says. A model's guess is only ever a proposal.
+- **You decide what counts.** A rule, `magi graph same NS rule NAME A B BY`, is yours, and `magi-code link` writes a pair for each name it joins, citing it. A pair a program guesses is a proposal, never read by a resolution, until you answer `yes`. `no` keeps a pair apart for good, whatever a rule says. A model's guess is only ever a proposal.
 - **Your rules and answers are written by you.** magid lets only `magi` write them, so no other program can join two islands in your name.
 - **Joining reads nothing again.** A rule added or taken back changes only the pairs; the facts of either tree are untouched, and the next reach answers by the pairs as they are.
 - **A pair naming something no longer read joins nothing**, and joins again when it is read again.
@@ -136,9 +137,10 @@ A name both define with nothing else in common stays two things, and is not aske
 
 ## Retirement
 
-[Ending a stream](../machine/backup-and-redaction.md#ending-a-stream) says how. The streams named are retired together, or none is. A stream `magi retire` ends is no stream: a program writing to it is told no stream has that name, a writer attached to it is detached and the store says it was retired, and a stream declared under the name afterwards is a new one, empty. A view another view reads is retired after that view, or with it, named before it.
+[Ending a stream](../machine/backup-and-redaction.md#ending-a-stream) says how. The streams named are retired together, or none is. A stream `magi retire` ends is no stream: a program writing to it is told no stream has that name, a writer attached to it is detached and the store says it was retired, and a stream declared under the name afterwards is a new one, empty.
 
-- **The views over it know nothing of it from then on.** A view says it does not know wherever the retired stream was its source, rather than answer as if nothing had been there, and a view of a state stream loses the keys it took from it. Neither reads a new stream declared under the name. What a view of a history stream had already found stays in it, as when a stream's retention lets records go.
+- **A view lives as long as something it reads lives.** A view whose every source is retired, by this retirement or an earlier one, is retired with them in the same batch, and so is every view over it that is left reading nothing. Nothing is refused because views read a stream.
+- **A view that still reads a live stream keeps answering**, from what it still reads, and says where it does not know: its coverage is a hole wherever the retired stream was its source, and `magi status` names the retired source. It never reads a stream declared under that name afterwards, which is another stream.
 
 - **Before it returns,** everything the stream held apart from the log is gone: its records filed out of the log, its searches, columns and connections, and every file taken in that only its records named, but for one taken in since magid last opened the store, which goes when magid next opens it.
 - **Its records in the log go with the log.** The stretch being written now goes when the store begins the next; an earlier stretch that another stream still holds records in goes when that stream's retention lets them go. Until then they are in the store's files, and no read answers them.

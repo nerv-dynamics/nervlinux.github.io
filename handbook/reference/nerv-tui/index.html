@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nerv Linux — nerv-tui</title>
+<meta name="description" content="The look every Nerv terminal interface shares — cage, magi, yui, the installer and S2's dashboard — as a Rust library (src/nerv-tui, on ratatui). It is how a new interface gets the same colours, keys and shapes as the others without drawing them again. This page says what each part is for; each module's documentation says how to use it.">
+<link rel="canonical" href="https://nervlinux.org/handbook/reference/nerv-tui/">
+<meta property="og:title" content="Nerv Linux — nerv-tui">
+<meta property="og:description" content="The look every Nerv terminal interface shares — cage, magi, yui, the installer and S2's dashboard — as a Rust library (src/nerv-tui, on ratatui). It is how a new interface gets the same colours, keys and shapes as the others without drawing them again. This page says what each part is for; each module's documentation says how to use it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nervlinux.org/handbook/reference/nerv-tui/">
+<link rel="icon" href="/assets/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/nerv-square.png">
+<link rel="preload" href="/fonts/ashinoko-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/palette.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nerv-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__brand" href="/" aria-label="Nerv Linux — home">
+      <img class="logo" src="/assets/nerv-wordmark.png" alt="Nerv Linux" width="600" height="149">
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <div class="masthead__links" id="primary-links">
+      <a href="/system/">System</a>
+      <a href="/desktop/">Desktop</a>
+      <a href="/enterprise/">Enterprise</a>
+      <a href="/community/">Community</a>
+      <a href="/handbook/" aria-current="page">Handbook</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a8.7 8.7 0 1 0 11.3 11.3Z"/>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4"/>
+            <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+          </g>
+        </svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" type="button"
+              aria-label="Menu" aria-expanded="false" aria-controls="primary-links">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path class="menu-toggle__open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="menu-toggle__close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section section--head">
+  <div class="wrap hb">
+    <nav class="hb-nav" aria-label="Handbook">
+<details class="hb-nav__box" open>
+<summary class="hb-nav__summary">Contents</summary>
+<a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
+</li>
+<li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
+</li>
+<li><a href="/handbook/machine/install/">Install</a>
+</li>
+<li><a href="/handbook/machine/the-first-hour/">The first hour</a>
+</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/desktop/">The desktop</a>
+</li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
+</ol>
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/compute-fabric/">The GPU</a>
+</li>
+<li><a href="/handbook/machine/ai-development/">AI development</a>
+</li>
+<li><a href="/handbook/machine/agents/">Agents</a>
+</li>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
+</li>
+</ol>
+<p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/networking/">Networking</a>
+</li>
+<li><a href="/handbook/machine/plexus/">Plexus</a>
+</li>
+</ol>
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
+<li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
+</li>
+</ol>
+<p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
+<li><a href="/handbook/reference/yui/">yui</a>
+</li>
+<li><a href="/handbook/reference/magi-contract/">What MAGI promises</a>
+</li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
+</li>
+<li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
+<li><a href="/handbook/reference/nerv-tui/" aria-current="page">nerv-tui</a>
+<ol class="hb-nav__sections">
+<li><a href="#colour">Colour</a></li>
+<li><a href="#shapes">Shapes</a></li>
+</ol>
+</li>
+</ol>
+</details></nav>
+    <div class="hb__main">
+      <div class="essay">
+<h1 class="page-title">nerv-tui</h1>
+<p>The look every Nerv terminal interface shares — cage, magi, yui, the installer and S2's dashboard — as a Rust library (<code>src/nerv-tui</code>, on ratatui). It is how a new interface gets the same colours, keys and shapes as the others without drawing them again. This page says what each part is for; each module's documentation says how to use it.</p>
+<h2 id="colour" class="section-title">Colour</h2>
+<p><code>theme()</code> is Myelin by role: <code>brand</code>, <code>focus</code>, <code>attention</code> (what waits on you), <code>ok</code>, <code>busy</code> (what is at work), <code>danger</code>, <code>warm</code>, <code>outside</code>, and the neutrals from <code>bg</code> to <code>faint</code>. An interface draws in these roles, never in raw colours, so yellow means "this waits on you" everywhere. <code>NERV_THEME=light</code> switches every interface to Myelin's light mode.</p>
+<p>A frame is drawn in Myelin's values and then brought to what the terminal can show by <code>theme::lower</code>:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">the terminal</th><th scope="col">what it gets</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>COLORTERM=truecolor</code></td><td>every value, the ground painted</td>
+</tr>
+<tr>
+<td>a <code>…-256color</code> <code>TERM</code></td><td>the nearest of the 256-colour table (its grey ramp for Myelin's greys), the ground the terminal's own</td>
+</tr>
+<tr>
+<td>a Linux console (<code>TERM=linux</code>)</td><td>the sixteen colours, by the hue each value leans to</td>
+</tr>
+<tr>
+<td><code>NO_COLOR</code></td><td>none: the chosen row, a key and a filled meter reversed, an accent bold</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>NERV_COLOR=truecolor|256|16|none</code> overrides what is detected.</p>
+<h2 id="shapes" class="section-title">Shapes</h2>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">module</th><th scope="col">what it is</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>panel</code></td><td>the rounded frame every region is drawn in, its title inset in the top rule; <code>too_small</code> says what an interface needs instead of drawing it unreadably</td>
+</tr>
+<tr>
+<td><code>tabs</code></td><td>a tab bar, each page with its key, the open one a chip; where each tab is, for a click</td>
+</tr>
+<tr>
+<td><code>hints</code></td><td>one table of keys from which both the footer and the help are drawn, so they cannot disagree</td>
+</tr>
+<tr>
+<td><code>keys</code></td><td>the leader, <code>ctrl+space</code>, which opens an interface's commands</td>
+</tr>
+<tr>
+<td><code>picker</code></td><td>a searched list, and the path of pickers a command menu is</td>
+</tr>
+<tr>
+<td><code>form</code></td><td>named values set one at a time: choices made at run time, a note after each value, and rows that are off, with why, which the arrows pass over</td>
+</tr>
+<tr>
+<td><code>field</code></td><td>a line of text being edited</td>
+</tr>
+<tr>
+<td><code>card</code></td><td>what is asked or told over everything, with what is behind dimmed; <code>Ask</code> is a question that only <code>y</code>/<code>enter</code> or <code>esc</code>/<code>n</code> answers, and shows the command that does what yes does</td>
+</tr>
+<tr>
+<td><code>notice</code></td><td>a notice in the footer's corner for eight seconds, in the colour of how it went; a failure is also kept until dismissed</td>
+</tr>
+<tr>
+<td><code>chart</code></td><td>readings over time: columns fixed to the clock, where a gap is no reading and never a zero; bars in eighths, a sparkline, a meter, and the axis of time with events marked</td>
+</tr>
+<tr>
+<td><code>log</code></td><td>a file followed as it grows, reading only what was appended, and a view of it that keeps to the newest until scrolled back</td>
+</tr>
+<tr>
+<td><code>motion</code></td><td>brief effects when something opens, changes or asks; <code>NERV_MOTION=off</code> turns them off</td>
+</tr>
+<tr>
+<td><code>term</code></td><td>the terminal taken and given back, even after a crash: raw mode, the alternate screen, paste, the mouse</td>
+</tr>
+<tr>
+<td><code>text</code></td><td>text wrapped, cut and padded to a width, and sizes as people read them</td>
+</tr>
+</tbody>
+</table>
+</div>
+      </div>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/reference/casper/"><span>Previous</span>Casper</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__base">
+      <p>Copyright &copy; 2026 Nerv Dynamics AB. Nerv Linux is free software under the
+         Apache License 2.0. Software from other projects keeps its upstream licence. <a href="https://codeberg.org/nerv-dynamics/nerv-linux">Source on Codeberg</a>.</p>
+      <p class="footer__tm">NVIDIA, CUDA, DGX, Grace Blackwell, GB10 and GB300 are
+         trademarks of NVIDIA Corporation. Linux is a registered trademark of
+         Linus Torvalds. Nerv Linux is not affiliated with, endorsed by, or
+         sponsored by either.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    function label() {
+      var dark = root.getAttribute('data-theme') !== 'light';
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    label();
+    btn.addEventListener('click', function () {
+      // Dark is the default, so anything that isn't explicitly light is dark.
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('nerv-theme', next); } catch (e) {}
+      label();
+    });
+  })();
+  (function () {
+    // Phone menu: the nav links fold into a panel under the masthead.
+    var btn = document.getElementById('menu-toggle');
+    var head = btn.closest('.masthead');
+    btn.addEventListener('click', function () {
+      var open = head.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+  (function () {
+    // On phones a tapped diagram opens full screen, large, to pan and zoom.
+    var narrow = window.matchMedia('(max-width: 760px)');
+    function close(z) { z.remove(); document.body.classList.remove('has-zoom'); }
+    document.querySelectorAll('.diagram').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var svg = fig.querySelector('svg');
+        if (!narrow.matches || !svg) return;
+        var z = document.createElement('div');
+        z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Diagram');
+        z.appendChild(svg.cloneNode(true));
+        var b = document.createElement('button');
+        b.className = 'zoom__close'; b.type = 'button'; b.setAttribute('aria-label', 'Close');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        b.addEventListener('click', function () { close(z); });
+        z.appendChild(b);
+        document.body.appendChild(z); document.body.classList.add('has-zoom');
+        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(z); document.removeEventListener('keydown', esc); } });
+      });
+    });
+  })();
+  (function () {
+    // The handbook contents start folded on narrow screens, open on wide ones.
+    if (window.matchMedia('(max-width: 960px)').matches)
+      document.querySelectorAll('.hb-nav__box').forEach(function (d) { d.open = false; });
+  })();
+  (function () {
+    // Narrow tables read as stacked cards; each cell carries its column name.
+    document.querySelectorAll('table.data').forEach(function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i]) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+
+<script data-goatcounter="https://stats.nervlinux.org/count" async src="https://stats.nervlinux.org/count.js"></script>
+<script>
+  // Clicks worth counting, as GoatCounter events: downloads, mail to sales, links off the site, and copying the install command.
+  (function () {
+    function count(path, title) {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+    document.addEventListener('click', function (e) {
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { count('copy/' + copy.dataset.copy); return; }
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.protocol === 'mailto:') { count('mail/' + a.pathname); return; }
+      if (a.host === location.host) return;
+      if (a.host === 'repo.nervlinux.org') { count('download' + a.pathname); return; }
+      count('out/' + a.host + a.pathname);
+    });
+  })();
+</script>
+
+</body>
+</html>

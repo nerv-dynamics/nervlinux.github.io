@@ -182,6 +182,8 @@
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -259,6 +261,7 @@
 <p>A view changes in the same batch as what it reads, so it is never behind what it is over.</p>
 <ul class="list">
 <li><strong>A view says where it is complete.</strong> Where its sources are complete, so is it; where a source has a hole, so does the view, and it says so rather than answer as if nothing were there.</li>
+<li><strong>A hole means records may be missing, and nothing else.</strong> A writer that was attached and went without saying so, failed to start, records retention let go, a redaction, or a source that said so. Where no writer held a stream open, as for a stream written by commands that come and go, the store says the span is <strong>unwitnessed</strong> instead: every record written there is there, and nothing vouches that nothing else happened. A question that needs completeness treats both alike.</li>
 <li><strong>A source caught contradicting itself loses its claim.</strong> A record arriving on a stream whose writer had marked that span of its source's clock complete, as having no such record, is kept, and the store no longer claims anything about that whole marked span: it becomes a hole, in the stream and in every view over it.</li>
 <li><strong>A view keeps what it declares.</strong> A field a view did not declare is not in its rows.</li>
 <li><strong>A view declared over records already written is filled from them</strong>, and answers as not yet known over what it has not reached.</li>
@@ -293,7 +296,7 @@
 <p>A program names what it reads in a namespace of its own, an island: <code>code/magi/</code> for one tree, <code>code/axon/</code> for another. The same name in two islands is two things until something says otherwise, so a reach over two islands' graphs never crosses from one to the other by itself.</p>
 <ul class="list">
 <li><strong>Two things become one only by a pair that counts.</strong> A resolution (<code>same</code>, such as <code>code.same/identity</code>) reads pairs from the streams it names, and nothing else joins two islands.</li>
-<li><strong>You decide what counts.</strong> A rule, <code>magi same NS rule NAME A B BY</code>, is yours, and <code>magi-code link</code> writes a pair for each name it joins, citing it. A pair a program guesses is a proposal, never read by a resolution, until you answer <code>yes</code>. <code>no</code> keeps a pair apart for good, whatever a rule says. A model's guess is only ever a proposal.</li>
+<li><strong>You decide what counts.</strong> A rule, <code>magi graph same NS rule NAME A B BY</code>, is yours, and <code>magi-code link</code> writes a pair for each name it joins, citing it. A pair a program guesses is a proposal, never read by a resolution, until you answer <code>yes</code>. <code>no</code> keeps a pair apart for good, whatever a rule says. A model's guess is only ever a proposal.</li>
 <li><strong>Your rules and answers are written by you.</strong> magid lets only <code>magi</code> write them, so no other program can join two islands in your name.</li>
 <li><strong>Joining reads nothing again.</strong> A rule added or taken back changes only the pairs; the facts of either tree are untouched, and the next reach answers by the pairs as they are.</li>
 <li><strong>A pair naming something no longer read joins nothing</strong>, and joins again when it is read again.</li>
@@ -333,9 +336,10 @@
 <li><strong>The store waits for it.</strong> A redaction rewrites the store's tables, and batches that arrive meanwhile wait until it is done.</li>
 </ul>
 <h2 id="retirement" class="section-title">Retirement</h2>
-<p><a href="/handbook/machine/backup-and-redaction/#ending-a-stream">Ending a stream</a> says how. The streams named are retired together, or none is. A stream <code>magi retire</code> ends is no stream: a program writing to it is told no stream has that name, a writer attached to it is detached and the store says it was retired, and a stream declared under the name afterwards is a new one, empty. A view another view reads is retired after that view, or with it, named before it.</p>
+<p><a href="/handbook/machine/backup-and-redaction/#ending-a-stream">Ending a stream</a> says how. The streams named are retired together, or none is. A stream <code>magi retire</code> ends is no stream: a program writing to it is told no stream has that name, a writer attached to it is detached and the store says it was retired, and a stream declared under the name afterwards is a new one, empty.</p>
 <ul class="list">
-<li><strong>The views over it know nothing of it from then on.</strong> A view says it does not know wherever the retired stream was its source, rather than answer as if nothing had been there, and a view of a state stream loses the keys it took from it. Neither reads a new stream declared under the name. What a view of a history stream had already found stays in it, as when a stream's retention lets records go.</li>
+<li><strong>A view lives as long as something it reads lives.</strong> A view whose every source is retired, by this retirement or an earlier one, is retired with them in the same batch, and so is every view over it that is left reading nothing. Nothing is refused because views read a stream.</li>
+<li><strong>A view that still reads a live stream keeps answering</strong>, from what it still reads, and says where it does not know: its coverage is a hole wherever the retired stream was its source, and <code>magi status</code> names the retired source. It never reads a stream declared under that name afterwards, which is another stream.</li>
 </ul>
 <ul class="list">
 <li><strong>Before it returns,</strong> everything the stream held apart from the log is gone: its records filed out of the log, its searches, columns and connections, and every file taken in that only its records named, but for one taken in since magid last opened the store, which goes when magid next opens it.</li>

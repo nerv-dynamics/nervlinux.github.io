@@ -30,36 +30,36 @@ The same holds for code. A source tree read into the store is a set of facts, ea
 
 A text view ranks a history's records by the words in their text fields, best first. yui declares one over its conversations, `yui/search`; a program of yours declares one with `--plan "text SOURCE FIELD[*WEIGHT],.. [keys FIELD,..]"`, where a weight counts a field's words more than once and `keys` names the fields a search may be narrowed by.
 
-1. Press `6` for **Search**. The text views of your store are listed on the left.
-2. Select one, press `/`, type your words and press `enter`.
-3. The **answer** below shows the best records. Its options, **lines**, **where** and **not**, are changed as any option is: select it, press `enter`, type, and press `enter`; the search is asked again. The command it runs is the line under the options.
+1. Press `6` for **Find**. The text views of your store are listed on the left.
+2. Select one, press `/` and type your words. The search is asked as you type, once you pause, and the words are marked in each record found.
+3. The answer below is the best records, one a row. Press `→` to move into them, and `enter` on one to open it in **Log**, at its place in its stream. Its options, **lines**, **where** and **not**, are changed as any option is: select it, press `enter`, type, and press `enter`; the search is asked again. The command it runs is the line under the options, and `y` copies it.
 
 ```tui magi-search
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ text views ───────────── 1 ─╮╭─ docs/words ─────────────────────────────────────────────────────────── magi search ─╮
-│ docs/words                   ││   query         rollback slot                                                        │
-│                              ││ ▌ lines         3                                                                    │
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ text views ───────────── 1 ─╮╭─ docs/words ───────────────────────────────────────────────────────────── magi find ─╮
+│ > docs/words  925            ││ ▌ query       › rollback slot                                                        │
+│                              ││   lines         10                                                                   │
 │                              ││   where         -                                                                    │
 │                              ││   not           -                                                                    │
 │                              ││   vector view   -                                                                    │
 │                              ││   vector file   -                                                                    │
 │                              ││   current       -                                                                    │
-│                              ││   -n: the best this many                                                             │
+│                              ││   the words to find                                                                  │
 │                              ││                                                                                      │
-│                              ││ $ magi search docs/words 'rollback slot' -n 3                                        │
+│                              ││ $ magi find docs/words 'rollback slot' -n 10                                         │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
-╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ magi search docs/words 'rollback slot' -n 3                                                                        │
-│ 1. seq 35: lexical 1                                                                                                 │
-│    words: rollback in body; slot in body                                                                             │
-│    path="handbook/machine/recovery.md" part=7 body="Choosing a slot here boots it this once. Once it is up and wor.. │
-│ 2. seq 29: lexical 2                                                                                                 │
-│    words: rollback in body; slot in body                                                                             │
-│    path="handbook/machine/recovery.md" part=1 body="Rollback, the rescue slot, the morning it will not boot, the f.. │
-│ 3. seq 85: lexical 3                                                                                                 │
-│    words: rollback in body; not found: slot                                                                          │
-│    path="handbook/machine/generations.md" part=35 body="↑↓ select  u update  n new  e exec  s / S seal  v validate.. │
-│ - done in 0s                                                                                                         │
+╭─ magi find ──────────────────────────────────────────────────────────────────────────── 10 rows · Enter follows one ─╮
+│   rank   seq  words / vector    record                                                                               │
+│      1   671  1 / -             path="handbook/machine/recovery.md" title="Recovery" body="Choosing a slot here bo.. │
+│      2   571  2 / -             path="handbook/machine/lineage.md" title="Lineage" body="*A system as a generation.. │
+│      3   664  3 / -             path="handbook/machine/recovery.md" title="Recovery" body="Rollback, the rescue sl.. │
+│      4   919  4 / -             path="handbook/machine/yours-and-not-yours.md" title="Yours and not yours" body="S.. │
+│      5   814  5 / -             path="handbook/machine/the-journal.md" title="The journal" body="Root's store and..  │
+│      6   674  6 / -             path="handbook/machine/recovery.md" title="Recovery" body="The rescue slot is as o.. │
+│      7   445  7 / -             path="handbook/machine/generations.md" title="Updates and generations" body="Neith.. │
+│      8   875  8 / -             path="handbook/machine/what-the-machine-remembers.md" title="The machine's record".. │
+│      9   670  9 / -             path="handbook/machine/recovery.md" title="Recovery" body="The machine boots its d.. │
+│     10   673  10 / -            path="handbook/machine/recovery.md" title="Recovery" body="Choose it from the boot.. │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -70,16 +70,25 @@ A text view ranks a history's records by the words in their text fields, best fi
 │                                                                                                                      │
 │                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- ↑↓ option · Enter change · a ask · Esc the list · ? help
+ Enter take it · Esc keep it as it was
 ```
 
 From a script:
 
 ```
-$ magi search yui/search "rollback slot" --where project=nerv-linux -n 5
+$ magi find docs/words "rollback slot" -n 2
+2 found in docs/words for "rollback slot", best first
+1. seq 656: 1st by words
+   words: rollback in body; slot in body
+   path="handbook/machine/recovery.md" title="Recovery" body="Choosing a slot here boots it this once. ..."
+2. seq 556: 2nd by words
+   words: rollback in body; slot in body
+   path="handbook/machine/lineage.md" title="Lineage" body="*A system as a generation you can boot, ..."
+$ magi find docs/words rollbak
+nothing found in docs/words: no record of the 907 in docs/chunks holds any of rollbak
 ```
 
-Each record found is printed as a numbered entry: its sequence in the stream and its place in the ranking (`1. seq 48121: lexical 1`), then `words:`, each word of yours it holds with the fields it is in, and after `not found:` any it does not, then the record itself. `--where FIELD=VALUE` keeps only records with that value in a key field, `--not FIELD=VALUE` leaves them out, and `-n` says how many.
+Each record found is printed as a numbered entry: its sequence in the stream and its place in the ranking (`1st by words`), then `words:`, each word of yours it holds with the fields it is in, and after `not found:` any it does not, then the record itself. Nothing found says how many records were looked at. `--where FIELD=VALUE` keeps only records with that value in a key field, `--not FIELD=VALUE` leaves them out, and `-n` says how many.
 
 A text view's index is kept as its stream is written, beside the writer, and kept on disk, so the first search is as fast as the ones after it, after a restart too.
 
@@ -96,14 +105,14 @@ The line is the file's hash, its length, and how it was taken in. On btrfs, as N
 
 A vector view finds the records whose vectors lie nearest one you give it, by cosine similarity, if a program gave each record a vector: `--plan "vectors SOURCE FIELD"`, the field a `vec<f32,N>` or `vec<f16,N>`. Nothing on the machine makes vectors yet; finding passages by their words needs no model.
 
-`magi retrieve` asks a text view, a vector view or both, ranked together, and so does **Search** when its **vector view** or **current** is set:
+`magi find` asks a text view, a vector view or both, ranked together, and so does **Find** when its **vector view** or **current** is set; `magi find --vector VIEW FILE` asks a vector view alone:
 
 ```
-$ magi retrieve --text notes/search "rollback slot" --vector notes/near query.vec -n 5 \
+$ magi find notes/search "rollback slot" --vector notes/near query.vec -n 5 \
     --current notes/files
 ```
 
-The query vector is a file of numbers separated by spaces, or `-` for standard input. Each passage found says its place in each ranking (`lexical 2, vector 1`), the words it holds, and `source:` the file and lines it came from and whether the file still holds them. With `--current FILES`, a state stream that says which blob each file holds now, a passage of a file taken in again since is left out.
+The query vector is a file of numbers separated by spaces, or `-` for standard input. Each passage found says its place in each ranking (`2nd by words, 1st by vector`), the words it holds, and `source:` the file and lines it came from and whether the file still holds them. With `--current FILES`, a state stream that says which blob each file holds now, a passage of a file taken in again since is left out.
 
 ## Searching on the GPU
 
@@ -143,8 +152,8 @@ Where a name is defined and used:
 
 ```
 $ magi facts code/magi/names block_stop
-55774 path="crates/magid/src/sys.rs" start=3159 rule="definition.function" name="block_stop" end=3464 line=95 scope="" blob=0xec11… lang="rust"
-51449 path="crates/magid/src/bin/magid.rs" start=3407 rule="reference.call" name="block_stop" end=3431 line=76 scope="main" blob=0x9f1d… lang="rust"
+v55774 path="crates/magid/src/sys.rs" start=3159 rule="definition.function" name="block_stop" end=3464 line=95 scope="" blob=0xec11… lang="rust"
+v51449 path="crates/magid/src/bin/magid.rs" start=3407 rule="reference.call" name="block_stop" end=3431 line=76 scope="main" blob=0x9f1d… lang="rust"
 ```
 
 Each line is one fact: the file and line, the bytes it was read from, the rule that found it, and in `scope` the function it is in. `block_stop,reference.call` asks for the calls alone. A name is matched as it is written, so two functions of one name in different modules are both answered. `blob` is the hash of the file when it was read, and `magi-code show PATH START END BLOB` prints those bytes and says whether the file still holds them.
@@ -152,26 +161,26 @@ Each line is one fact: the file and line, the bytes it was read from, the rule t
 On the dashboard, the same is **Facts** (`4`): select a tree's `names`, press `/` and type the name, then `enter` on a fact to follow it to the file that held it and its bytes, and `enter` again for the bytes themselves:
 
 ```tui magi
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ views with rows ──────── 4 ─╮╭─ provenance ────────────────────────────────────────────────────────────── Esc back ─╮
-│ jobs/due                     ││ row of code.a/cage/names                                                             │
-│ jobs/by-owner                ││ record in code.a/cage/facts                                                          │
-│ code.a/cage/names            ││   path="src/cmdline.rs"  start=1272  rule="definition.function"  name="base_cmdline" │
-│ code.a/cage/uncovered        ││    end=1377  line=22  scope=""                                                       │
-│                              ││   blob=0xaa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6            │
-│                              ││   projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d62b9b       │
-│                              ││   lang="rust"                                                                        │
-│                              ││ taken in by code.a/cage/files                                                        │
-│                              ││   path="src/cmdline.rs"                                                              │
-│                              ││   blob=0xaa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6            │
-│                              ││   size=13880  lang="rust"  state="indexed"                                           │
-│                              ││   projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d62b9b       │
-│                              ││   facts=128                                                                          │
-│                              ││   digest=0x8a5b4ac9aa71ba8e8dbcc80b029c67173fe210798c7c48311fda37ea740afd0e          │
-│                              ││   holds the blob this record was read from                                           │
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ views ───────────────── 11 ─╮╭─ why ───────────────────────────────────────────────────────────────────── Esc back ─╮
+│   jobs/due  2                ││ row of code.a/cage/names                                                             │
+│   jobs/by-owner  5           ││   v6258 path="src/cmdline.rs" start=1272 rule="definition.function"                  │
+│   jobs/failed  2             ││   name="base_cmdline" end=1377 line=22 scope=""                                      │
+│ > code.a/cage/names  15667   ││   blob=0xaa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6            │
+│   code.a/cage/uncovered  4   ││   projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d62b9b       │
+│   journal/failed-units  0    ││   lang="rust"                                                                        │
+│   journal/selinux-denials  0 ││ key path="src/cmdline.rs" start=1272 rule="definition.function" name="base_cmdline"  │
+│   journal/crashes  0         ││ of code.a/cage/facts, written by magi-code (uid 1000), version 6258                  │
+│   journal/oom-kills  0       ││   path="src/cmdline.rs" start=1272 rule="definition.function" name="base_cmdline"    │
+│   journal/logins  0          ││ end=1377 line=22 scope=""                                                            │
+│   journal/doas  0            ││ blob=0xaa35eca0393bf29addfc6c2723fc6215f87905f56a7280d1498827a8b1c6e8f6              │
+│                              ││ projector=0xb29c806d1046f194f2e427265700782bd923f5dd0c1974e494775cd484d62b9b         │
+│                              ││ lang="rust"                                                                          │
 │                              ││ bytes                                                                                │
 │                              ││   src/cmdline.rs [1272, 1377) of blob aa35eca0393bf29a                               │
 │                              ││   Enter: magi-code show, if the file still holds them                                │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
 │                              ││                                                                                      │
 │                              ││                                                                                      │
 │                              ││                                                                                      │
@@ -187,34 +196,39 @@ On the dashboard, the same is **Facts** (`4`): select a tree's `names`, press `/
 │ }                                                                                                                    │
 │ - done in 0s                                                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · : Ctrl-p every verb · ? help · q quit
 ```
 
-What calls a function, and what it calls, is a graph: `code/NAME/calls` holds the tree's calls as edges, from each function to what it calls, and `magi reach` follows them to any depth.
+What calls a function, and what it calls, is a graph: `code/NAME/calls` holds the tree's calls as edges, from each function to what it calls, and `magi graph reach` follows them to any depth.
 
 ```
-$ magi reach code/magi/calls block_stop --in --depth 2
-block_stop: 2 reached, in 1 of 1 graph
-    0  code/magi/calls           block_stop
-    1  code/magi/calls           main
+$ magi graph reach code/cage/calls base_cmdline --in --depth 2
+base_cmdline: 6 reached, in 1 of 1 graph
+  hops  graph            vertex
+     0  code/cage/calls  base_cmdline
+     1  code/cage/calls  cmd_seal
+     2  code/cage/calls  cmd_rescue
+     2  code/cage/calls  cmd_try
+     2  code/cage/calls  cmd_update
+     2  code/cage/calls  main
 ```
 
-Each line is how many calls away a function is, the graph it is in, and its name. `--in` follows calls backwards, to what calls the seed; without it, forwards, to what the seed calls; `--both` both ways. Several seeds are asked at once by naming them all. `--depth N` stops after N calls.
+Each line is how many calls away a function is, the graph it is in, and its name. A seed the graph has no edge for is refused, with the vertex it probably meant. `--in` follows calls backwards, to what calls the seed; without it, forwards, to what the seed calls; `--both` both ways. Several seeds are asked at once by naming them all. `--depth N` stops after N calls.
 
-On the dashboard, **Graph** (`8`) lists the graph views. Select one, press `→`, and set **seeds** to the vertices to start from; **direction** and **depth** are `--in` or `--both` and `--depth`.
+On the dashboard, **Graph** (`8`) lists the graph views. Select one, press `→`, and set **seeds** to the vertices to start from; **direction** and **depth** are `--in` or `--both` and `--depth`. Each vertex reached is a row of the answer, and `enter` on one asks the reach again from it.
 
-A graph's whole shape is a question of its own. `magi components` says how many separate parts a graph falls into, following an edge whichever way it points, and the largest of them, each named by its least vertex; `magi degree` names the vertices with the most edges, out, in (`--in`) or both:
+A graph's whole shape is a question of its own. `magi graph components` says how many separate parts a graph falls into, following an edge whichever way it points, and the largest of them, each named by its first vertex in value order; `magi graph degree` names the vertices with the most edges, out, in (`--in`) or both:
 
 ```
-$ magi components code/cage/calls -n 3
-1259 vertices, 8350 edges, 4 components
-the largest, 3:
-vertices  least vertex
+$ magi graph components code/cage/calls -n 3
+1259 vertices, 8351 edges, 4 components
+the largest, each named by its first vertex in value order, 3:
+vertices  first vertex
     1251  Artifact
        4  CONTROL
        2  LVFS_CA
-$ magi degree code/cage/calls --in -n 3
-1259 vertices, 8350 edges, 1032 with an edge in
+$ magi graph degree code/cage/calls --in -n 3
+1259 vertices, 8351 edges, 1032 with an edge in
 the most edges, 3:
 degree  vertex
    291  format
@@ -225,42 +239,42 @@ degree  vertex
 A vertex is in the graph while an edge names it, and an edge counts once however many records name it. On **Graph**, set **question** to `components` or `degree`:
 
 ```tui magi-graph
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ graph views ──────────── 2 ─╮╭─ code.a/cage/calls ──────────────────────────────────────────────────── magi degree ─╮
-│ code.a/cage/calls            ││   question    ‹ degree ›                                                             │
-│ yui/lineage-graph            ││   seeds       -                                                                      │
-│                              ││   value       ‹ hops ›                                                               │
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ graph views ──────────── 3 ─╮╭─ code.a/cage/calls ────────────────────────────────────────────── magi graph degree ─╮
+│   jobs/graph  3              ││   question    ‹ degree ›                                                             │
+│   yui/lineage-graph  8       ││   seeds       -                                                                      │
+│ > code.a/cage/calls  8351    ││   by          ‹ hops ›                                                               │
 │                              ││   direction   ‹ in ›                                                                 │
 │                              ││   depth       -                                                                      │
 │                              ││   band        -                                                                      │
 │                              ││   as of       -                                                                      │
-│                              ││ ▌ largest     8                                                                      │
+│                              ││   largest     8                                                                      │
 │                              ││   with        -                                                                      │
 │                              ││   same        -                                                                      │
-│                              ││   components and degree -n: how many of the largest                                  │
 │                              ││                                                                                      │
-│                              ││ $ magi degree code.a/cage/calls --in -n 8                                            │
+│                              ││                                                                                      │
+│                              ││ $ magi graph degree code.a/cage/calls --in -n 8                                      │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
-╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ magi degree code.a/cage/calls --in -n 8                                                                            │
-│ 1259 vertices, 8350 edges, 1032 with an edge in                                                                      │
-│ the most edges, 8:                                                                                                   │
-│ degree  vertex                                                                                                       │
-│    291  format                                                                                                       │
-│    204  map                                                                                                          │
-│    197  new                                                                                                          │
-│    173  join                                                                                                         │
-│    169  Ok                                                                                                           │
-│    161  Some                                                                                                         │
-│    153  iter                                                                                                         │
-│    153  to_string                                                                                                    │
-│ - done in 0s                                                                                                         │
+╭─ magi graph degree ───────────────────────────────────────────────────────────────────── 8 rows · Enter follows one ─╮
+│     degree  vertex                                                                                                   │
+│ >      291  format                                                                                                   │
+│        204  map                                                                                                      │
+│        197  new                                                                                                      │
+│        173  join                                                                                                     │
+│        169  Ok                                                                                                       │
+│        161  Some                                                                                                     │
+│        153  iter                                                                                                     │
+│        153  to_string                                                                                                │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- ↑↓ option · Enter change · a ask · Esc the list · ? help
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · : Ctrl-p every verb · ? help · q quit
 ```
 
 Two trees are two graphs, and one rule joins them, so calls are followed across both. Reading a tree again by new rules beside the live copy, withdrawing a file, and joining trees are all in [magi-code](../reference/magi-code.md).
@@ -269,66 +283,66 @@ Two trees are two graphs, and one rule joins them, so calls are followed across 
 
 A graph view's edges may carry a label: a number each record gives its edge, such as the moment it happened or how far what moved along it is trusted. yui records what could have influenced what as it works, in `yui/lineage`: one edge per record, from a turn to the turns that saw it, from a turn to the calls it made, from a call to its result, from a result to the files it wrote. Each edge is labelled with the trust of what moved along it: 3 for you, 2 for this machine, 1 for another agent, 0 for anything from outside, such as a fetched web page. Its graph view, `yui/lineage-graph`, is `edges yui/lineage from=from to=to label=trust`; a view of yours names its label the same way, `--plan "edges SOURCE from=FIELD to=FIELD label=FIELD"`, the field a number.
 
-`magi fixpoint` follows the edges from each seed as `magi reach` does, and gives each vertex it reaches a value, which `--value` chooses:
+`magi graph paths` follows the edges from each seed as `magi graph reach` does, and gives each vertex it reaches the best path to it, by the measure `--by` chooses:
 
-| value | each vertex reached holds |
+| `--by` | each vertex reached holds |
 | --- | --- |
-| `hops` | the fewest edges from the seed |
+| `hops`, unless said | the fewest edges from the seed |
 | `earliest` | the earliest the seed could have influenced it: the least label at the end of a path whose labels never go back in time. It follows edges forward only |
 | `trust` | how far the most trusted path from the seed is trusted, a path being as trusted as its least trusted edge |
-| `reach` | nothing: only that it is reached |
 
 What could have influenced a file an agent wrote, and how far the best path from each of them to the file is trusted:
 
 ```
-$ magi fixpoint yui/lineage-graph file:/home/me/notes.md --in --value trust
-file:/home/me/notes.md: 8 reached
+$ magi graph paths yui/lineage-graph file:/home/me/notes.md --in --by trust
+file:/home/me/notes.md: 9 reached
   trust  vertex
   seed   file:/home/me/notes.md
-      2  call:notes/3/c2
-      2  turn:notes/0
-      2  turn:notes/1
-      2  turn:notes/3
-      2  turn:notes/4
-      0  call:notes/1/c1
-      0  turn:notes/2
+      2  call:c/4/f1
+      2  result:r/4/f1
+      2  turn:1
+      1  call:c/9/f2
+      1  turn:3
+      0  call:c/7/web
+      0  result:r/7/web
+      0  turn:2
 ```
 
-`--in` follows the edges backwards, from the file to what led to it. Each vertex is listed best first, and the seed itself holds no value. The page fetched by `call:notes/1/c1`, and the turn that read it, hold 0: whatever they gave the file passed through something from outside. `--band LO..HI` follows only the edges whose label lies between LO and HI, both included, so `--band 2..3` follows only what you and this machine gave. `--depth N` stops after N edges. Over a history, `--as-of SEQ` asks the graph as it stood when the history held its records up to SEQ, the number `magi tail` prints first.
+`--in` follows the edges backwards, from the file to what led to it. Each vertex is listed best first, and the seed itself holds no value. The page fetched by `call:c/7/web`, and the turn that read its result, hold 0: whatever they gave the file passed through something from outside; `turn:3`, another agent's, holds 1. `--band LO..HI` follows only the edges whose label lies between LO and HI, both included, so `--band 2..3` follows only what you and this machine gave. `--depth N` stops after N edges. Over a history, `--as-of SEQ` asks the graph as it stood when the history held its records up to SEQ, the number `magi tail` prints first.
 
-On **Graph**, set **question** to `fixpoint`, **seeds** to the vertices to start from, and **value**, **direction**, **depth**, **band** and **as of** to its options:
+On **Graph**, set **question** to `paths`, **seeds** to the vertices to start from, and **by**, **direction**, **depth**, **band** and **as of** to its options:
 
-```tui magi-fixpoint
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ graph views ──────────── 2 ─╮╭─ yui/lineage-graph ────────────────────────────────────────────────── magi fixpoint ─╮
-│ code.a/cage/calls            ││   question    ‹ fixpoint ›                                                           │
-│ yui/lineage-graph            ││   seeds       file:/home/me/notes.md                                                 │
-│                              ││ ▌ value       ‹ trust ›                                                              │
-│                              ││   direction   ‹ in ›                                                                 │
+```tui magi-paths
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ graph views ──────────── 3 ─╮╭─ yui/lineage-graph ─────────────────────────────────────────────── magi graph paths ─╮
+│   jobs/graph  3              ││   question    ‹ paths ›                                                              │
+│ > yui/lineage-graph  8       ││   seeds       file:/home/me/notes.md                                                 │
+│   code.a/cage/calls  8351    ││   by          ‹ trust ›                                                              │
+│                              ││ ▌ direction   ‹ in ›                                                                 │
 │                              ││   depth       -                                                                      │
 │                              ││   band        -                                                                      │
 │                              ││   as of       -                                                                      │
-│                              ││   largest     8                                                                      │
+│                              ││   largest     10                                                                     │
 │                              ││   with        -                                                                      │
 │                              ││   same        -                                                                      │
-│                              ││   fixpoint --value: the fewest hops; the most trusted path's least label; the        │
-│                              ││   earliest label on a path forward in time; or reached alone                         │
+│                              ││   along the edges, against them, or both                                             │
 │                              ││                                                                                      │
-│                              ││ $ magi fixpoint yui/lineage-graph file:/home/me/notes.md --value trust --in          │
+│                              ││ $ magi graph paths yui/lineage-graph file:/home/me/notes.md --by trust --in          │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
-╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ magi fixpoint yui/lineage-graph file:/home/me/notes.md --value trust --in                                          │
-│ file:/home/me/notes.md: 8 reached                                                                                    │
-│   trust  vertex                                                                                                      │
-│   seed   file:/home/me/notes.md                                                                                      │
-│       2  call:notes/3/c2                                                                                             │
-│       2  turn:notes/0                                                                                                │
-│       2  turn:notes/1                                                                                                │
-│       2  turn:notes/3                                                                                                │
-│       2  turn:notes/4                                                                                                │
-│       0  call:notes/1/c1                                                                                             │
-│       0  turn:notes/2                                                                                                │
-│ - done in 0s                                                                                                         │
+╭─ magi graph paths ────────────────────────────────────────────────────────────────────── 9 rows · Enter follows one ─╮
+│   best        vertex                                                                                                 │
+│   seed        file:/home/me/notes.md                                                                                 │
+│   2           call:c/4/f1                                                                                            │
+│   2           result:r/4/f1                                                                                          │
+│   2           turn:1                                                                                                 │
+│   1           call:c/9/f2                                                                                            │
+│   1           turn:3                                                                                                 │
+│   0           call:c/7/web                                                                                           │
+│   0           result:r/7/web                                                                                         │
+│   0           turn:2                                                                                                 │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -340,20 +354,20 @@ On **Graph**, set **question** to `fixpoint`, **seeds** to the vertices to start
 A fixpoint asked often, or followed as it changes, is declared as a view and kept current as its graph is written, each new or withdrawn edge changing only the rows it moves. Its plan is `fixpoint GRAPH value=VALUE [dir=in|both] [depth=K] [band=LO..HI] seeds=A,B,..`, with `\,` for a comma in a seed:
 
 ```
-$ magi declare notes/sources --kind view --schema bytes \
-    --plan "fixpoint yui/lineage-graph value=trust dir=in seeds=file:/home/me/notes.md" \
-    --trust native --signing unsigned --retention 1M \
-    --consumer me --idempotency none --durability group --witness engine
-declared notes/sources as stream 11, written by magi (uid 1000)
+$ magi declare notes/sources \
+    --plan "fixpoint yui/lineage-graph value=trust dir=in seeds=file:/home/me/notes.md"
+declared notes/sources as stream 29, written by magi (uid 1000)
+  as: magi declare notes/sources --kind view ... --plan 'fixpoint yui/lineage-graph value=trust dir=in seeds=file:/home/me/notes.md'
 $ magi facts notes/sources
-21 seed="file:/home/me/notes.md" vertex="call:notes/1/c1" trust=0
-21 seed="file:/home/me/notes.md" vertex="call:notes/3/c2" trust=2
-21 seed="file:/home/me/notes.md" vertex="file:/home/me/notes.md"
-21 seed="file:/home/me/notes.md" vertex="turn:notes/0" trust=2
-21 seed="file:/home/me/notes.md" vertex="turn:notes/1" trust=2
-21 seed="file:/home/me/notes.md" vertex="turn:notes/2" trust=0
-21 seed="file:/home/me/notes.md" vertex="turn:notes/3" trust=2
-21 seed="file:/home/me/notes.md" vertex="turn:notes/4" trust=2
+seed="file:/home/me/notes.md" vertex="call:c/4/f1" trust=2
+seed="file:/home/me/notes.md" vertex="call:c/7/web" trust=0
+seed="file:/home/me/notes.md" vertex="call:c/9/f2" trust=1
+seed="file:/home/me/notes.md" vertex="file:/home/me/notes.md"
+seed="file:/home/me/notes.md" vertex="result:r/4/f1" trust=2
+seed="file:/home/me/notes.md" vertex="result:r/7/web" trust=0
+seed="file:/home/me/notes.md" vertex="turn:1" trust=2
+seed="file:/home/me/notes.md" vertex="turn:2" trust=0
+seed="file:/home/me/notes.md" vertex="turn:3" trust=1
 ```
 
 Each row is the batch that last moved it, a seed, a vertex the seed reaches, and its value, in the order of the seeds and then of the vertices. `magi facts VIEW SEED` reads one seed's rows and `magi get VIEW SEED,VERTEX` one row. A kept `earliest` or `trust` takes no depth. On the dashboard, **Facts** shows its rows, and a program of yours watches it as it watches any view, told each row that comes or goes as the batch that moved it is kept ([Answers that stay current](answers-that-stay-current.md)).
@@ -362,16 +376,16 @@ Each row is the batch that last moved it, a seed, a vertex the seed reaches, and
 
 | command | |
 | --- | --- |
-| `magi search VIEW WORDS [-n N] [--where F=V] [--not F=V]` | a text view's best records for the words |
-| `magi retrieve [--text VIEW WORDS] [--vector VIEW FILE] [-n N] [--where F=V] [--current FILES]` | a text view, a vector view or both, ranked together |
+| `magi find VIEW WORDS [-n N] [--where F=V] [--not F=V]` | a text view's best records for the words |
+| `magi find VIEW WORDS --vector VIEW FILE [--current FILES]`, `magi find --vector VIEW FILE` | a text view and a vector view ranked together, or a vector view alone |
 | `magi blob FILE...` | take files in, for records to name passages of |
-| `magi reach VIEW[,VIEW..] SEED... [--in \| --both] [--depth N] [--same VIEW]` | what each seed reaches along graph views |
-| `magi fixpoint VIEW SEED... --value hops\|earliest\|trust\|reach [--in \| --both] [--depth N] [--band LO..HI] [--as-of SEQ]` | what each seed reaches along a graph view, and each vertex's value |
-| `magi components VIEW [-n N]` | how many separate parts a graph falls into, and the largest |
-| `magi degree VIEW [--in \| --both] [-n N]` | the vertices with the most edges |
-| `magi same NS rule NAME A B BY`, `ask`, `yes`, `no` | join two trees' names, and answer what a rule could not settle |
+| `magi graph reach VIEW[,VIEW..] SEED... [--in \| --both] [--depth N] [--same VIEW]` | what each seed reaches along graph views |
+| `magi graph paths VIEW SEED... [--by hops\|earliest\|trust] [--in \| --both] [--depth N] [--band LO..HI] [--as-of SEQ]` | the best path from each seed to every vertex it reaches |
+| `magi graph components VIEW [-n N]` | how many separate parts a graph falls into, and the largest |
+| `magi graph degree VIEW [--in \| --both] [-n N]` | the vertices with the most edges |
+| `magi graph same NS rule NAME A B BY`, `ask`, `yes`, `no` | join two trees' names, and answer what a rule could not settle |
 | `magi-code index [DIR] [--name NAME] [--rules DIR]` | read a source tree into your store |
 | `magi-code show PATH START END BLOB` | the bytes a fact was read from, if the file still holds them |
 | `doas /usr/libexec/magid profile` | measure by hand where the GPU is faster (magid measures it itself) |
 
-`magi --help` and `magi-code` with no arguments list every flag.
+Each `magi` verb here takes `--json` and `--jsonl`. `magi graph --help` lists the graph's questions, `magi --help` every verb, and `magi-code` with no arguments its flags.

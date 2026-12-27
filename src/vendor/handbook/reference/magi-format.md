@@ -51,6 +51,7 @@ A store is one flat directory. Every name below uses 16 lower-case hexadecimal d
 | `hidden-<offset>.side` | what a block holding a redacted record needs beside it to verify, named for the block's log offset | needs it to verify that block |
 | `map-<segment>` | where each stream's blocks lie in one segment | may ignore it, and walk the segment |
 | `blob-<hash>` | a file taken in, its bytes as they were, named by their BLAKE3 hash in 64 hexadecimal digits | needs it to read the bytes a `span` names |
+| `clocks` | the wall clock of each boot the store has seen: 36-byte notes, each a boot id `[16]`, `u64` the nanosecond of that boot it was taken at, `i64` the wall clock at the boot's nanosecond 0 in nanoseconds since the Unix epoch, and a CRC32C of those 32 bytes as `u32`; a boot's notes are oldest first, a new one each time the wall clock was stepped, and a time is dated by the last note at or before it | may ignore it; a time it cannot date is shown as its boot and nanoseconds |
 | `checkpoint.tmp`, `hist-<stream>-<segment>.tmp` | a file being written when the writer stopped | ignores it; a writer removes it |
 | `text-*`, `vec-*`, `cols-*`, `graph-*` | search, vector, column and graph indexes: a graph view's is `graph-<view>-base-<offset>`, its edges as of a log offset, and `graph-<view>-journal2`, what changed since | not part of format 1 |
 

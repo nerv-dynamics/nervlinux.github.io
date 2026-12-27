@@ -203,10 +203,10 @@ cage keeps a record of what it does in root's MAGI store, as the stream `cage/sl
 
 ```
 $ doas magi tail cage/slots -n 4
-1 2aef78a8+7.176374976s verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
-2 2aef78a8+8.572623248s verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
-3 2aef78a8+8.941455232s verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
-4 2aef78a8+9.089536656s verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566
+1 12-17 19:58:23.551 verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
+2 12-17 19:58:24.947 verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
+3 12-17 19:58:25.316 verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
+4 12-17 19:58:25.464 verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566
 ```
 
 cage never waits for this, and never fails because of it: it leaves each record on disk, and MAGI takes it in when it can, at the time it was made. [What changed before it broke](the-journal.md#what-changed-before-it-broke) lines these records up against a failure.

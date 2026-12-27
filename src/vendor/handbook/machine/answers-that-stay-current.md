@@ -50,31 +50,53 @@ A count's window is known only once it is over, so while one is still open the c
 
 ## Declaring a view
 
-A view is declared as any stream is, with `--kind view` and its question as `--plan`:
+A view is declared by its question, `--plan`; that it is a view follows from the plan:
 
 ```
-$ magi declare jobs/due --kind view --schema bytes \
-    --plan "filter jobs/tasks state == due" \
-    --trust native --signing unsigned --retention 1M \
-    --consumer jobs --idempotency none --durability group --witness engine
-declared jobs/due as stream 2, written by magi (uid 1000)
+$ magi declare jobs/due --plan "filter jobs/tasks state == due"
+declared jobs/due as stream 6, written by magi (uid 1000)
+  as: magi declare jobs/due --kind view --trust native --signing unsigned --retention 1G --idempotency none --durability group --schema bytes --witness engine --plan 'filter jobs/tasks state == due'
 ```
+
+The second line is the whole declaration made, every column given or its default, as a line you could type again; the consumer is said only when you gave one.
+
+`--dry-run` declares nothing, and says the declaration and, for an index, a filter or a projection, the rows the view would hold, worked out from its source as it is now:
+
+```
+$ magi declare jobs/due --plan "filter jobs/tasks state == due" --dry-run
+magi declare jobs/due --kind view --trust native --signing unsigned --retention 1G --idempotency none --durability group --schema bytes --witness engine --plan 'filter jobs/tasks state == due'
+would hold 2 rows, of the 3 records of jobs/tasks:
+  name="backup" state="due" owner="a"
+  name="gc" state="due" owner="a"
+nothing declared: --dry-run only says
+```
+
+On the dashboard, `n` on **Views** opens the same declaration as a form: a name, a kind, and a view's plan or a stream's type. A view's rows show under the form as its plan is typed, and `a` declares it with the command line the form shows. A row that leaves a view fades out where it was on **Facts**.
+
+A plan that names a field or a stream the store does not have is refused, with the name it probably meant.
 
 Fields are named as the source's type names them. A view declared over a stream that already holds records is filled from them in the batch that declares it, so it is current from the moment the command returns. When it worked, it is on the dashboard's **Views** screen with its plan.
 
 ## Reading an answer
 
-1. Press `4` for **Facts**. Every view that holds rows is listed on the left.
+1. Press `4` for **Facts**. Every view that holds rows is listed on the left, with how many it holds, history views included.
 2. Select a view. Its rows fill the right, each as the record it stands for.
 3. Press `/` and type what the rows' keys begin with, to narrow them.
 
 ```tui magi-facts
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ views with rows ──────── 4 ─╮╭─ jobs/due ────────────────────────────────────────────────────────────────── 2 rows ─╮
-│ jobs/due                     ││ 1 name="backup" state="due" owner="ops"                                              │
-│ jobs/by-owner                ││ 3 name="reindex" state="due" owner="build"                                           │
-│ code.a/cage/names            ││                                                                                      │
-│ code.a/cage/uncovered        ││                                                                                      │
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ views ───────────────── 11 ─╮╭─ jobs/due ────────────────────────────────────────────────────────────────── 2 rows ─╮
+│ > jobs/due  2                ││ > v1 name="backup" state="due" owner="ops"                                           │
+│   jobs/by-owner  5           ││   v3 name="reindex" state="due" owner="build"                                        │
+│   jobs/failed  2             ││                                                                                      │
+│   code.a/cage/names  15667   ││                                                                                      │
+│   code.a/cage/uncovered  4   ││                                                                                      │
+│   journal/failed-units  0    ││                                                                                      │
+│   journal/selinux-denials  0 ││                                                                                      │
+│   journal/crashes  0         ││                                                                                      │
+│   journal/oom-kills  0       ││                                                                                      │
+│   journal/logins  0          ││                                                                                      │
+│   journal/doas  0            ││                                                                                      │
 │                              ││                                                                                      │
 │                              ││                                                                                      │
 │                              ││                                                                                      │
@@ -87,14 +109,7 @@ Fields are named as the source's type names them. A view declared over a stream 
 │                              ││                                                                                      │
 │                              ││                                                                                      │
 │                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
+│                              ││ --------------------------------------------------------~  - unwitnessed  ~ pending  │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ each action runs the magi command; its output is shown here                                                          │
@@ -104,22 +119,22 @@ Fields are named as the source's type names them. A view declared over a stream 
 │                                                                                                                      │
 │                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · : Ctrl-p every verb · ? help · q quit
 ```
 
-Each row is the record as it is now. Set the backup to `running` from another terminal, press `ctrl+r` to read the store again, and its row is gone.
+Each row is the record as it is now, and the screen follows the view: set the backup to `running` from another terminal, and within a second its row is gone; set another job due, and its row slides in.
 
 From a script:
 
 ```
 $ magi facts jobs/due
-1 name="backup" state="due" owner="ops"
-3 name="reindex" state="due" owner="build"
+v1 name="backup" state="due" owner="ops"
+v3 name="reindex" state="due" owner="build"
 $ magi facts jobs/by-owner build
-3 name="reindex" state="due" owner="build"
+v3 name="reindex" state="due" owner="build"
 ```
 
-`magi facts VIEW KEY` gives only the rows whose key begins with KEY: for an index, the value you are looking up.
+`magi facts VIEW KEY` gives only the rows whose key begins with KEY: for an index, the value you are looking up. An empty answer says why: `jobs/due has no rows: jobs/tasks holds 5 keys, and none is one of filter jobs/tasks state == due`.
 
 ### An answer over boots
 
@@ -134,34 +149,57 @@ A boot marked complete had no other failures. A boot with a hole says between wh
 
 ### Following a row to its record
 
-On **Facts**, press `→` to move into the rows, select one, and press `enter`. The pane shows the chain behind it: the view's row, the record in its source, and, for a record that names a file, the record that took the file in and the bytes it was read from. `esc` goes back up. Every row of every view can be followed this way: nothing in an answer is without the record that made it.
+On **Facts**, press `→` to move into the rows, select one, and press `enter`. The pane shows what `magi why` says of it: the view's row, and every record it came from, with the program that wrote it, when, and its version; for a record read from a file, the bytes it was read from, which a second `enter` shows. `esc` goes back up. Every row of every view can be followed this way: nothing in an answer is without the record that made it.
+
+From a script, `magi why VIEW KEY` follows a row the whole way down: every record it was made of, through every view between, each with the program that wrote it, when, and its version. A history view's row is named by the record number `facts` shows (`#7`); a count's by its counted fields, which follows its newest window; any other's by its key:
+
+```
+$ magi why jobs/due backup
+key name="backup" of jobs/tasks, written by magi (uid 1000), version 4
+  name="backup" state="due" owner="ops"
+$ magi why jobs/fails '#7'
+record #7 of jobs/runs, written by magi (uid 1000) at 12-27 22:41:59.946, version 7
+  name="job7" status="failed" host="h2"
+```
+
+### When a source is retired
+
+A view lives as long as something it reads lives. `magi retire jobs/tasks` retires, with it, every view that reads nothing else, and says so before it does; a view that also reads a stream still here keeps answering from it, with a hole where `jobs/tasks` was, and `status` names the retired source. A stream declared again under the retired name is another stream, which no view declared over the old one reads.
 
 ## Where an answer is complete
 
-Every stream and every view knows, for every span of time, one of three things:
+Every stream and every view knows, for every span of time, one of four things:
 
 | | |
 | --- | --- |
-| complete | it holds every record there is |
+| complete | it holds every record there is: its writer held it open and vouched for the span |
+| unwitnessed | no writer held it open: every record written is there, and nothing vouches that nothing else happened, which is all a command that writes and exits can offer |
 | pending | not known yet: nothing has said whether every record is there |
-| hole | records are missing, and always will be |
+| hole | records may be missing, and always will be: a writer lost track, a span was never sent, retention forgot it, or a record was redacted |
 
-A view's region follows its sources: a filter is complete where its source is, a band where both sides are within its span, a count over a window where its source covers the whole window. Intersecting a complete span with a hole gives a hole; with pending, pending.
+A view's region follows its sources: a filter is complete where its source is, a band where both sides are within its span, a count over a window where its source covers the whole window. Intersecting a complete span with a hole gives a hole; with pending, pending. A view is unwitnessed where its sources are, and a hole only where a source's hole reaches it, or where the view let go of rows it held.
 
-1. Press `5` for **Views**, and select a view. The pane shows its plan and where it is complete.
+1. Press `5` for **Views**, and select a view. The pane shows its plan, and under it a ribbon of the boot so far: each run as wide as its time, `=` complete, `-` unwitnessed, `~` pending and `!` a hole, coloured as the dashboard colours them, with a legend that names only what is there. A hole is said again in words, with when it was. **Log** and **Facts** draw the same ribbon under the stream or view they show.
 2. Press `r` to ask again; the **output** pane shows the command and its answer.
 
 ```tui magi-views
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ views ──────────────────── 8 ─╮╭─ jobs/due ───────────────────────────── Enter: magi facts | r: region | b: before ─╮
-│ jobs/due                       ││ holds     rows                                                                     │
-│ jobs/by-owner                  ││ plan                                                                               │
-│ jobs/graph                     ││   filter jobs/tasks state == due                                                   │
-│ jobs/failed                    ││ complete over                                                                      │
-│ code.a/cage/names              ││   0de49761  0..373041480578200  hole                                               │
-│ code.a/cage/uncovered          ││   0de49761  373041480578200..end  pending                                          │
-│ code.a/cage/calls              ││                                                                                    │
-│ docs/words                     ││                                                                                    │
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ views ─────────────────── 15 ─╮╭─ jobs/due ───────────────────────────────────── Enter facts · r region · b before ─╮
+│ > jobs/due  2                  ││ holds     2 rows                                                                   │
+│   jobs/by-owner  5             ││ plan                                                                               │
+│   jobs/graph  3                ││   filter jobs/tasks state == due                                                   │
+│   jobs/failed  2               ││ unwitnessed: no writer held the stream open then, as with one written only by      │
+│   docs/words  925              ││ commands that come and go; every record written is here, and nothing vouches that  │
+│   yui/lineage-graph  8         ││ nothing else happened                                                              │
+│   code.a/cage/names  15667     ││                                                                                    │
+│   code.a/cage/uncovered  4     ││                                                                                    │
+│   code.a/cage/calls  8351      ││                                                                                    │
+│   journal/failed-units  0      ││                                                                                    │
+│   journal/selinux-denials  0   ││                                                                                    │
+│   journal/crashes  0           ││                                                                                    │
+│   journal/oom-kills  0         ││                                                                                    │
+│   journal/logins  0            ││                                                                                    │
+│   journal/doas  0              ││                                                                                    │
 │                                ││                                                                                    │
 │                                ││                                                                                    │
 │                                ││                                                                                    │
@@ -170,29 +208,29 @@ A view's region follows its sources: a filter is complete where its source is, a
 │                                ││                                                                                    │
 │                                ││                                                                                    │
 │                                ││                                                                                    │
-│                                ││                                                                                    │
-│                                ││                                                                                    │
-│                                ││                                                                                    │
-│                                ││                                                                                    │
-│                                ││                                                                                    │
-│                                ││                                                                                    │
-│                                ││                                                                                    │
-│                                ││                                                                                    │
+│                                ││ ------------------------------------------------------~  - unwitnessed  ~ pending  │
 ╰────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ output ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ $ magi region jobs/due                                                                                               │
-│ 0de497612521413dae4be744b602c135  0..373041480578200  hole                                                           │
-│ 0de497612521413dae4be744b602c135  373041480578200..end  pending                                                      │
+│ boot 0de49761                                                                                                        │
+│   boot .. 12-27 23:49:27.742  unwitnessed                                                                            │
+│   12-27 23:49:27.742 .. now  pending                                                                                 │
+│ unwitnessed: no writer held the stream open then, as with one written only by commands that come and go; every rec.. │
 │ - done in 0s                                                                                                         │
-│                                                                                                                      │
-│                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · ctrl+space every verb · ? help · q quit
+ 1-9 0 screen · ↑↓ select · Enter open · Esc back · a ask · r region · / query · : Ctrl-p every verb · ? help · q quit
 ```
 
-Each line is a boot, a span of nanoseconds into it, and what is known there. Here the jobs were declared ten thousand seconds into the boot, so the time before is a hole: no record from then can ever be in the view.
+Each line is a boot, a span of it as the wall clock read it, and what is known there; `r` asks it again in the **output** pane.
 
-From a script: `magi region STREAM`.
+From a script:
+
+```
+$ magi region jobs/due
+boot 0de49761
+  boot .. 12-27 21:58:19.959  hole
+  12-27 21:58:19.959 .. now  pending
+```
 
 > **Note.** Who says a stream is complete depends on how it was declared. A stream declared `--witness source` is complete only where its writer marks it so from its source's own numbering, which is how the journal knows a gap from a quiet hour. [The journal](the-journal.md) shows it at work.
 
@@ -232,31 +270,31 @@ A program of yours does not poll a view either. It watches it through magid's cl
 A view is for a question you will ask again. A question you ask once of a history needs no view: `magi scan` reads a typed history stream a field at a time and answers it there, counting the records of each group of values, summing a field, or taking its least and its most.
 
 1. Press `7` for **Scan**, and select a history stream on the left.
-2. Press `→` for its options. Select **by**, press `enter`, type the fields to group by, and press `enter` again. The answer comes below, and every option you change asks again.
+2. Press `→` for its options. Select **by**, press `enter`, type the fields to group by, and press `enter` again. The answer comes below as rows, and every option you change asks again.
 3. To rank the groups, set **order** to `top` (greatest first) or `bottom`, with **groups** saying how many and **ranked by** which aggregate.
-4. To group by what another stream says about a record, such as the rack each host is in, set **join** to that stream and the two fields that must be equal: `jobs/hosts host=host`. Its fields are then named `dim.FIELD`.
+4. To group by what another stream says about a record, such as the rack each host is in, set **join** to that stream and the two fields that must be equal: `jobs/hosts host=host`. It may be a state stream, each key's record as it is now, which a lookup like a host's rack naturally is, or a small history stream. Its fields are then named `dim.FIELD`.
 
 ```tui magi-scan
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
-╭─ typed histories ──────── 4 ─╮╭─ jobs/runs ────────────────────────────────────────────────────────────── magi scan ─╮
-│ jobs/runs                    ││   by           dim.rack                                                              │
-│ jobs/hosts                   ││ ▌ aggregates   count,sum:seconds,max:seconds                                         │
-│ journal/entries              ││   where        -                                                                     │
-│ docs/chunks                  ││   order        ‹ top ›                                                               │
-│                              ││   groups       10                                                                    │
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
+╭─ typed histories ──────── 5 ─╮╭─ jobs/runs ────────────────────────────────────────────────────────────── magi scan ─╮
+│ > jobs/runs                  ││   by           dim.rack                                                              │
+│   jobs/hosts                 ││   aggregates   count,sum:seconds,max:seconds                                         │
+│   docs/chunks                ││   where        -                                                                     │
+│   yui/lineage                ││ ▌ order        ‹ top ›                                                               │
+│   journal/entries            ││   groups       10                                                                    │
 │                              ││   ranked by    count                                                                 │
 │                              ││   join         jobs/hosts host=host                                                  │
-│                              ││   --agg: count, sum:COL, min:COL, max:COL; comma-separated                           │
-│                              ││                                                                                      │
+│                              ││   every group in the order of its keys, or the first by an aggregate, greatest (top) │
+│                              ││   or least (bottom)                                                                  │
 │                              ││ $ ..k --agg count,sum:seconds,max:seconds --top 10 count --join jobs/hosts host=host │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
-╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ magi scan jobs/runs --by dim.rack --agg count,sum:seconds,max:seconds --top 10 count --join jobs/hosts host=host   │
-│ dim.rack  count  sum:seconds  max:seconds                                                                            │
-│ rack-a        7         3266         1210                                                                            │
-│ rack-b        3          557          402                                                                            │
-│ 2 groups                                                                                                             │
-│ - done in 0s                                                                                                         │
+╭─ magi scan ───────────────────────────────────────────────────────────────────────────────────────────────── 2 rows ─╮
+│   dim.rack     count        sum:seconds  max:seconds                                                                 │
+│   rack-a       7            3671         1210                                                                        │
+│   rack-b       3            557          282                                                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -296,12 +334,14 @@ A column is a field, `FIELD.KEY` for one key of a field that maps text to text (
 
 | command | |
 | --- | --- |
-| `magi declare NAME --kind view --plan PLAN …` | declare a view |
+| `magi declare NAME --plan PLAN` | declare a view |
+| `magi why VIEW KEY\|#SEQ` | every record a view's row came from, with its writer, time and version |
 | `magi facts VIEW` | a state view's rows, each as the record it stands for |
 | `magi facts VIEW KEY` | those whose key begins with KEY |
 | `magi facts VIEW [--boots N]` | a history view's rows in each of the last N boots (three), each boot with where they are complete |
 | `magi get VIEW KEY`, `magi range VIEW` | a view read by key, as a state stream is |
-| `magi region STREAM` | where a stream or view is complete, per boot |
+| `magi region STREAM` | where a stream or view is complete, per boot: complete, unwitnessed, pending or a hole |
+| `magi retire STREAM` | retire a stream, and every view that reads nothing else |
 | `magi scan STREAM [--by COL,..] [--agg AGG,..] [--where COND] [--top N AGG\|--bottom N AGG] [--join DIM ON=KEY]` | a typed history's records grouped, counted, summed, or their least and most |
 
-On the dashboard: **Facts** (`4`) reads a view, `/` narrows it, `enter` follows a row; **Views** (`5`) shows each plan, and `r` where it is complete; **Scan** (`7`) asks a question once. What a view keeps, and what a redaction does to it, is in [What MAGI promises](../reference/magi-contract.md).
+Each takes `--json` and `--jsonl`. On the dashboard: **Facts** (`4`) reads a view, `/` narrows it, `enter` follows a row; **Views** (`5`) shows each plan, and `r` where it is complete; **Scan** (`7`) asks a question once. What a view keeps, and what a redaction does to it, is in [What MAGI promises](../reference/magi-contract.md).

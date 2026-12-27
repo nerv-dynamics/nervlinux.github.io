@@ -64,9 +64,97 @@ A plan is the model laid out for this machine's GPU: every kernel launch, in ord
 
 ## The dashboard
 
-`s2` on a terminal opens the dashboard: what the engine is running and how fast, its memory and its sessions, the models on disk, and a form that runs one. The form starts a model with OpenAI's API on this machine, ready for a client.
+`s2` on a terminal opens the dashboard. With no engine running it is where a first run starts: the GPU and how much of it is free, what the last engine did (its graphs, from the week it keeps on disk), and the models on disk, each with whether it is ready for this GPU and whether it fits; `enter` on one opens the form that runs it, with OpenAI's API on this machine, ready for a client. A published model that is not here yet is listed too, and `p` pulls it.
 
-`s2 tcp:HOST:PORT` watches an engine running somewhere else.
+```tui s2-start
+ S2  ○ the engine stopped · NVIDIA GB10, 76.2 GB of 130.6 GB free                                                ? keys
+╭─ ○ engine ──────────────────────── /tmp/uxt-s2.sock ─╮╭─ models ──────────────────────────────────── ⏎ run · p pull ─╮
+│ the engine stopped, as asked                         ││  3 models   4 log                                            │
+│ GPU      GB10 ███████▉░░░░░░░░░░░ 76.2 GB free       ││                                                              │
+│ last run Qwen4-35B-A3B-s2v2pd · ended 2m 0s ago      ││ on disk ──────────────────────────────────────────────────── │
+│ next     n runs a model · ⏎ on one in the models ·.. ││ ▌   Qwen3.8-27B-s2v9d     17.6 GB  prepared on first run     │
+╰──────────────────────────────────────────────────────╯│     Mistral5-Nano-m5v2    58.6 GB  prepared on first run     │
+╭─ 2 last run ───────────── ended 2m 0s ago · 6h · ←→ ─╮│     Qwen3.8-27B           17.6 GB  prepared on first run     │
+│ decode ─────────────────────────────────── peak 173  ││     Qwen4-35B-A3B         20.8 GB  prepared on first run     │
+│                                                    █ ││     Qwen4-35B-A3B         20.8 GB  prepared on first run     │
+│                                                    █ ││     flash-next-v1         72.3 GB  prepared on first run     │
+│                                                   ▃█ ││     m5q-g-all-mx8         53.8 GB  prepared on first run     │
+│ −6h ───────────────────────────────────────────▲ end ││     m5q-g-all             53.6 GB  prepared on first run     │
+│ KV cache ──────────────────────────────── peak 100%  ││     m5q-g-gdp-mx8         54.6 GB  prepared on first run     │
+│                                                    █ ││     m5q                   53.6 GB  prepared on first run     │
+│                                                    █ ││     m5q-g-mtprtn          53.6 GB  prepared on first run     │
+│                                                   ▁█ ││     m5q-g-nolat-mx8       54.0 GB  prepared on first run     │
+│ −6h ───────────────────────────────────────────▲ end ││                                                              │
+│ prefill ───────────────────────────────── peak 65.9  ││ Qwen3.8-27B-s2v9d ────────────────────────────────────────── │
+│                                                   █  ││ all languages   17.6 GB  alone prepared on first run         │
+│                                                   █▆ ││ en sv it el     18.3 GB  alone prepared on first run · with  │
+│                                                   ██ ││ en sv it el     17.0 GB  alone prepared on first run         │
+│ −6h ───────────────────────────────────────────▲ end ││                                                              │
+│ waiting ────────────────────────────────── peak 0.8  ││                                                              │
+│                                                      ││                                                              │
+│                                                      ││                                                              │
+│                                                   ▁▄ ││                                                              │
+│ −6h ───────────────────────────────────────────▲ end ││                                                              │
+│ speculation ──────────────────────────── no samples  ││                                                              │
+│                                                      ││                                                              │
+│                                                      ││                                                              │
+│                                                      ││                                                              │
+│ −6h ───────────────────────────────────────────▲ end ││                                                              │
+│ decoding ───────────────────────────────── peak 3.4  ││                                                              │
+│                                                    ▃ ││                                                              │
+│                                                   ▁█ ││                                                              │
+│                                                   ██ ││                                                              │
+│ −6h ───────────────────────────────────────────▲ end ││                                                              │
+╰──────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────╯
+ ↑↓ choose · ⏎ run · p pull · n run a model · 1-4 pages · ⇥ pane · ctrl+space commands · ? keys · q quit
+```
+
+With an engine running, the header says in one line whether it is healthy and how it is going. The engine panel says why it is as fast as it is: a step's time and rows and where that time went, how full the KV cache is, how much of each prompt the prefix cache saved, and what speculation yields. Sessions are a panel of their own: `↑↓` chooses one, `enter` shows its prompt, queue time, time to first token and rate, and `x` cancels it. Whatever needs you, such as a model that failed to load or sessions paused because memory is full, waits in the attention panel with what to do about it until `d` puts it away.
+
+```tui s2
+ S2  ● Qwen4-35B-A3B-s2v2pd  187 tok/s · KV 83% · 5 sessions (1 paused) · 75% cached                       ⚠ 2 · ? keys
+╭─ ● Qwen4-35B-A3B-s2v2pd ────────── /tmp/uxt-s2.sock ─╮╭─ 1 sessions ───────────────── 4 of 4 · 1 waiting · 1 paused ─╮
+│ running · up 20s · NVIDIA GB10 · pid 2269161         ││       # CLIENT    STATE          CTX    TTFT  TOK/S          │
+│ decode                            ▃█       187 tok/s ││ ▌     1 client-1  decoding     1,591  243 ms   54.9 ▆▆▆▆▆▆▆▆ │
+│ prefill                           █▁       0.0 tok/s ││       2 client-2  decoding     1,585   17 ms   54.8 ▆▆▆▆▆▆▆▆ │
+│ step     17.1 ms · 3 rows · 59 a second              ││       3 client-3  decoding     1,565   17 ms   54.6 ▆▆▆▆▆▆▆▆ │
+│          ███████████ prefill 0% decode 100% draft 0% ││       4 client-4  paused           —   17 ms      — KV full  │
+│ KV cache ██████████████████████▍░░░░             83% ││       5 client-5  waiting        743       —      — 14.5 s   │
+│          3,392 of 4,096 positions · 32.7 GB weights  ││                                                              │
+│ cache    75% of prompts reused · 5 requests          │╰──────────────────────────────────────────────────────────────╯
+│ spec     off: no drafter, a token a step             │╭─ models ──────────────────────────────────── ⏎ run · p pull ─╮
+│ GPU      GB10 ██████████████▋░░░░ 30.2 GB free       ││  3 models   4 log                                            │
+│ API      http://127.0.0.1:8123/v1                    ││                                                              │
+╰──────────────────────────────────────────────────────╯│ on disk ──────────────────────────────────────────────────── │
+╭─ ⚠ attention ────────────────────────────────────────╮│ ▌   Qwen3.8-27B-s2v9d     17.6 GB  prepared on first run     │
+│ ● a session is paused: the KV cache is full          ││     Mistral5-Nano-m5v2    58.6 GB  too big: needs ~61.8 GB   │
+│   → x cancels one; next run, fewer sessions or a s.. ││     Qwen3.8-27B           17.6 GB  prepared on first run     │
+│ ● 1 waiting for a slot, the longest 14.5 s           ││     Qwen4-35B-A3B         20.8 GB  too big: needs ~35.9 GB   │
+│   → every session is busy: more sessions next run    ││   ● Qwen4-35B-A3B         20.8 GB  prepared on first run     │
+╰──────────────────────────────────────────────────────╯│     flash-next-v1         72.3 GB  too big: needs ~74.8 GB   │
+╭─ 2 performance ────────────────────── last 15m · ←→ ─╮│     m5q-g-all-mx8         53.8 GB  too big: needs ~56.3 GB   │
+│ decode ─────────────────────── 187 tok/s · peak 220  ││     m5q-g-all             53.6 GB  too big: needs ~56.8 GB   │
+│                                                    █ ││     m5q-g-gdp-mx8         54.6 GB  too big: needs ~57.1 GB   │
+│                                                   ▄█ ││     m5q                   53.6 GB  too big: needs ~56.8 GB   │
+│                                                   ██ ││     m5q-g-mtprtn          53.6 GB  too big: needs ~56.1 GB   │
+│                                                   ██ ││     m5q-g-nolat-mx8       54.0 GB  too big: needs ~56.5 GB   │
+│ −15m ─────────────────▲────▲──▲──────────────▲─▲ now ││                                                              │
+│ KV cache ───────────────────── 83% full · peak 100%  ││ Qwen3.8-27B-s2v9d ────────────────────────────────────────── │
+│                                                    ▅ ││ all languages   17.6 GB  alone prepared on first run         │
+│                                                    █ ││ en sv it el     18.3 GB  alone prepared on first run · with  │
+│                                                   ██ ││ en sv it el     17.0 GB  alone prepared on first run         │
+│ −15m ─────────────────▲────▲──▲──────────────▲─▲ now ││                                                              │
+│ prefill ────────────────────── 0.0 tok/s · peak 737  ││                                                              │
+│                                                   █  ││                                                              │
+│                                                   █  ││                                                              │
+│                                                   █  ││                                                              │
+│                                                   █▁ ││                                                              │
+│ −15m ─────────────────▲────▲──▲──────────────▲─▲ now ││                                                              │
+╰──────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────╯
+ ↑↓ choose · ⏎ detail · x cancel · n run instead · s stop · 1-4 pages · ⇥ pane · ctrl+space commands · ? keys · q quit
+```
+
+`ctrl+space` lists every action by name, beside the `s2` command that does the same from a script: `s2 stop`, `s2 cancel N`, `s2 load MODEL`, `s2 pull NAME`. `s2 tcp:HOST:PORT` watches an engine on another machine; it can be stopped and its sessions cancelled from here, but a model is started on its own machine. The dashboard follows `NERV_THEME=light`, and `NO_COLOR` or a terminal of 256 or 16 colours.
 
 ## Serving a model
 

@@ -37,15 +37,17 @@ journald numbers every entry it receives, so the journal also knows where it is 
 ## Reading an earlier boot
 
 1. Run `doas magi` and press `3` for **Journal**.
-2. Select an option with `↑` and `↓` and press `enter` to change it: **boot** as `-b` counts boots, **unit**, **priority** (`←` and `→` step through them), **grep**, **since** and **until**. The entries come below, asked again at every change, and the command it ran is the line under the options. **show** set to `boots` lists the boots instead.
+2. Select an option with `↑` and `↓` and press `enter` to change it: **boot** as `-b` counts boots, **unit**, **priority** (`←` and `→` step through them), **grep**, **since** and **until**. The entries come below, asked again at every change, and the command it ran is the line under the options; `y` copies it. **show** set to `boots` lists the boots instead.
+
+Run as yourself, `magi` reads your store, which holds no journal: its **Journal** screen says so, and that `doas magi` reads root's.
 
 ```tui magi-journal
- MAGI  1 Overview  2 Log  3 Journal  4 Facts  5 Views  6 Search  7 Scan  8 Graph  9 Claims  0 Replicas
+ MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
 ╭─ journal ───────────────────────────────────────────────────────────────────────────────────────────── magi journal ─╮
-│   show         ‹ entries ›                                                                                           │
+│ ▌ show         ‹ entries ›                                                                                           │
 │   boot         0                                                                                                     │
 │   unit         -                                                                                                     │
-│ ▌ priority     ‹ warning ›                                                                                           │
+│   priority     ‹ any ›                                                                                               │
 │   identifier   -                                                                                                     │
 │   grep         -                                                                                                     │
 │   since        -                                                                                                     │
@@ -53,32 +55,32 @@ journald numbers every entry it receives, so the journal also knows where it is 
 │   lines        200                                                                                                   │
 │   output       ‹ short ›                                                                                             │
 │   file         -                                                                                                     │
-│   -p: this priority or higher                                                                                        │
+│   the entries; the boots it holds (--list-boots); or whether it holds every entry of an export (--compare FILE)      │
 │                                                                                                                      │
-│ $ magi journal -b 0 -p warning -n 200                                                                                │
+│ $ magi journal -b 0 -n 200                                                                                           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ answer ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ magi journal -b 0 -p warning -n 200                                                                                │
-│ 2026-12-20T20:53:26.000000Z eva-00 cage[404]: seal of @nerv-3 failed: initrd larger than the ESP has room for        │
-│ 2026-12-20T20:53:29.000000Z eva-00 backup[406]: backup: eva-01 did not answer, retrying in 30 s                      │
+│ 12-27 21:37:04.614 eva-01 cage[1021]: sealed @nerv-2: 214 MiB                                                        │
+│ 12-27 21:38:05.614 eva-01 kernel[1022]: nvme0: temperature above threshold, 71 C                                     │
+│ 12-27 21:39:06.614 eva-01 dnf[1023]: upgraded 14 packages                                                            │
+│ 12-27 21:40:07.614 eva-01 magid[1024]: store 1000 opened                                                             │
+│ 12-27 21:41:08.614 eva-01 systemd[1025]: Started magid.service - MAGI.                                               │
+│ 12-27 21:42:09.614 eva-01 cage[1026]: sealing @nerv-2                                                                │
+│ 12-27 21:43:10.614 eva-01 cage[1027]: seal failed: the ESP has 12 MiB free, 31 MiB needed                            │
+│ 12-27 21:44:11.614 eva-01 systemd[1028]: cage.service: Failed with result 'exit-code'.                               │
+│ 12-27 21:45:12.614 eva-01 sshd[1029]: Accepted publickey for me from 192.0.2.10 port 51122                           │
+│ 12-27 21:46:13.614 eva-01 magi-journal[1030]: taking the journal into journal/entries                                │
+│ 12-27 21:47:14.614 eva-01 nerv-power[1031]: profile balanced                                                         │
+│ 12-27 21:48:15.614 eva-01 cage[1032]: sealing @nerv-2                                                                │
+│ 12-27 21:49:16.614 eva-01 cage[1033]: sealed @nerv-2: 214 MiB                                                        │
+│ 12-27 21:50:17.614 eva-01 kernel[1034]: nvme0: temperature above threshold, 71 C                                     │
+│ 12-27 21:51:18.614 eva-01 dnf[1035]: upgraded 14 packages                                                            │
 │ - done in 0s                                                                                                         │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  ↑↓ option · Enter change · a ask · Esc the list · ? help
 ```
 
-From a script:
+From a script, as root, since the journal is root's store's: `magi journal` run as anyone else says so, and that `doas magi journal` reads it, as the dashboard's **Journal** screen does:
 
 ```
 $ doas magi journal --list-boots
@@ -87,15 +89,15 @@ $ doas magi journal -b -1 -u myservice
 $ doas magi journal -b -2 --since "2026-11-23 09:00" --until "2026-11-23 09:30"
 ```
 
-`--list-boots` prints each boot the journal holds, its offset, its id, its first and last entry's time and how many entries it has. `-b` counts boots as `journalctl` does: `-b` alone is the last, `-b -1` the one before, `-b 1` the first held, or a boot's id. `-u` is a unit's own lines and systemd's lines about it, `-p` a priority and worse, `-t` a syslog identifier, `-g` lines whose message holds a text, ignoring case when the text is all lower case, and `-n` the last lines only. Times are UTC: `YYYY-MM-DD HH:MM:SS`, `@SECONDS`, or `-1h` before now.
+`--list-boots` prints each boot the journal holds, its offset, its id, its first and last entry's time and how many entries it has. `-b` counts boots as `journalctl` does: `-b` alone is the last, `-b -1` the one before, `-b 1` the first held, or a boot's id. `-u` is a unit's own lines and systemd's lines about it, `-p` a priority and worse, `-t` a syslog identifier, `-g` lines whose message holds a text, ignoring case when the text is all lower case, and `-n` the last lines only. `--since` and `--until` take local time, `YYYY-MM-DD HH:MM:SS` (a `Z` after it for UTC), `@SECONDS`, or `-1h` before now. Each line's time is local, as every time `magi` writes is.
 
 What you see is one line an entry, the time, the host, the program and its process, and the message; a message of several lines is indented under its first.
 
 ```
 $ doas magi journal --list-boots
-   0 35e9bc4aae5d44b1baf6e2a16ebf0bc5 2026-11-23T14:10:44.892455Z 2026-11-23T14:11:17.248117Z     10000 entries
+   0 35e9bc4aae5d44b1baf6e2a16ebf0bc5 11-23 15:10:44.892 11-23 15:11:17.248     10000 entries
 $ doas magi journal -n 1
-2026-11-23T14:11:17.248117Z nerv01 jcost1093178[1093633]: jcost1093178 run 2 line 5000
+11-23 15:11:17.248 nerv01 jcost1093178[1093633]: jcost1093178 run 2 line 5000
 ```
 
 ## One kind of entry
@@ -116,12 +118,12 @@ Some entries say something about the machine in fields of their own, and root's 
 ```
 $ doas magi facts journal/selinux-denials --boots 1
 boot 2aef78a8f90942f0b22f857c4db8a3c4 (1 of the last 1)
-  0..12657760000  complete
-  12657760000..end  pending
-  +3968537000ns #7160 audit_type=1400 scontext="system_u:system_r:storage_setup_t:s0" tcontext="system_u:object_r:run_t:s0" tclass="dir" message="AVC avc:  denied  { create } for  pid=272 comm=\"mount\" name=\"mount\" …"
+  boot .. 11-23 15:10:57.552  complete
+  11-23 15:10:57.552 .. now  pending
+  11-23 15:10:48.862 #7160 audit_type=1400 scontext="system_u:system_r:storage_setup_t:s0" tcontext="system_u:object_r:run_t:s0" tclass="dir" message="AVC avc:  denied  { create } for  pid=272 comm=\"mount\" name=\"mount\" …"
 ```
 
-Each row is its time into its boot, the entry it came from, and its fields. A view's rows are true of the entries the journal holds; where the journal is not complete, neither is the view.
+Each row is its time, the entry it came from, and its fields. A view's rows are true of the entries the journal holds; where the journal is not complete, neither is the view.
 
 ## What changed before it broke
 
@@ -136,7 +138,7 @@ What you see is each failure, then each change before it, with how long before:
 $ doas magi before journal/failed-units --boots 1
 boot 2aef78a8f90942f0b22f857c4db8a3c4 (1 of the last 1)
   …
-  journal/failed-units +10172660000ns #7594 fields={…, "MESSAGE": b"streams-broken.service: Failed with result 'exit-code'.", …}
+  journal/failed-units 11-23 15:10:55.067 #7594 fields={…, "MESSAGE": b"streams-broken.service: Failed with result 'exit-code'.", …}
     -2.996s cage/slots verb="booted" slot="@nerv-streams" result="ok" kernel="7.3.9" packages="3216c7d755895850" outcome="booted" wall_us=1797533903551404
     -1.600s cage/slots verb="new" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" from="@nerv-streams" loginuid=4242 wall_us=1797533904947652
     -1.231s cage/slots verb="exec" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" changed="nothing" detail="true" loginuid=4242 wall_us=1797533905316484
@@ -219,11 +221,11 @@ It exits 1 when any entry is missing, and names the first of them.
 | `journalctl -b`, `systemctl status UNIT` | this boot, from journald's memory |
 | `magi journal [-b N] [-u UNIT] [-p PRIORITY] [-t ID] [-g TEXT]` | any boot the journal holds |
 | `magi journal [--since T] [--until T] [-n N]` | a span of it, or its last lines |
-| `magi journal -o short\|short-monotonic\|cat\|export` | each line with the wall clock, seconds into its boot, the message alone, or journald's export format |
+| `magi journal -o short\|short-monotonic\|cat\|export\|json` | each line with the wall clock, seconds into its boot, the message alone, journald's export format, or one JSON object an entry, its fields by name; `--jsonl` and `--json` are `-o json` |
 | `magi journal --list-boots` | the boots it holds |
 | `magi journal --store DIR` | a store read from its files, with no magid |
 | `magi journal --compare FILE` | which entries of an export MAGI does not hold |
 | `magi facts journal/KIND [--boots N]` | one kind of entry, with its fields: `failed-units`, `selinux-denials`, `crashes`, `oom-kills`, `logins`, `doas` |
 | `magi before VIEW [--within D] [--boots N] [--from S,…]` | each row of a view, with what changed in the hour before it |
 
-Every option is in `magi --help` and `tldr magi`.
+Every option is in `magi journal --help` and `tldr magi`.

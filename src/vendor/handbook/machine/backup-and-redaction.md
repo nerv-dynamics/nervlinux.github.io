@@ -89,7 +89,18 @@ $ doas magi redact journal/entries 1048213
 $ magi redact jobs/tasks --key backup
 ```
 
-The record's number is the one `magi tail` shows; a key is written as `magi get` takes it. Several numbers or keys are redacted together. When `magi redact` returns:
+The record's number is the one `magi tail` shows; a key is written as `magi get` takes it. Several numbers or keys are redacted together. Before it does anything, `magi redact` says what it will hide, and asks; the answer is no unless you type `y`:
+
+```
+$ magi redact jobs/log 2
+magi redact 1 record of jobs/log ends, for good:
+  jobs/log: record 2 hidden
+  wherever the store holds a copy; nothing brings them back
+redact 1 record of jobs/log? [y/N] y
+jobs/log: 2 redacted (batch 71)
+```
+
+`--dry-run` says it and does nothing; `--yes` does not ask. With no terminal to ask on, as in a script, it refuses unless given `--yes`, so nothing is redacted by a line that forgot it would be asked. A number the stream does not hold is refused, with the numbers it does. When `magi redact` returns:
 
 - **No file of the store holds any of it.** It is gone from the stream, from every view over the stream, and from every index that was kept of it: the words a search finds, the counts, the columns and the connections between records.
 - **A scar takes its place.** The record keeps its number and its time, so the chain around it still verifies and `engram verify` passes. Reading it says it was redacted, and nothing else.
@@ -105,11 +116,26 @@ A backup or an export taken before the redaction still holds what was redacted. 
 A stream nothing writes any more keeps its space until `magi retire` ends it, whichever program wrote it:
 
 ```
-$ magi retire yui/sessions/41 yui/sessions/42
+$ magi retire yui/sessions/41 yui/sessions/42 --yes
 yui/sessions/41, yui/sessions/42 retired (batch 1873)
 ```
 
-The streams named are retired together, or none is. Their records and keys are gone, their space comes back as the store's log moves on, and their names are free: a stream declared under one afterwards is a new one, empty. A view over a retired stream says it knows nothing of it from then on; a view another view reads is retired after that view, or with it, named before it ([What MAGI promises](../reference/magi-contract.md#retirement)).
+It asks first as `magi redact` does, saying what goes with counts, with `--yes` and `--dry-run` the same. The streams named are retired together, or none is. Their records and keys are gone, their space comes back as the store's log moves on, and their names are free: a stream declared under one afterwards is a new one, empty.
+
+A view lives as long as something it reads lives. One that reads only what is retired goes with it, in the same batch; one that still reads something else keeps answering from that, with a hole where the retired stream was ([What MAGI promises](../reference/magi-contract.md#retirement)). Asked first, `magi retire` says which:
+
+```
+$ magi retire jobs/tasks --dry-run
+magi retire jobs/tasks, jobs/due, jobs/by-owner ends, for good:
+  jobs/tasks: a state stream, its 5 keys and their space
+  jobs/due: a view, and its 2 rows, with it: nothing it reads is left
+  jobs/by-owner: a view, and its 5 rows, with it: nothing it reads is left
+  their names, free for another declaration
+  kept: jobs/late reads something still here, and answers from it, with a hole where a retired source was
+nothing retired: --dry-run only says
+```
+
+On the dashboard, **retire** and **redact** in the palette (`:`) ask the same, in the same words, with `No` chosen until you choose otherwise.
 
 Only the program that declared a stream, or the person whose store it is, retires it.
 
@@ -121,8 +147,8 @@ Only the program that declared a stream, or the person whose store it is, retire
 | `magi export DIR [--store PATH]` | every type, stream, record and key as plain files |
 | `magi import DIR --store NEW` | the store an export holds, made again in NEW |
 | `engram verify DIR` | check every record and chain of a store's files, with no magid |
-| `magi redact STREAM SEQ...` | remove records wherever they lie, and from every view |
-| `magi redact STREAM --key KEY...` | delete keys, and remove every record that named them |
-| `magi retire STREAM...` | end streams, so their space comes back and their names are free |
+| `magi redact STREAM SEQ... [--yes] [--dry-run]` | remove records wherever they lie, and from every view |
+| `magi redact STREAM --key KEY... [--yes] [--dry-run]` | delete keys, and remove every record that named them |
+| `magi retire STREAM... [--yes] [--dry-run]` | end streams, so their space comes back and their names are free |
 
-Each works on root's store with `doas`. `magi --help` lists every flag.
+Each works on root's store with `doas`. `magi VERB --help` says each in full.

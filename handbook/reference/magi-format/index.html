@@ -182,6 +182,8 @@
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
 </ol>
 </details></nav>
     <div class="hb__main">
@@ -294,6 +296,9 @@
 </tr>
 <tr>
 <td><code>blob-&lt;hash&gt;</code></td><td>a file taken in, its bytes as they were, named by their BLAKE3 hash in 64 hexadecimal digits</td><td>needs it to read the bytes a <code>span</code> names</td>
+</tr>
+<tr>
+<td><code>clocks</code></td><td>the wall clock of each boot the store has seen: 36-byte notes, each a boot id <code>[16]</code>, <code>u64</code> the nanosecond of that boot it was taken at, <code>i64</code> the wall clock at the boot's nanosecond 0 in nanoseconds since the Unix epoch, and a CRC32C of those 32 bytes as <code>u32</code>; a boot's notes are oldest first, a new one each time the wall clock was stepped, and a time is dated by the last note at or before it</td><td>may ignore it; a time it cannot date is shown as its boot and nanoseconds</td>
 </tr>
 <tr>
 <td><code>checkpoint.tmp</code>, <code>hist-&lt;stream&gt;-&lt;segment&gt;.tmp</code></td><td>a file being written when the writer stopped</td><td>ignores it; a writer removes it</td>

@@ -105,14 +105,15 @@ Between two GB10 workstations, measured on 23 December 2026, with the backup kep
 
 ## Measuring many writers on your machine
 
-`magi load` runs a seeded workload through magid into streams of its own, `load/…`, in your store, and says what it cost:
+`magi bench` runs a seeded workload and says what it cost. By default it runs in its own process, on a scratch store it makes in your cache directory and removes when it is done, so a measurement leaves nothing behind. `--magid` runs it through magid instead, many clients at once, on streams of its own, `bench/…`, in your store, which it retires when it is done:
 
 ```
-$ magi load --clients 64 --records 64000 --size 200 --durability group
+$ magi bench --magid --clients 64 --records 64000 --size 200 --durability group
 64000 records of 200 B in batches of 1, 64 clients, group: 131010 records/s; per call p50 474.7 us, p99 889.0 us
+  through magid, in your store; its 4 streams retired
 ```
 
-This one ran on a store in memory, so its syncs cost nothing; on your disk the figure is your disk's. `--clients 1` shows what one program pays, and `--durability sync` what a sync of its own costs. Afterwards, end the streams it made: `magi status` lists them, and `magi retire load/s1-0 load/s1-1 …` removes them ([Ending a stream](backup-and-redaction.md#ending-a-stream)).
+This one ran on a store in memory, so its syncs cost nothing; on your disk the figure is your disk's. `--clients 1` shows what one program pays, and `--durability sync` what a sync of its own costs. The difference between a run with `--magid` and one without is what the socket and magid add to a batch. `--store DIR` runs it in a directory you choose, and leaves it there to look at.
 
 ## Measuring the GPU on your machine
 
@@ -130,8 +131,9 @@ On a GB10, a scan of 20,000,000 journal entries by unit and priority takes 2 to 
 
 | what it measures | command |
 | --- | --- |
-| many writers, one writer, each durability | `magi load [--clients N] [--records N] [--size B] [--batch N] [--durability D]` |
-| the same in this process, with no magid | `magi load --store DIR` |
+| one writer in this process, on a scratch store it removes | `magi bench [--records N] [--size B] [--batch N] [--durability D]` |
+| many writers through magid, on streams it retires after | `magi bench --magid [--clients N] [--buffered] ...` |
+| the same in a directory you keep | `magi bench --store DIR` |
 | where the GPU pays (magid measures it itself) | `doas /usr/libexec/magid profile` |
 
 What an answer promises is in [What MAGI promises](../reference/magi-contract.md); the sizes and rates a store holds to are in [MAGI's limits](../reference/magi-limits.md).

@@ -77,6 +77,7 @@ A chapter marked *(stub)* is an outline, and the website skips it until it is wr
 | --- | --- |
 | [**Casper**](reference/casper.md) | What a model may add to MAGI: facts read from your documents in words you declare, claims and identities proposed for you to adopt, and what removing it leaves. |
 | [**yui**](reference/yui.md) | Everything yui does that the Agents chapter leaves out: scripts, the board, the sandbox in full, the approver, the machine's policy, secrets and brokers, plugins, MCP servers, Telegram. |
+| [**nerv-tui**](reference/nerv-tui.md) | The look Nerv's terminal interfaces share: colour by role at whatever depth the terminal shows, and the panels, forms, cards, charts and logs they are drawn with. |
 | **The other programs** | One page for each of Nerv's own programs — cage, axon, plexus, S2, magi, geofront — with its screen, its keys and its commands. Planned; until then, `<tool> --help` lists every flag and `tldr <tool>` the commands you use most. |
 | [**What MAGI promises**](reference/magi-contract.md) | What an answer from magid means for a record: durability at each level, crashes and power cuts, redaction, retirement, backup, export, updates and rollbacks, and every case in which something kept is lost. |
 | [**MAGI's limits**](reference/magi-limits.md) | The sizes, counts and rates a store holds to, and what it refuses. |

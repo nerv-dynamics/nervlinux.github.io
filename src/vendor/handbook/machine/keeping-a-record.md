@@ -47,28 +47,29 @@ To grow a type, add fields at the end and run `magi type` again: the type is at 
 
 ## Declaring a stream
 
-A declaration states every column:
+A stream is declared by its name, its kind and its type; every other column has a default, and the declaration made is said back whole, as a line you could type again:
 
 ```
-$ magi declare jobs/tasks --kind state --schema magi.job \
-    --trust native --signing unsigned --retention 64M \
-    --consumer jobs --idempotency none --durability group --witness engine
+$ magi declare jobs/tasks --kind state --schema magi.job
 declared jobs/tasks as stream 1, written by magi (uid 1000)
+  as: magi declare jobs/tasks --kind state --trust native --signing unsigned --retention 1G --idempotency none --durability group --schema magi.job --witness engine
 ```
 
-| column | |
-| --- | --- |
-| `--kind` | `history`, `state` or `view` |
-| `--schema` | a type, or `bytes` for records without fields |
-| `--trust` | where the records come from: `native` (the program they describe wrote them), `upstream` (another program's own structured output), `parsed` (a reading of text), `inferred` (a model's proposal) |
-| `--signing` | `unsigned`: the chain proves order and integrity. `signed`: it also proves who wrote it ([Signing a stream](#signing-a-stream)) |
-| `--retention` | the most bytes it keeps, and for a history `:RECORDS` the most records. A history drops its oldest records to stay under it; a state stream refuses a change past it |
-| `--consumer` | who reads it, in a word, for the person looking at the store |
-| `--idempotency` | `none`, or `sequence` when the writer numbers its appends, so a retried one is recognised |
-| `--durability` | the least a write is held to before it is answered: `lazy`, `group` or `sync` ([Choosing how durable a write is](#choosing-how-durable-a-write-is)) |
-| `--witness` | `engine`: the stream is complete wherever its writer was attached. `source` is for an importer that marks completeness from its source's own numbering, as the journal does |
+| column | default | |
+| --- | --- | --- |
+| `--kind` | none: asked for on a terminal | `history`, `state` or `view` |
+| `--schema` | `bytes` | a type, or `bytes` for records without fields |
+| `--trust` | `native` | where the records come from: `native` (the program they describe wrote them), `upstream` (another program's own structured output), `parsed` (a reading of text), `inferred` (a model's proposal) |
+| `--signing` | `unsigned` | `unsigned`: the chain proves order and integrity. `signed`: it also proves who wrote it ([Signing a stream](#signing-a-stream)) |
+| `--retention` | `1G` | the most bytes it keeps, and for a history `:RECORDS` the most records. A history drops its oldest records to stay under it; a state stream refuses a change past it |
+| `--consumer` | you | who reads it, in a word, for the person looking at the store |
+| `--idempotency` | `none` | `none`, or `sequence` when the writer numbers its appends, so a retried one is recognised |
+| `--durability` | `group` | the least a write is held to before it is answered: `lazy`, `group` or `sync` ([Choosing how durable a write is](#choosing-how-durable-a-write-is)) |
+| `--witness` | `engine` | `engine`: the stream is complete wherever its writer held it open, and unwitnessed where none did. `source` is for an importer that marks completeness from its source's own numbering, as the journal does |
 
-Declaring the same stream again, exactly, changes nothing, so a script can declare its streams every time it starts. Declaring it differently is refused. A view is declared the same way with `--plan`, which [Answers that stay current](answers-that-stay-current.md) covers.
+`--like STREAM` takes another stream's kind and type. Every value that is wrong is said at once, each with what it may be. Run on a terminal without `--kind`, `magi declare NAME` asks for the kind and the type.
+
+Declaring the same stream again, exactly, changes nothing, so a script can declare its streams every time it starts. Declaring it differently is refused, naming each column that differs: a stream's columns are fixed when it is declared, and to change one you retire the stream and declare it again. A view is declared by its `--plan` alone, which [Answers that stay current](answers-that-stay-current.md) covers.
 
 When it worked, the stream is in `magi status`, and on the dashboard's **Overview**.
 
@@ -77,9 +78,7 @@ When it worked, the stream is in `magi status`, and on the dashboard's **Overvie
 A stream's chain proves that its records are whole and in order. Declared `--signing signed`, it also proves that they were written here: magid makes the stream a key of its own, and signs the stream's latest record with it as the store goes along and whenever the store closes. Each signature is three signatures made together, by Ed25519, ML-DSA-87 and SLH-DSA, so forging one means breaking three unrelated kinds of mathematics at once.
 
 ```
-$ magi declare jobs/runs --kind history --schema magi.job \
-    --trust native --signing signed --retention 64M \
-    --consumer jobs --idempotency none --durability group --witness engine
+$ magi declare jobs/runs --kind history --schema magi.run --signing signed
 declared jobs/runs as stream 2, written by magi (uid 1000)
 ```
 
@@ -103,14 +102,14 @@ A state stream holds keys and their current values. With a type, `magi put` take
 
 ```
 $ magi put jobs/tasks name=backup state=due owner=ops
-the record now at version 1
+backup now at version 1
 $ magi get jobs/tasks backup
-1 name="backup" state="due" owner="ops"
+v1 name="backup" state="due" owner="ops"
 $ magi del jobs/tasks prune-cache
 prune-cache now at version 7
 ```
 
-The key comes from the type's `key` field. A stream with no type takes a key and a value, `magi put STREAM KEY VALUE`, or the value on standard input. `magi add STREAM KEY N` adds to a counter.
+The key comes from the type's `key` field. A stream with no type takes a key and a value, `magi put STREAM KEY VALUE`, or the value on standard input. `magi add STREAM KEY N` adds to a counter, and on a typed stream `magi add STREAM KEY FIELD=N` adds to one of the record's integer fields.
 
 ### Changing a key only if nothing else did
 
@@ -118,9 +117,9 @@ Two scripts that read a job, decide, and write it back can each undo the other. 
 
 ```
 $ magi put jobs/tasks name=backup state=running owner=ops --expect 1
-the record now at version 6
+backup now at version 6
 $ magi put jobs/tasks name=backup state=running owner=ops --expect 1
-magi: conflict: key 6261636b75700000 is at version 6, not 1
+magi: conflict: key name="backup" is at version 6, not at version 1
 ```
 
 The second write is refused and changes nothing, and the script reads the key again. `--expect` works on `put`, `del` and `add`.
@@ -133,13 +132,20 @@ A history keeps every record in the order it was written. `magi append` takes st
 $ printf 'backup: started\nbackup: 41 GiB to copy\n' | magi append jobs/log --lines
 jobs/log 1..=2 (batch 11, durable)
 $ magi tail jobs/log -n 2
-     1 0de49761+10289.778156668s backup: started
-     2 0de49761+10289.778156668s backup: 41 GiB to copy
+1 12-27 21:05:31.115 backup: started
+2 12-27 21:05:31.115 backup: 41 GiB to copy
 ```
 
 The lines of one `append` are one batch: all of them are kept, or none.
 
-A history written from a script holds records without fields. A program with a typed history, such as yui's conversations or the journal, writes its records through magid's client directly, and the fields of each are checked against the type before it is kept.
+A typed history takes a record's fields as words, or as JSON on standard input, one record a line with `--lines`, as `magi export` writes a record:
+
+```
+$ magi append jobs/runs job=backup host=eva-01 status=ok seconds=1210
+jobs/runs 1..=1 (batch 12, durable)
+```
+
+The fields of each are checked against the type before it is kept. A program, such as yui or the journal, writes its records through magid's client directly.
 
 ### Making a retried write harmless
 
@@ -180,11 +186,12 @@ Nothing on the machine can change a record once it is kept, the writer included.
 | --- | --- |
 | `magi type FILE` | declare a type, or its next version |
 | `magi schema [TYPE]`, `magi schema --installed` | the types a store holds, or the ones packages installed |
-| `magi declare NAME --kind K --schema S --trust T --signing unsigned\|signed --retention SIZE[:N] --consumer WHO --idempotency I --durability D --witness W [--plan P]` | declare a stream or a view |
+| `magi declare NAME --kind K [--schema S] [--like STREAM] [--trust T] [--signing unsigned\|signed] [--retention SIZE[:N]] [--consumer WHO] [--idempotency I] [--durability D] [--witness W]` | declare a stream; the defaults are in the table above |
+| `magi declare NAME --plan P` | declare a view |
 | `magi put STREAM FIELD=VALUE... [--expect V] [--durability D]` | set a typed state stream's record |
 | `magi put STREAM KEY [VALUE] [--expect V] [--durability D]` | set a key; standard input without VALUE |
 | `magi del STREAM KEY [--expect V]` | delete a key |
-| `magi add STREAM KEY N [--expect V]` | add N to a counter |
-| `magi append STREAM [--lines] [--token N] [--durability D]` | standard input, as records |
+| `magi add STREAM KEY N\|FIELD=N [--expect V]` | add N to a counter, or to a typed record's integer field |
+| `magi append STREAM [FIELD=VALUE...] [--lines] [--token N] [--durability D]` | a typed record by its fields, or standard input as records |
 
-Every limit a declaration and a write are held to is in [MAGI's limits](../reference/magi-limits.md); what an answer promises is in [What MAGI promises](../reference/magi-contract.md). `magi --help` lists every command and flag.
+Every limit a declaration and a write are held to is in [MAGI's limits](../reference/magi-limits.md); what an answer promises is in [What MAGI promises](../reference/magi-contract.md). `magi VERB --help` says one verb in full, with examples, and `magi --help` lists every one. Each write takes `--json` and `--jsonl` for its answer.
