@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nerv Linux — Keys</title>
+<meta name="description" content="One grammar for the keyboard, from the desktop inward: the same idea is the same key in Umbriel, in tmux and in nvim, and no outer layer takes a key an inner one needs. Caps Lock is a second Ctrl everywhere, the console included.">
+<link rel="canonical" href="https://nervlinux.org/handbook/machine/keys/">
+<meta property="og:title" content="Nerv Linux — Keys">
+<meta property="og:description" content="One grammar for the keyboard, from the desktop inward: the same idea is the same key in Umbriel, in tmux and in nvim, and no outer layer takes a key an inner one needs. Caps Lock is a second Ctrl everywhere, the console included.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nervlinux.org/handbook/machine/keys/">
+<link rel="icon" href="/assets/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/nerv-square.png">
+<link rel="preload" href="/fonts/ashinoko-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/palette.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nerv-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__brand" href="/" aria-label="Nerv Linux — home">
+      <img class="logo" src="/assets/nerv-wordmark.png" alt="Nerv Linux" width="600" height="149">
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <div class="masthead__links" id="primary-links">
+      <a href="/system/">System</a>
+      <a href="/desktop/">Desktop</a>
+      <a href="/enterprise/">Enterprise</a>
+      <a href="/community/">Community</a>
+      <a href="/handbook/" aria-current="page">Handbook</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a8.7 8.7 0 1 0 11.3 11.3Z"/>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4"/>
+            <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+          </g>
+        </svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" type="button"
+              aria-label="Menu" aria-expanded="false" aria-controls="primary-links">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path class="menu-toggle__open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="menu-toggle__close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section section--head">
+  <div class="wrap hb">
+    <nav class="hb-nav" aria-label="Handbook">
+<details class="hb-nav__box" open>
+<summary class="hb-nav__summary">Contents</summary>
+<a class="hb-nav__home" href="/handbook/">The Nerv Handbook</a>
+<p class="hb-nav__part">Getting started</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/why-an-operating-system-still/">Why an operating system, still</a>
+</li>
+<li><a href="/handbook/machine/what-nerv-is/">What Nerv is</a>
+</li>
+<li><a href="/handbook/machine/install/">Install</a>
+</li>
+<li><a href="/handbook/machine/the-first-hour/">The first hour</a>
+</li>
+</ol>
+<p class="hb-nav__part">Everyday use</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/desktop/">The desktop</a>
+</li>
+<li><a href="/handbook/machine/software/">Software</a>
+</li>
+<li><a href="/handbook/machine/gaming/">Gaming</a>
+</li>
+<li><a href="/handbook/machine/containers/">Containers</a>
+</li>
+<li><a href="/handbook/machine/building-your-own/">Building your own</a>
+</li>
+</ol>
+<p class="hb-nav__part">AI and the GPU</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/compute-fabric/">The GPU</a>
+</li>
+<li><a href="/handbook/machine/ai-development/">AI development</a>
+</li>
+<li><a href="/handbook/machine/agents/">Agents</a>
+</li>
+<li><a href="/handbook/machine/experiments/">Experiments</a>
+</li>
+</ol>
+<p class="hb-nav__part">Many machines</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/networking/">Networking</a>
+</li>
+<li><a href="/handbook/machine/plexus/">Plexus</a>
+</li>
+</ol>
+<p class="hb-nav__part">Updates and recovery</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/generations/">Updates and generations</a>
+</li>
+<li><a href="/handbook/machine/firmware/">Firmware</a>
+</li>
+<li><a href="/handbook/machine/power/">Power</a>
+</li>
+<li><a href="/handbook/machine/recovery/">Recovery</a>
+</li>
+</ol>
+<p class="hb-nav__part">Trust and memory</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/accounts-and-keys/">Accounts and keys</a>
+</li>
+<li><a href="/handbook/machine/chain-of-trust/">The chain of trust</a>
+</li>
+<li><a href="/handbook/machine/what-the-machine-remembers/">The machine&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/the-journal/">The journal</a>
+</li>
+</ol>
+<p class="hb-nav__part">Reference</p><ol class="hb-nav__list">
+<li><a href="/handbook/reference/yui/">yui</a>
+</li>
+<li><a href="/handbook/reference/magi-contract/">What MAGI promises</a>
+</li>
+<li><a href="/handbook/reference/magi-limits/">MAGI&#x27;s limits</a>
+</li>
+<li><a href="/handbook/reference/magi-format/">The MAGI store format</a>
+</li>
+<li><a href="/handbook/reference/magi-code/">magi-code</a>
+</li>
+</ol>
+<p class="hb-nav__part">More</p><ol class="hb-nav__list">
+<li><a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>
+</li>
+<li><a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>
+</li>
+<li><a href="/handbook/machine/finding-things/">Finding things</a>
+</li>
+<li><a href="/handbook/machine/health/">The machine&#x27;s health</a>
+</li>
+<li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
+</li>
+<li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/keys/" aria-current="page">Keys</a>
+<ol class="hb-nav__sections">
+<li><a href="#synopsis">Synopsis</a></li>
+<li><a href="#why-it-works-this-way">Why it works this way</a></li>
+<li><a href="#moving-around-the-desktop">Moving around the desktop</a></li>
+<li><a href="#moving-around-tmux">Moving around tmux</a></li>
+<li><a href="#moving-around-nvim">Moving around nvim</a></li>
+<li><a href="#caps-lock">Caps Lock</a></li>
+<li><a href="#changing-a-key">Changing a key</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</li>
+<li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
+</li>
+<li><a href="/handbook/reference/casper/">Casper</a>
+</li>
+<li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
+</li>
+</ol>
+</details></nav>
+    <div class="hb__main">
+      <div class="essay">
+<h1 class="page-title">Keys</h1>
+<p>One grammar for the keyboard, from the desktop inward: the same idea is the same key in Umbriel, in tmux and in nvim, and no outer layer takes a key an inner one needs. Caps Lock is a second Ctrl everywhere, the console included.</p>
+<h2 id="synopsis" class="section-title">Synopsis</h2>
+<p>After reading this chapter, you will know:</p>
+<ul class="list">
+<li>the grammar: which modifier belongs to which layer, and what plain, Shift and Ctrl do in each</li>
+<li>how to move between and arrange windows on the desktop, windows and sessions in tmux, and splits in nvim</li>
+<li>what Caps Lock does, and how to have it back</li>
+<li>where each layer's keys are set, so you can change one</li>
+</ul>
+<p>Before reading it, you should know:</p>
+<ul class="list">
+<li>how the console, tmux and the editor are set up: <a href="/handbook/machine/the-first-hour/">The first hour</a></li>
+<li>what Umbriel and Noctalia are, if you use a desktop: <a href="/handbook/machine/desktop/">The desktop</a></li>
+</ul>
+<h2 id="why-it-works-this-way" class="section-title">Why it works this way</h2>
+<p>Keys pass inward. On the desktop a key reaches Umbriel first, then the terminal, then tmux, then the program in the pane: nvim, yui or the shell. A key only clashes when an outer layer takes one an inner layer needs, so each layer has a modifier of its own and leaves the others alone:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">layer</th><th scope="col">modifier</th><th scope="col">its leader</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Umbriel, the desktop</td><td>Super</td><td><code>Super+Space</code>, or a tap of Super: the launcher</td>
+</tr>
+<tr>
+<td>tmux</td><td>Alt</td><td><code>Alt+Space</code>, the prefix</td>
+</tr>
+<tr>
+<td>nvim</td><td><code>Ctrl+w</code> for splits</td><td><code>Space</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Inside each layer the same three rules hold. <strong>hjkl</strong> is the typing path, so every movement exists on the home row, and the <strong>arrows</strong> do the same for one-handed, casual use. <strong>Plain</strong> goes somewhere, <strong>Shift</strong> takes the thing along, and <strong>Ctrl</strong> resizes it. A resize moves the bottom-right corner: <code>h</code> narrower, <code>l</code> wider, <code>j</code> taller, <code>k</code> shorter, wherever the window or pane sits. And nothing uses a modifier and a number to get somewhere: you step with hjkl, or pick from an overview.</p>
+<p>So once you know that Super is the desktop and Alt is tmux, the rest follows: <code>Super+l</code> is the next column, <code>Alt+l</code> the next tmux window, and the prefix then <code>l</code> the pane to the right.</p>
+<h2 id="moving-around-the-desktop" class="section-title">Moving around the desktop</h2>
+<p>Windows sit in columns on a strip that scrolls sideways, one strip per workspace.</p>
+<ol class="list">
+<li><code>Super+h</code> and <code>Super+l</code> move the focus to the column on the left or right.</li>
+<li><code>Super+j</code> and <code>Super+k</code> move it to the window below or above in the column. Past the bottom or top of the column they carry on to the next or previous workspace.</li>
+<li>Add Shift to take the window with you: <code>Super+Shift+h</code> and <code>Super+Shift+l</code> move the column, <code>Super+Shift+j</code> and <code>Super+Shift+k</code> move the window down or up, and past the edge onto the next or previous workspace.</li>
+<li>Add Ctrl to size it: <code>Super+Ctrl+h</code> and <code>Super+Ctrl+l</code> make the column narrower or wider. <code>Super+Ctrl+k</code> maximizes the window and <code>Super+Ctrl+j</code> steps it back down, from fullscreen or maximized to its place in the column, and from there to minimized. With no window focused, <code>Super+Ctrl+k</code> brings back the one minimized last.</li>
+</ol>
+<p>The arrows do the same as hjkl throughout. <code>Super+O</code> shows every workspace at once to pick from.</p>
+<h2 id="moving-around-tmux" class="section-title">Moving around tmux</h2>
+<p>Alt reaches tmux without the prefix:</p>
+<ol class="list">
+<li><code>Alt+h</code> and <code>Alt+l</code> go to the previous or next window; <code>Alt+j</code> and <code>Alt+k</code> to the next or previous session.</li>
+<li><code>Alt+Shift+h</code> and <code>Alt+Shift+l</code> swap the window with its neighbour; <code>Alt+Shift+j</code> and <code>Alt+Shift+k</code> move it to the next or previous session, and you go with it.</li>
+<li>The prefix is <code>Alt+Space</code>; <code>Ctrl+b</code> works too. After it, hjkl selects a pane and keeps doing so without the prefix for a moment, Shift+hjkl swaps the pane that way, and Ctrl+hjkl resizes it by its corner, also repeating.</li>
+<li>After the prefix, <code>s</code> splits the pane below and <code>v</code> beside, as <code>Ctrl+w s</code> and <code>Ctrl+w v</code> do in nvim. <code>w</code> lists every session and window to pick from, <code>m</code> joins a pane from another window into this one, <code>M</code> sends this pane elsewhere, and <code>Space</code> opens a menu of the rest.</li>
+</ol>
+<p>Inside tmux, fish's <code>Alt+←</code> and <code>Alt+→</code> (directory history), <code>Alt+h</code> (the manual page; <code>F1</code> still opens it) and <code>Alt+l</code> (list the token) give way to these. The bar turns its <code>Nerv</code> block yellow while tmux waits for a key after the prefix.</p>
+<h2 id="moving-around-nvim" class="section-title">Moving around nvim</h2>
+<p><code>Ctrl+w</code> then hjkl moves to a split, as in any vim, and <code>Ctrl+h</code>, <code>Ctrl+j</code>, <code>Ctrl+k</code> and <code>Ctrl+l</code> alone do the same. <code>Ctrl+w</code> then Shift+hjkl moves the split to that side. <code>Ctrl+w</code> then Ctrl+hjkl, or Ctrl and an arrow, resizes it by its corner, one step each time. <code>Ctrl+w s</code> and <code>Ctrl+w v</code> split.</p>
+<h2 id="caps-lock" class="section-title">Caps Lock</h2>
+<p>Caps Lock is a second Ctrl, on top of whatever layout the machine has: on the desktop and on every console. The setting is the machine's, in <code>/etc/vconsole.conf</code>, beside the layout:</p>
+<pre class="term term__body">$ grep XKB /etc/vconsole.conf
+XKBLAYOUT=us
+XKBVARIANT=dvorak
+XKBOPTIONS=ctrl:nocaps</pre>
+<p>To have Caps Lock back, empty the line, <code>XKBOPTIONS=</code>, rather than deleting it: a file that names no options at all is given <code>ctrl:nocaps</code> once, when the keyboard package that brought this is installed or updated, and a line that is there, even empty, is never touched. Other XKB options go on the same line, separated by commas, such as <code>ctrl:nocaps,compose:ralt</code>; the console applies the ones that give Caps Lock a job (<code>ctrl:nocaps</code>, <code>ctrl:swapcaps</code>, <code>caps:escape</code>, <code>caps:swapescape</code>, <code>caps:none</code>), and the desktop and kmscon apply all of them. The console changes at the next boot; the desktop at the next login.</p>
+<h2 id="changing-a-key" class="section-title">Changing a key</h2>
+<p>Each layer has a file of yours whose settings win over Nerv's, and no update touches it:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">layer</th><th scope="col">Nerv's</th><th scope="col">yours</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Umbriel</td><td><code>/usr/share/umbriel/config.toml</code></td><td><code>~/.config/umbriel/config.toml</code></td>
+</tr>
+<tr>
+<td>tmux</td><td><code>/etc/tmux.conf</code></td><td><code>~/.config/tmux/tmux.conf</code></td>
+</tr>
+<tr>
+<td>nvim</td><td><code>~/.config/nvim/plugin/keys.lua</code>, copied into a new account</td><td>the same file</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Umbriel takes a file of yours instead of the desktop's, so start it with the desktop's and add to it; a <code>[keybinds]</code> entry replaces or adds one chord and leaves the rest:</p>
+<pre class="term term__body" data-lang="toml">[include]
+files = ["/etc/xdg/umbriel/config.toml"]
+
+[keybinds]
+"Mod+Escape" = "session-quit"</pre>
+<p>Umbriel applies the file when you save it. tmux reads yours at start, and the prefix then <code>r</code> reads both again.</p>
+<h2 id="reference" class="section-title">Reference</h2>
+<p>Umbriel, where <code>Mod</code> is Super:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">keys</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Mod</code> alone, <code>Mod+Space</code></td><td>the launcher</td>
+</tr>
+<tr>
+<td><code>Mod+Return</code></td><td>a terminal</td>
+</tr>
+<tr>
+<td><code>Mod+H/L</code>, <code>Mod+Left/Right</code></td><td>focus the column left or right</td>
+</tr>
+<tr>
+<td><code>Mod+J/K</code>, <code>Mod+Down/Up</code></td><td>focus the window below or above, then the next or previous workspace</td>
+</tr>
+<tr>
+<td><code>Mod+Shift+H/L</code>, <code>Mod+Shift+Left/Right</code></td><td>move the column</td>
+</tr>
+<tr>
+<td><code>Mod+Shift+J/K</code>, <code>Mod+Shift+Down/Up</code></td><td>move the window down or up, then onto the next or previous workspace</td>
+</tr>
+<tr>
+<td><code>Mod+Ctrl+H/L</code>, <code>Mod+Ctrl+Left/Right</code></td><td>narrower, wider</td>
+</tr>
+<tr>
+<td><code>Mod+Ctrl+K</code>, <code>Mod+Ctrl+Up</code></td><td>maximize; with nothing focused, bring back the last minimized window</td>
+</tr>
+<tr>
+<td><code>Mod+Ctrl+J</code>, <code>Mod+Ctrl+Down</code></td><td>leave fullscreen or maximize, then minimize</td>
+</tr>
+<tr>
+<td><code>Mod+R</code>, <code>Mod+Shift+R</code></td><td>cycle the column's width</td>
+</tr>
+<tr>
+<td><code>Mod+F</code></td><td>fullscreen</td>
+</tr>
+<tr>
+<td><code>Mod+T</code></td><td>float the window</td>
+</tr>
+<tr>
+<td><code>Mod+S</code></td><td>show or hide the scratchpad; <code>Mod+Shift+S</code> sends the window there, <code>Mod+Ctrl+S</code> brings it back</td>
+</tr>
+<tr>
+<td><code>Mod+O</code></td><td>the overview of every workspace; the top-left corner opens it too</td>
+</tr>
+<tr>
+<td><code>Mod+1</code>…<code>9</code>, <code>Mod+Shift+1</code>…<code>9</code></td><td>go to a workspace, or send the window there</td>
+</tr>
+<tr>
+<td><code>Mod+Q</code>, <code>Mod+Escape</code></td><td>close the window</td>
+</tr>
+<tr>
+<td><code>Mod+Alt+L</code></td><td>lock the screen</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The session ends from the session button in the control center on the bar, or <code>noctalia msg panel-toggle session</code>.</p>
+<p>tmux, where the prefix is <code>Alt+Space</code> or <code>Ctrl+b</code>:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">keys</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Alt+H/L</code>, <code>Alt+Left/Right</code></td><td>previous, next window</td>
+</tr>
+<tr>
+<td><code>Alt+J/K</code>, <code>Alt+Down/Up</code></td><td>next, previous session</td>
+</tr>
+<tr>
+<td><code>Alt+Shift+H/L</code>, <code>Alt+Shift+Left/Right</code></td><td>swap the window left, right</td>
+</tr>
+<tr>
+<td><code>Alt+Shift+J/K</code>, <code>Alt+Shift+Down/Up</code></td><td>move the window to the next, previous session</td>
+</tr>
+<tr>
+<td>prefix, <code>h/j/k/l</code> or arrows</td><td>select a pane (repeats)</td>
+</tr>
+<tr>
+<td>prefix, <code>Shift</code> + <code>h/j/k/l</code> or arrows</td><td>swap the pane that way</td>
+</tr>
+<tr>
+<td>prefix, <code>Ctrl</code> + <code>h/j/k/l</code> or arrows</td><td>resize by the corner (repeats)</td>
+</tr>
+<tr>
+<td>prefix, <code>s</code> / <code>v</code></td><td>split below / beside</td>
+</tr>
+<tr>
+<td>prefix, <code>m</code> / <code>M</code></td><td>join a pane here / send this pane elsewhere</td>
+</tr>
+<tr>
+<td>prefix, <code>w</code></td><td>pick a session or window</td>
+</tr>
+<tr>
+<td>prefix, <code>Space</code></td><td>the menu</td>
+</tr>
+<tr>
+<td>prefix, <code>r</code></td><td>read the configuration again</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>nvim:</p>
+<div class="table-scroll">
+<table class="data">
+<thead><tr>
+<th scope="col">keys</th><th scope="col"></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Ctrl+h/j/k/l</code>, <code>Ctrl+w</code> <code>h/j/k/l</code></td><td>focus a split</td>
+</tr>
+<tr>
+<td><code>Ctrl+w</code> <code>H/J/K/L</code>, <code>Ctrl+w</code> <code>Shift</code> + arrows</td><td>move the split to that side</td>
+</tr>
+<tr>
+<td><code>Ctrl+w</code> <code>Ctrl</code> + <code>h/j/k/l</code> or arrows</td><td>resize by the corner</td>
+</tr>
+<tr>
+<td><code>Ctrl+w</code> <code>s</code> / <code>v</code></td><td>split below / beside</td>
+</tr>
+</tbody>
+</table>
+</div>
+      </div>
+      <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/keeping-a-record/"><span>Previous</span>Keeping a program&#x27;s record</a><a class="hb-pager__next" href="/handbook/machine/replicas/"><span>Next</span>Backing up to another machine</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__base">
+      <p>Copyright &copy; 2026 Nerv Dynamics AB. Nerv Linux is free software under the
+         Apache License 2.0. Software from other projects keeps its upstream licence. <a href="https://codeberg.org/nerv-dynamics/nerv-linux">Source on Codeberg</a>.</p>
+      <p class="footer__tm">NVIDIA, CUDA, DGX, Grace Blackwell, GB10 and GB300 are
+         trademarks of NVIDIA Corporation. Linux is a registered trademark of
+         Linus Torvalds. Nerv Linux is not affiliated with, endorsed by, or
+         sponsored by either.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    function label() {
+      var dark = root.getAttribute('data-theme') !== 'light';
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    label();
+    btn.addEventListener('click', function () {
+      // Dark is the default, so anything that isn't explicitly light is dark.
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('nerv-theme', next); } catch (e) {}
+      label();
+    });
+  })();
+  (function () {
+    // Phone menu: the nav links fold into a panel under the masthead.
+    var btn = document.getElementById('menu-toggle');
+    var head = btn.closest('.masthead');
+    btn.addEventListener('click', function () {
+      var open = head.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+  (function () {
+    // On phones a tapped diagram opens full screen, large, to pan and zoom.
+    var narrow = window.matchMedia('(max-width: 760px)');
+    function close(z) { z.remove(); document.body.classList.remove('has-zoom'); }
+    document.querySelectorAll('.diagram').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var svg = fig.querySelector('svg');
+        if (!narrow.matches || !svg) return;
+        var z = document.createElement('div');
+        z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Diagram');
+        z.appendChild(svg.cloneNode(true));
+        var b = document.createElement('button');
+        b.className = 'zoom__close'; b.type = 'button'; b.setAttribute('aria-label', 'Close');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        b.addEventListener('click', function () { close(z); });
+        z.appendChild(b);
+        document.body.appendChild(z); document.body.classList.add('has-zoom');
+        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(z); document.removeEventListener('keydown', esc); } });
+      });
+    });
+  })();
+  (function () {
+    // The handbook contents start folded on narrow screens, open on wide ones.
+    if (window.matchMedia('(max-width: 960px)').matches)
+      document.querySelectorAll('.hb-nav__box').forEach(function (d) { d.open = false; });
+  })();
+  (function () {
+    // Narrow tables read as stacked cards; each cell carries its column name.
+    document.querySelectorAll('table.data').forEach(function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i]) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+
+<script data-goatcounter="https://stats.nervlinux.org/count" async src="https://stats.nervlinux.org/count.js"></script>
+<script>
+  // Clicks worth counting, as GoatCounter events: downloads, mail to sales, links off the site, and copying the install command.
+  (function () {
+    function count(path, title) {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+    document.addEventListener('click', function (e) {
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { count('copy/' + copy.dataset.copy); return; }
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.protocol === 'mailto:') { count('mail/' + a.pathname); return; }
+      if (a.host === location.host) return;
+      if (a.host === 'repo.nervlinux.org') { count('download' + a.pathname); return; }
+      count('out/' + a.host + a.pathname);
+    });
+  })();
+</script>
+
+</body>
+</html>

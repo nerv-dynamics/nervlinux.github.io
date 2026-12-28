@@ -9,6 +9,7 @@ After reading this chapter, you will know:
 - what the journal keeps of a boot, from the initrd to the last line before the machine stops;
 - how to read an earlier boot, by unit, by priority and by time, and when magid itself is broken;
 - how to find why a program stopped, a service will not start, something was refused, or the machine is slow;
+- what a boot that crashed said last, even one that died before it started a service;
 - how to ask for one kind of entry, with its fields: failed units, SELinux denials, crashes, OOM kills, logins and `doas`;
 - how to see what changed on the machine in the hour before something broke;
 - what a power cut can cost, and what is no longer answered the way it was.
@@ -31,6 +32,7 @@ journald numbers every entry it receives, so the journal also knows where it is 
 
 - **Every entry, whole,** its message included: who logged it, from which unit and as which user, at what priority, when, and what it said. A single value over 64 KiB, such as a core dump carried in the journal, is left out and its length kept.
 - **Every boot of every slot,** in root's store, up to 1 GiB, the oldest dropped first. The spool on disk holds at most 256 MiB.
+- **A boot that panics leaves its last words, and the next boot records them,** under the boot that died, even one that died before it started a service ([A boot that crashed](#a-boot-that-crashed)).
 - **A power cut loses at most what magid took in its last second,** and nothing logged at `crit` or worse: such an entry is on the disk before the next one is taken. journald's own files kept up to five minutes in memory.
 - **This boot in memory as well:** journald holds up to 128 MiB of it, which is what `journalctl` and `systemctl status` read.
 
@@ -148,6 +150,21 @@ boot 2aef78a8f90942f0b22f857c4db8a3c4 (1 of the last 1)
 
 `--within 10m` narrows the hour, `--boots N` reaches further back, and `--from` names the streams to look in. A failure with nothing before it says so. The changes are compared on the clock the journal keeps, not the wall clock, so a clock set wrong at boot cannot reorder them.
 
+## A boot that crashed
+
+When the kernel panics, on a bug or on a processor stuck for 20 seconds, it writes the end of its log into the firmware's storage and restarts the machine 10 seconds later; an oops it survives is written the same way. The next boot moves it out of the firmware and files it in `journal/kernel-crashes`: why the kernel stopped, the line that says what happened and the log's last lines, under the boot that crashed. A boot that died before it started a service is kept as a boot of its own, after the boot before it.
+
+1. See what each crash said: `doas magi tail journal/kernel-crashes`.
+2. See what changed before it: `doas magi before journal/kernel-crashes`. For a boot that died before anything ran, that is what the boot before it changed last.
+
+```
+$ doas magi tail journal/kernel-crashes
+1 12-28 13:34:19.936 reason="Panic" dump=1 named=true wall_s=1798461259 headline="Kernel panic - not syncing: sysrq triggered crash" text="…"
+2 d14dc1ac+0.231423000s reason="Panic" dump=1 named=false wall_s=1798461282 headline="Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)" text="…"
+```
+
+`named=false` is a boot that died before anything named it. A machine that stops without a panic, because it lost power or hung where the kernel could not tell, leaves nothing to file.
+
 ## A program that stopped
 
 What it said before it stopped, and anything the kernel said about it, is in this boot's journal:
@@ -227,5 +244,6 @@ It exits 1 when any entry is missing, and names the first of them.
 | `magi journal --compare FILE` | which entries of an export MAGI does not hold |
 | `magi facts journal/KIND [--boots N]` | one kind of entry, with its fields: `failed-units`, `selinux-denials`, `crashes`, `oom-kills`, `logins`, `doas` |
 | `magi before VIEW [--within D] [--boots N] [--from S,…]` | each row of a view, with what changed in the hour before it |
+| `magi tail journal/kernel-crashes` | what each boot that crashed said last |
 
 Every option is in `magi journal --help` and `tldr magi`.

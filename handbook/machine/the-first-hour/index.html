@@ -181,6 +181,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/keys/">Keys</a>
+</li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
@@ -349,26 +351,32 @@ command -q bat; and alias cat 'bat --style=plain --paging=never'</pre>
 </ul>
 <h2 id="tmux" class="section-title">tmux</h2>
 <p>On workstation, <code>tmux</code> starts a session, and <code>tmux attach</code> returns to one. A login, at the machine or over SSH, is a plain shell.</p>
-<p>The prefix is the default <code>C-b</code>. What is different:</p>
+<p>Its keys follow the grammar the desktop and nvim share, with Alt for tmux; <a href="/handbook/machine/keys/">Keys</a> has them all. The ones to start with:</p>
 <div class="table-scroll">
 <table class="data">
 <tbody>
 <tr>
-<td><code>C-b h</code> / <code>C-b v</code></td><td>split into panes above and below / side by side</td>
+<td><code>Alt+h</code> / <code>Alt+l</code></td><td>previous / next window, no prefix</td>
 </tr>
 <tr>
-<td><code>Ctrl-Alt</code> + <code>←</code>/<code>→</code></td><td>previous / next window, no prefix</td>
+<td><code>Alt+j</code> / <code>Alt+k</code></td><td>next / previous session, no prefix</td>
 </tr>
 <tr>
-<td><code>C-b j</code> / <code>C-b s</code></td><td>join a pane from, or send a pane to, another window</td>
+<td><code>Alt+Space</code></td><td>the prefix; <code>Ctrl+b</code> works too</td>
 </tr>
 <tr>
-<td><code>C-b r</code></td><td>reload the configuration</td>
+<td>prefix, <code>s</code> / <code>v</code></td><td>split into panes below / beside</td>
+</tr>
+<tr>
+<td>prefix, <code>h</code>/<code>j</code>/<code>k</code>/<code>l</code></td><td>move between panes</td>
+</tr>
+<tr>
+<td>prefix, <code>Space</code></td><td>a menu of everything else</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code>C-b</code> and an arrow moves between panes, as in any tmux. The mouse works: click a pane to focus it, drag a border to resize it.</p>
+<p>The arrows do what hjkl do. The mouse works: click a pane to focus it, drag a border to resize it.</p>
 <p>There are two status bars.</p>
 <p>The <strong>upper</strong> one starts with <code>Nerv</code> in red. That block turns yellow while tmux waits for a command after the prefix, and pink in copy mode, where keys scroll the pane instead of reaching the program in it. Then come the windows, and at the right edge the machine's uptime and temperature, followed by an alert when a kernel or driver update is waiting (see <a href="/handbook/machine/generations/#when-an-update-is-waiting">Generations</a>). There is no clock; every screen already has one.</p>
 <p>The <strong>lower</strong> one starts with who you are and which machine this is, <code>user ∵ host</code> in blue, so on a desk with several of these you always know where a terminal is. Then come the sessions, which you can click: the one you are in sits on a grey block. At the right are <code>CPU</code>, <code>GPU</code> and memory. So the prompt itself is just the directory and <code>❯</code>. It adds the user when you are root or someone else, and the user and host when you are logged in over <code>ssh</code>, which is when the bar, showing where tmux runs, would be wrong about the shell in front of you.</p>
@@ -385,8 +393,8 @@ $ axon --help              # the field list</pre>
 <h2 id="the-editor" class="section-title">The editor</h2>
 <p><code>nvim</code>, with a kickstart-based Lua configuration copied into your home when your account is created:</p>
 <pre class="term term__body">$ ls ~/.config/nvim/
-colors  doc  init.lua  lsp  lua</pre>
-<p><code>lsp/</code> holds one file per language server. The configuration is <strong>yours</strong>: it was copied, not linked, so edit it freely and nothing will overwrite it.</p>
+colors  doc  init.lua  lsp  lua  plugin</pre>
+<p><code>lsp/</code> holds one file per language server, and <code>plugin/keys.lua</code> the split keys that follow the grammar the desktop and tmux share (<a href="/handbook/machine/keys/#moving-around-nvim">Keys</a>). The configuration is <strong>yours</strong>: it was copied, not linked, so edit it freely and nothing will overwrite it.</p>
 <p>Its plugins come with the system, already built, in <code>/usr/share/nvim/site/pack/nerv/opt/</code>, so the editor works offline from the first start and the plugins update with the rest of the machine. Plugins of your own can be added with <code>vim.pack.add()</code> in your <code>init.lua</code>.</p>
 <h2 id="nervs-own-full-screen-programs" class="section-title">Nerv's own full-screen programs</h2>
 <p>yui, cage's dashboard, the installer's and MAGI's draw in Myelin on Myelin's own background, whatever your terminal's colours are, so each looks the same in any terminal and on the console. They are Myelin dark; <code>NERV_THEME=light</code> in the environment makes them Myelin light. What opens, changes or asks for you moves briefly as it does; <code>NERV_MOTION=off</code> stops that. A paste arrives whole, and a crash gives the terminal back as it found it.</p>

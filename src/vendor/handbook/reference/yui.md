@@ -85,7 +85,7 @@ Each agent can see the others and write to them. It lists them with `agents` (th
 
 A message never interrupts. It waits until the receiving agent's turn ends, then reaches the agent at the start of its next turn, all at once and labelled, in the conversation where you see it too. A question, a request or a reply to an agent with nothing to do starts its turn; a note or a done waits until it next works. An agent started by messages eight turns in a row stops and shows *needs-you* until you write to it.
 
-Who sent a message is proven, so no agent can claim to be another. What it says is not trusted: a message is outside content to the agent receiving it, and a request carries no authority. Anything it asks for that needs your approval still shows a card. A message holds up to 256 KiB; past 4 KiB the agent sees the start and reads the rest when it needs it.
+Who sent a message is proven, so no agent can claim to be another. What it says is not trusted: a message is outside content to the agent receiving it, and a request carries no authority. Anything it asks for that needs your approval still shows a card. A message holds up to 256 KiB; past 4 KiB the agent sees the start and reads the rest when it needs it. One the agent has already read whole that way, before its turn ended, is not delivered to it again.
 
 ## Agents on other machines
 
@@ -198,7 +198,7 @@ For anything more, a path elsewhere or the network, the agent asks, and the ques
 | `e` | change what it would do, then press enter: a command as the command, a file's new text as the text, anything else as its arguments |
 | `esc` | stop the agent |
 
-`ctrl+space`, then *Sandbox*, lists what the agent can reach. Enter on a path takes it back; enter on the network gives it or takes it back. What you give is kept with the conversation.
+`ctrl+space`, then *Sandbox*, lists what the agent can reach. Enter on a path takes it back; enter on the network gives it or takes it back. What you give is kept with the conversation. Giving it there, or with `yui sandbox NAME grant`, while the agent's own card asks for the same access answers that card yes.
 
 yui's own files are never in the sandbox, whatever you grant: `~/.config/yui`, `~/.local/state/yui`, your runtime directory under `/run/user`, and magi's sockets. A grant of your home directory leaves them out, and a grant of one of them is refused. What reached them could change what holds the agent, or speak to yui as you, through its socket or the settings' commands. A conversation started inside one of them gets no default grant, as one started in your home directory does not.
 

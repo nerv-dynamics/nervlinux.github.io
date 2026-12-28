@@ -18,6 +18,7 @@ A chapter marked *(stub)* is an outline, and the website skips it until it is wr
 | [**What Nerv is**](machine/what-nerv-is.md) | What you get, and what it costs. The chapter to read before deciding whether this machine is for you. *(old shape)* |
 | [**Installing Nerv**](machine/install.md) | From a bare box to an encrypted, attested workstation, over the network, from Linux or Windows. *(old shape)* |
 | [**The first hour**](machine/the-first-hour.md) | The console, the shell and the userland, help on the machine, becoming root, and where a setting lives so it survives an update. *(old shape)* |
+| [**Keys**](machine/keys.md) | One grammar for the keyboard across the desktop, tmux and nvim, and Caps Lock as a second Ctrl. |
 
 ## Part II — Everyday use
 

@@ -51,14 +51,16 @@ $ umbriel-session
 
 Umbriel is the compositor: it draws the windows and decides where they go. Windows sit in columns on a strip that scrolls sideways, each new one opening at half the screen's width, and every display has its own workspaces.
 
-`Mod` is the key with the logo on it; [Reference](#reference) lists the keys. Umbriel reads its settings from `~/.config/umbriel/config.toml`, which a new account starts with. That file includes `/usr/share/umbriel/config.toml`, upstream's annotated example of every setting, which carries the keys above, and anything you set in your own file wins over it; a `[keybinds]` entry there adds to the packaged ones. Umbriel applies a change the moment you save it. `umbriel outputs` lists the displays it drives.
+`Mod` is the key with the logo on it. The keys follow one grammar with tmux and nvim, Super for the desktop: `Super+hjkl` or the arrows to move the focus, Shift to move the window, Ctrl to size it; [Keys](keys.md) has them all.
 
-An account whose `config.toml` predates the include has no keys at all; these lines at its top bring them back:
+Umbriel's settings for the desktop are in `/etc/xdg/umbriel/config.toml`. It includes Nerv's defaults, `/usr/share/umbriel/config.toml`, which include upstream's annotated example of every setting, `upstream.toml` beside them. A `~/.config/umbriel/config.toml` of your own replaces the desktop's file, so start it with these lines; what you set below them wins:
 
 ```
 [include]
-files = ["/usr/share/umbriel/config.toml"]
+files = ["/etc/xdg/umbriel/config.toml"]
 ```
+
+An older account's own file, which includes `/usr/share/umbriel/config.toml`, needs no change. Umbriel applies a change the moment you save it. `umbriel outputs` lists the displays it drives.
 
 The pointer is Phinger, light on Nerv's dark surfaces; `[input.cursor] theme` and `size` in your config choose another from `/usr/share/icons`, such as `phinger-cursors-dark`.
 
@@ -87,7 +89,7 @@ $ drift status
 desktop=off motion=running screensaver=waiting outputs=1
 ```
 
-With the background off, the wallpaper is Noctalia's to change in its Settings like any other. The stills drift hands it are kept in `~/.local/state/drift/snapshots`, the latest for each display. While drift draws the background, the lock screen is plain black; with it off, the lock screen shows Noctalia's wallpaper. `systemctl --user mask drift` turns off both the background and the screensaver for your account.
+With the background off, the wallpaper is Noctalia's to change in its Settings like any other. The stills drift hands it are kept in `~/.local/state/drift/snapshots`, the latest for each display. The lock screen shows the desktop as it was when it locked, blurred, whichever background is on. `systemctl --user mask drift` turns off both the background and the screensaver for your account.
 
 The drift button on the bar shows the same state, a ripple, a pause sign or a struck-through ripple; click it to pause or resume, and right-click to turn the background off or on.
 
@@ -105,7 +107,7 @@ The bar runs along the top of every display.
 | --- | --- |
 | left | the launcher; your workspaces, by number; the taskbar, one icon for each window on this display; the workspace's layout, which opens a panel to change it and act on the focused window |
 | middle | the date and time; what is playing, while something is |
-| right | CPU, memory and GPU use; the privacy indicator, lit while a microphone, camera or screen share is in use; the tray; caffeine, which keeps the screen awake; drift, the [live background](#the-live-background-and-the-screensaver); the clipboard history; a screenshot; network; [Plexus](plexus.md#on-the-desktop); Bluetooth; volume; the battery, on a machine with one; brightness, on a display whose brightness can be set; the displays; notifications; the control center |
+| right | the privacy indicator; the tray; four groups that show their first button and unfold on hover: CPU, memory and GPU use; drift, the [live background](#the-live-background-and-the-screensaver), caffeine, the clipboard history and a screenshot; volume, Bluetooth, brightness, the power profile and the displays; network and [Plexus](plexus.md#on-the-desktop); then the battery, notifications and the control center |
 
 The GPU figure is the same one `axon` shows. Right-clicking an empty stretch of the bar opens the control center, and the shell's Settings changes what the bar holds.
 
@@ -119,11 +121,13 @@ pixel_shift_interval = 120  # seconds between one-pixel moves, 10 to 3600
 
 ## The tray
 
-A program that keeps running without a window, such as Steam or a chat client, keeps an icon in the tray on the bar, in Myelin's colours. Closing its window leaves it there; click the icon to bring the program back, or right-click it for the program's menu.
+A program that keeps running without a window, such as Steam or a chat client, keeps an icon in the tray, in Myelin's colours. The tray is a drawer: click its arrow on the bar to open it. Closing a program's window leaves its icon there; click the icon to bring the program back, or right-click it for the program's menu.
 
 ## Displays
 
 The displays button on the bar sets each display's resolution, refresh rate and scale, and turns one off; right-click it to arrange the displays by dragging them where they stand on your desk. A change applies at once and is already saved, to `~/.config/umbriel/outputs.toml`, which Umbriel's config includes. Keep `[output.*]` sections out of `~/.config/umbriel/config.toml`, where they would override that file.
+
+Adaptive sync is on for every display that supports it, and a fullscreen game that asks to tear may; **Advanced settings** in the displays panel turns either off for a display.
 
 ## Plugins
 
@@ -131,7 +135,7 @@ The layout, displays, drift and Plexus buttons are Noctalia plugins, and they co
 
 ## foot
 
-`foot` is the terminal, `Mod+Return` away. The key runs `footclient`, which opens a window in a foot server that starts with your session, so the terminal is there at once. It comes in Myelin and Ashinoko from `/etc/xdg/foot/foot.ini`; a `~/.config/foot/foot.ini` of your own replaces that file entirely, and `include=/usr/share/foot/themes/myelin` in it keeps the colours.
+`foot` is the terminal, `Mod+Return` away. The key runs `footclient`, which opens a window in a foot server that starts with your session, so the terminal is there at once. It comes in Myelin and Ashinoko from `/etc/xdg/foot/foot.ini`, a little see-through, so the desktop shows blurred behind it; a `~/.config/foot/foot.ini` of your own replaces that file entirely, and `include=/usr/share/foot/themes/myelin` in it keeps the colours.
 
 ## Browser
 
@@ -172,7 +176,7 @@ The X server is Xwayland. The session starts it when the first X11 program conne
 
 ## Sound
 
-PipeWire is the sound server, for every program, and starts with your session. `wpctl status` shows the outputs and inputs, and `wpctl set-default` picks one.
+PipeWire is the sound server, for every program, and starts with your session. Programs that play through ALSA, Browser among them, reach it as ALSA's default device. `wpctl status` shows the outputs and inputs, and `wpctl set-default` picks one.
 
 ## Power
 
@@ -200,7 +204,7 @@ $ doas nerv-keymap de:nodeadkeys     # an XKB layout and variant
 $ nerv-keymap                        # what is set now
 ```
 
-`nerv-keymap --list` shows the friendly names. The console changes at once; the desktop takes the new layout at the next login. Both are recorded in `/etc/vconsole.conf`.
+`nerv-keymap --list` shows the friendly names. The console changes at once; the desktop takes the new layout at the next login. Both are recorded in `/etc/vconsole.conf`, and so is the rule that makes Caps Lock a second Ctrl on top of any layout ([Caps Lock](keys.md#caps-lock)).
 
 ## What is still in progress
 
@@ -208,24 +212,7 @@ Command-line tools for screenshots and the clipboard, and the Trash, network loc
 
 ## Reference
 
-Umbriel's keys:
-
-| keys | |
-| --- | --- |
-| `Mod` alone | the launcher |
-| `Mod+Return` | a terminal |
-| `Mod+Q` | close the window |
-| `Mod+Arrows`, `Mod+H/J/K/L` | move focus |
-| `Mod+Shift+Left/Right` | move the column |
-| `Mod+Shift+Up/Down` | move the window within its column |
-| `Mod+R`, `Mod+Shift+R` | cycle the column's width |
-| `Mod+F` | fullscreen |
-| `Mod+T` | float the window |
-| `Mod+O` | the overview of every workspace; the top-left corner opens it too |
-| `Mod+1`…`9` | go to a workspace |
-| `Mod+Shift+1`…`9` | send the window there |
-| `Mod+Space` | the scratchpad |
-| `Mod+Escape` | end the session |
+Umbriel's keys, with tmux's and nvim's, are in [Keys](keys.md#reference).
 
 The commands:
 

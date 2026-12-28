@@ -72,7 +72,7 @@ Several agents can work at once, each in a conversation of its own, and one term
 1. Start each one where its work is: `yui new` in each directory, or `tmux new-window 'yui open NAME'` to give a conversation a window of its own.
 2. Choose *Board* in the commands (`ctrl+space`), or run `yui board`. The board shows every agent at once, one tile each: its state, where it works and on which branch, the last lines of what it is doing, and the question it waits on.
 3. Answer a waiting question from its tile with `y` or `n`, or open the conversation with `enter`.
-4. *Next waiting agent*, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and move between windows.
+4. *Next waiting agent*, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and step between them with `Alt+h` and `Alt+l` ([Keys](keys.md#moving-around-tmux)).
 
 What you were writing to one agent waits in its composer until you come back. `p` on a tile pins it first, and `<` and `>` move it.
 

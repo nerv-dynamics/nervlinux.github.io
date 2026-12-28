@@ -139,6 +139,7 @@
 <li><a href="#reading-an-earlier-boot">Reading an earlier boot</a></li>
 <li><a href="#one-kind-of-entry">One kind of entry</a></li>
 <li><a href="#what-changed-before-it-broke">What changed before it broke</a></li>
+<li><a href="#a-boot-that-crashed">A boot that crashed</a></li>
 <li><a href="#a-program-that-stopped">A program that stopped</a></li>
 <li><a href="#a-service-that-will-not-start">A service that will not start</a></li>
 <li><a href="#something-was-refused">Something was refused</a></li>
@@ -175,6 +176,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/keys/">Keys</a>
+</li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
@@ -193,6 +196,7 @@
 <li>what the journal keeps of a boot, from the initrd to the last line before the machine stops;</li>
 <li>how to read an earlier boot, by unit, by priority and by time, and when magid itself is broken;</li>
 <li>how to find why a program stopped, a service will not start, something was refused, or the machine is slow;</li>
+<li>what a boot that crashed said last, even one that died before it started a service;</li>
 <li>how to ask for one kind of entry, with its fields: failed units, SELinux denials, crashes, OOM kills, logins and <code>doas</code>;</li>
 <li>how to see what changed on the machine in the hour before something broke;</li>
 <li>what a power cut can cost, and what is no longer answered the way it was.</li>
@@ -210,6 +214,7 @@
 <ul class="list">
 <li><strong>Every entry, whole,</strong> its message included: who logged it, from which unit and as which user, at what priority, when, and what it said. A single value over 64 KiB, such as a core dump carried in the journal, is left out and its length kept.</li>
 <li><strong>Every boot of every slot,</strong> in root's store, up to 1 GiB, the oldest dropped first. The spool on disk holds at most 256 MiB.</li>
+<li><strong>A boot that panics leaves its last words, and the next boot records them,</strong> under the boot that died, even one that died before it started a service (<a href="#a-boot-that-crashed">A boot that crashed</a>).</li>
 <li><strong>A power cut loses at most what magid took in its last second,</strong> and nothing logged at <code>crit</code> or worse: such an entry is on the disk before the next one is taken. journald's own files kept up to five minutes in memory.</li>
 <li><strong>This boot in memory as well:</strong> journald holds up to 128 MiB of it, which is what <code>journalctl</code> and <code>systemctl status</code> read.</li>
 </ul>
@@ -319,6 +324,16 @@ boot 2aef78a8f90942f0b22f857c4db8a3c4 (1 of the last 1)
     -1.083s cage/slots verb="delete" slot="@streams-proof" result="ok" kernel="7.3.9" packages="3216c7d755895850" loginuid=4242 wall_us=1797533905464566
     -0.523s rpm/transactions op="upgrade" name="nerv-check-updates" evr="0.1.0-18.nerv" arch="aarch64" from="0.1.0-17.nerv" repo="@commandline" disturl="nerv+git:…" tid=1797533905 result="ok" uid=0 loginuid=4242 command="dnf -y --no-gpgchecks --disable-repo=* install /var/tmp/sp/later/nerv-check-updates-0.1.0-18.nerv.aarch64.rpm" root="/" wall_us=1797533906024328</pre>
 <p><code>--within 10m</code> narrows the hour, <code>--boots N</code> reaches further back, and <code>--from</code> names the streams to look in. A failure with nothing before it says so. The changes are compared on the clock the journal keeps, not the wall clock, so a clock set wrong at boot cannot reorder them.</p>
+<h2 id="a-boot-that-crashed" class="section-title">A boot that crashed</h2>
+<p>When the kernel panics, on a bug or on a processor stuck for 20 seconds, it writes the end of its log into the firmware's storage and restarts the machine 10 seconds later; an oops it survives is written the same way. The next boot moves it out of the firmware and files it in <code>journal/kernel-crashes</code>: why the kernel stopped, the line that says what happened and the log's last lines, under the boot that crashed. A boot that died before it started a service is kept as a boot of its own, after the boot before it.</p>
+<ol class="list">
+<li>See what each crash said: <code>doas magi tail journal/kernel-crashes</code>.</li>
+<li>See what changed before it: <code>doas magi before journal/kernel-crashes</code>. For a boot that died before anything ran, that is what the boot before it changed last.</li>
+</ol>
+<pre class="term term__body">$ doas magi tail journal/kernel-crashes
+1 12-28 13:34:19.936 reason="Panic" dump=1 named=true wall_s=1798461259 headline="Kernel panic - not syncing: sysrq triggered crash" text="…"
+2 d14dc1ac+0.231423000s reason="Panic" dump=1 named=false wall_s=1798461282 headline="Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)" text="…"</pre>
+<p><code>named=false</code> is a boot that died before anything named it. A machine that stops without a panic, because it lost power or hung where the kernel could not tell, leaves nothing to file.</p>
 <h2 id="a-program-that-stopped" class="section-title">A program that stopped</h2>
 <p>What it said before it stopped, and anything the kernel said about it, is in this boot's journal:</p>
 <pre class="term term__body">$ journalctl -b -p warning</pre>
@@ -389,6 +404,9 @@ every one of 10000 entries is in MAGI, as journald holds it</pre>
 </tr>
 <tr>
 <td><code>magi before VIEW [--within D] [--boots N] [--from S,…]</code></td><td>each row of a view, with what changed in the hour before it</td>
+</tr>
+<tr>
+<td><code>magi tail journal/kernel-crashes</code></td><td>what each boot that crashed said last</td>
 </tr>
 </tbody>
 </table>

@@ -77,27 +77,27 @@ Run `axon` with no arguments:
 ```
 
 - **The top line** sums up the fleet: how many machines and GPUs, how many answer, how busy they are, and how much memory is free.
-- **The board** has every GPU of every machine, one row each, the best place for work first: the least busy, then the most memory free. Each row shows the GPU's use over the last minute, its free memory, its power and temperature, and who is using it: the people holding sessions on it, the machines they came from, and the programs on it. A machine that does not answer has one row, which says why. `↑` and `↓` move between GPUs; `o` lists them in the fleet's own order instead.
+- **The board** has every GPU of every machine, one row each, the best place for work first: the least busy, then the most memory free. Each row shows the GPU's use over the last minute, its free memory, its power and temperature, and who is using it: the people holding sessions on it, the machines they came from, and the programs on it. A machine that does not answer has one row, which says what kind of failure it is: off or off the fleet's network, axon not running there, no grant, an axon too old to talk to, or no answer in time; its page says what to do about it. A machine running another release of axon is marked `≠`. `↑` and `↓` move between GPUs; `o` lists them in the fleet's own order instead.
 - **The page**, under the board, is the selected GPU and its machine in detail, in four pages: `1` the GPU, `2` the sessions using the machine's GPUs, `3` the links between machines, `4` the machine itself. `←` and `→` move between them, and `tab` gives the keyboard to the page, to scroll it.
 
-`?` lists every key, and `q` leaves.
+`?` lists every key, and `q` leaves; both are always at the right of the bottom line. `d` shows the details a page keeps out of the way: addresses, processor features, the method behind a figure, and a failure's own words.
 
 ## Seeing what is using the GPU
 
 1. Select one of the machine's GPUs, and press `2` for its sessions.
-2. The page shows every program holding one of the machine's GPUs, with how much memory it holds; every session the machine is serving, with its user, where it came from and since when, including those from other machines; and, on this machine's page, every program here whose GPU calls cross axon, where they went, and what the crossing cost.
+2. The page shows every program holding one of the machine's GPUs by its name, its user and the machine it came from, with how much memory it holds; every session the machine is serving, with its user, where it came from and since when, including those from other machines; and, on this machine's page, every program here whose GPU calls cross axon, where they went, and what the crossing cost.
 
 The GPUs page, `1`, shows each GPU's use, memory, power and temperature over the last minutes, and the processes holding a context on it.
 
-From a script: `axon` into a pipe prints the same fleet as one plain table, and `--format=csv`, `json` or `tmux` give the telemetry scripts and the tmux bar read. `nvidia-smi` is axon as well, and prints the vendor's own table byte for byte, so scripts written for it keep working. `btop`'s GPU panel reads the same telemetry.
+From a script: `axon` into a pipe prints the same fleet as one plain table, and `--format=csv`, `json` or `tmux` give the telemetry scripts and the tmux bar read; `axon help telemetry` lists them. `axon status` gives the fleet in one line per machine: whether it answers and if not why, its axon release, and its GPUs' use and free memory. `nvidia-smi` is axon as well: it answers for this machine and prints the vendor's own table byte for byte, so scripts written for it keep working. `btop`'s GPU panel reads the same telemetry.
 
 ## Which machines are in the view
 
 The fleet is this machine and every machine on which [Plexus](plexus.md) lets you use the GPU: through the fleet owner's fleet GPUs, or a grant they made for you on that machine. Nothing is configured here. Press `f` to ask for the fleet again after a grant changed.
 
-Commands take a machine as Plexus names it: `--on gpu2`. A command given no machine uses the session in `AXON_SESSION` if it is set. `axon run` with neither picks a GPU itself: of those with room for the program, the most idle, less what reaching it costs, and it says on one line why.
+Commands take a machine as Plexus names it: `--on gpu2`. This machine also answers to `local`, `.` and its hostname. A command given no machine uses the session in `AXON_SESSION` if it is set; `axon run --device 1` with neither uses this machine's second GPU. `axon run` with no machine at all picks a GPU itself: of those with room for the program, the fastest in bfloat16 (or in what `--prefer` names: `fp32`, `tf32`, `fp16`, `fp8`, `int8`, `fp4`, or `memory` for memory bandwidth) and the most idle, less what reaching it costs, and it says on one line why. A machine that did not answer is left out for half a minute rather than waited for on every run.
 
-From a script: `axon probe MACHINE` asks a machine what it offers, and its exit status says whether it answered.
+`axon probe MACHINE` asks a machine what it offers and what you may do there, and when it cannot reach it, says why and what to do; it costs nothing. What costs, `axon measure link`, `node`, `topology` or `contention`, says its cost and asks first.
 
 ## A GPU on another machine
 
@@ -116,10 +116,12 @@ $ ./driver_axpy
 device: NVIDIA GB10
 65536 elements correct
 $ axon run --on gpu2 ./driver_axpy
-axon: attached to NVIDIA A800 40GB Active (40441 MiB) at gpu2
+axon: GPU 0 on gpu2 (NVIDIA A800 40GB Active, 39 GiB)
 device: NVIDIA A800 40GB Active
 65536 elements correct
 ```
+
+Every GPU program on Nerv goes through axon, so axon says as little as it can in its output: nothing for a GPU on this machine, and for one on another machine a line naming it, only when the output is a terminal. `AXON_LOG` changes that: `quiet` says only what stops the program, `info` also says which GPU every program got, and `debug` what axon decided and why, for a bug report.
 
 The GPU must be one the program can drive. A CUDA program runs on NVIDIA GPUs, here or anywhere in the fleet, and not on an AMD one: axon moves the program's calls, not its meaning.
 
@@ -133,7 +135,7 @@ A session from another machine survives the connection dropping. Its worker hold
 $ axon run --on local,gpu2 ./train
 ```
 
-gives the program one GPU on each machine, as CUDA devices 0, 1 and so on, in that order; `local` is this machine. NCCL is axon's too: collectives between GPUs on different machines move over the network with one-sided RDMA writes, and the reduction runs on the GPU, in rank order, on the program's stream. A program written for several GPUs with NCCL runs across machines as it is. Machines joined by a cable between their ConnectX ports need nothing else ([The ConnectX ports](networking.md#the-connectx-ports)).
+gives the program one GPU on each machine, as CUDA devices 0, 1 and so on, in that order; `local` is this machine. Several GPUs of one machine are `AXON_DEVICE=0,1`, which holds them together so they can reach each other's memory, as GPUs in one machine can; with both, each machine gives the GPUs the list names. NCCL is axon's too: collectives between GPUs on different machines move over the network with one-sided RDMA writes, and the reduction runs on the GPU, in rank order, on the program's stream. A program written for several GPUs with NCCL runs across machines as it is. Machines joined by a cable between their ConnectX ports need nothing else ([The ConnectX ports](networking.md#the-connectx-ports)).
 
 ## Serving this machine's GPU
 
@@ -144,8 +146,10 @@ Another machine reaches this one only over Plexus's network, which encrypts ever
 `axon serve` makes a Linux workstation or server with an NVIDIA GPU that does not run Nerv serve its GPU as a Nerv machine does. The machine must already be in the fleet in Plexus and have `nftables`. Run it from the machine you are sitting at, as yourself rather than through `doas`, so that `ssh` uses your own keys:
 
 ```
-$ axon serve --on gpu2
+$ axon serve gpu2
 ```
+
+The machine is named as `ssh` knows it.
 
 It copies `axond` across and starts it there; `--dry-run` shows what it would do.
 
@@ -175,9 +179,9 @@ Everything else in the archive runs from where it was unpacked. To upgrade, unpa
 $ axon exec --on build1 -- make -j64
 ```
 
-runs a program on another machine's processors. It is placed there once, when it starts, and never moves after that. It runs on this machine's system, not that one's: its `/usr` and `/etc` arrive file by file as they are opened, each one verified, so nothing needs installing on the other machine. Your home is served back to it over 9P by a process running as you, which the kernel confines to your home. In axon, `x` places one command this way on the selected GPU's machine.
+runs a program on another machine's processors. Without `--on`, axon picks the machine whose processors do the most, after how busy they are and the cost of reaching it, and says where and why before the program starts. It is placed there once, when it starts, and never moves after that. It runs on this machine's system, not that one's: its `/usr` and `/etc` arrive file by file as they are opened, each one verified, so nothing needs installing on the other machine. Your home is served back to it over 9P by a process running as you, which the kernel confines to your home. In axon, `x` places one command this way on the selected GPU's machine.
 
-Running programs on another machine is its own permission, apart from using its GPU: the fleet owner gives it with **fleet programs** in [Plexus](plexus.md), or with a grant of the service `axon-exec` for you on that machine. There the program runs as the account with your user id, the same number as here, and never as root or a system account; a machine with no such account refuses it and says so. Withdrawing the permission ends the program.
+Running programs on another machine is its own permission, apart from using its GPU: the fleet owner gives it with **fleet programs** in [Plexus](plexus.md), or with a grant of the service `axon-exec` for you on that machine. There the program runs as the account with your user id, the same number as here, and never as root or a system account; a machine with no such account refuses it and says so. On a machine that enforces SELinux it runs confined as a person's program, as a login's would. Withdrawing the permission ends the program.
 
 It behaves as if it ran here:
 
@@ -186,7 +190,18 @@ It behaves as if it ran here:
 - `Ctrl-C` and the other signals reach it and every process it starts;
 - its exit status is yours: the program's own, or 128 plus the signal that ended it. A failure of `axon exec` itself exits 255, as `ssh` does.
 
+Only what you can read here is sent; a file or directory you cannot read does not exist for the program either.
+
 If the network drops, the program pauses at the point it needs this machine and carries on when the link returns, with its open files and locks intact. The other machine must run the same instruction set: a program built for Arm runs on another Arm machine, never on an x86 one. Before it is placed, the processor features it was built for are checked against the other machine's, so a program never lands where it cannot run.
+
+## Reaching a service on another machine
+
+```
+$ axon listen notebook 8888          # on gpu2: offer its port 8888 under the name notebook
+$ axon forward gpu2 notebook 8888    # here: localhost:8888 reaches it
+```
+
+reaches a program listening on a port of another machine, as `ssh -L` does, with nothing to set up: no port opened, no firewall rule, no key. The connection travels inside the fleet's encrypted network, and only you reach what you offer: the same user, from a machine where you may run programs. `axon listen` offers the port until it is stopped. `axon forward` without a port here takes a free one and says which.
 
 ## Memory and limits
 
@@ -213,27 +228,39 @@ The keys in axon:
 | key | |
 | --- | --- |
 | `↑` `↓`, `k` `j` | select a GPU; scroll, on a page |
+| `PgUp` `PgDn`, `g` `G` | scroll a page by a screen; to its top or end |
 | `enter`, `s` | a shell whose GPU programs run on the selected GPU |
 | `r` | run one command whose GPU programs run on the selected GPU |
-| `x` | run one command on the selected GPU's machine, your home served from here |
+| `x` | run one command on the selected GPU's machine, your home served from here; not on this machine |
+| `L` | log in on the selected GPU's machine (`axon shell`); not on this machine |
 | `o` | the best place for work first, or the fleet in its own order |
-| `←` `→`, `1` `2` `3` `4`, `[` `]` | the GPU, sessions, links and machine pages |
+| `←` `→`, `h` `l`, `1` `2` `3` `4`, `[` `]` | the GPU, sessions, links and machine pages |
 | `tab`, `esc` | move between the board and the page; back to the board |
+| `d` | show or hide the details: addresses, processor features, methods, a failure's own words |
 | `c` | ask the machine's compute service again |
-| `f` | ask for the fleet again, and read the fabric again |
-| `m` | measure this machine's topology, after asking |
+| `f` | ask for the fleet again, and read the cables again |
+| `m` | measure the link to the selected machine, or on this machine what moving data between its GPUs costs; it asks first |
+| `p` | measure this machine's GPUs and processors; it asks first |
 | `+` `-` | sample more or less often |
-| `?`, `q` | every key; quit |
+| `?`, `q` | every key, in a list that scrolls; quit |
+
+On the board, `●` is a machine that answers, `◐` one slow to answer, `○` one that does not, and `≠` one running another release of axon.
 
 The commands, for scripts:
 
 | command | |
 | --- | --- |
 | `axon` | the fleet view; into a pipe, a table (`--format=csv`, `json`, `tmux`) |
-| `axon run --on MACHINE[,MACHINE…] PROGRAM` | run a program against GPUs elsewhere, or several at once |
-| `axon exec --on MACHINE -- PROGRAM` | run a program on another machine's processors |
-| `axon serve --on MACHINE` | make a machine that does not run Nerv serve its GPU |
-| `axon probe MACHINE` | ask a machine what it offers |
-| `nvidia-smi` | the vendor's table, from axon |
+| `axon status` | the fleet, one line per machine |
+| `axon run [--on MACHINE[,MACHINE…]] [--device N] [--prefer FORMAT] PROGRAM` | run a program against GPUs elsewhere, or several at once |
+| `axon exec [--on MACHINE] [--] PROGRAM` | run a program on another machine's processors |
+| `axon shell MACHINE [COMMAND]` | log in on another machine of the fleet |
+| `axon listen NAME PORT` | offer this machine's port PORT to your other machines, under NAME |
+| `axon forward MACHINE NAME [LOCALPORT]` | reach NAME on MACHINE at a port here, as `ssh -L` does |
+| `axon probe [MACHINE]` | ask a machine what it offers, and why it does not answer |
+| `axon measure link\|node\|topology\|contention [MACHINE]` | measure, after saying the cost and asking (`--yes` for a script) |
+| `axon serve SSH_DESTINATION` | make a machine that does not run Nerv serve its GPU |
+| `axon setup` | install axon's service on a Linux that is not Nerv |
+| `nvidia-smi` | this machine's GPUs in the vendor's table, from axon |
 
-`axon --help` lists every command and flag.
+Every command takes `-h` for a short page with examples and `--help` for all of it; `axon help` lists the topics, among them `picking`, `environment`, `telemetry`, `forwarding` and `exit-codes`. A command exits 2 when it was given wrong, 255 when axon itself failed or refused, and otherwise with the program's own status; a view given `--strict` exits 3 when a machine did not answer.

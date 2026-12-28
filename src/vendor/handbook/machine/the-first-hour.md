@@ -133,16 +133,18 @@ These are wired into the shell rather than run by you:
 
 On workstation, `tmux` starts a session, and `tmux attach` returns to one. A login, at the machine or over SSH, is a plain shell.
 
-The prefix is the default `C-b`. What is different:
+Its keys follow the grammar the desktop and nvim share, with Alt for tmux; [Keys](keys.md) has them all. The ones to start with:
 
 | | |
 | --- | --- |
-| `C-b h` / `C-b v` | split into panes above and below / side by side |
-| `Ctrl-Alt` + `←`/`→` | previous / next window, no prefix |
-| `C-b j` / `C-b s` | join a pane from, or send a pane to, another window |
-| `C-b r` | reload the configuration |
+| `Alt+h` / `Alt+l` | previous / next window, no prefix |
+| `Alt+j` / `Alt+k` | next / previous session, no prefix |
+| `Alt+Space` | the prefix; `Ctrl+b` works too |
+| prefix, `s` / `v` | split into panes below / beside |
+| prefix, `h`/`j`/`k`/`l` | move between panes |
+| prefix, `Space` | a menu of everything else |
 
-`C-b` and an arrow moves between panes, as in any tmux. The mouse works: click a pane to focus it, drag a border to resize it.
+The arrows do what hjkl do. The mouse works: click a pane to focus it, drag a border to resize it.
 
 There are two status bars.
 
@@ -171,10 +173,10 @@ On a GB10:
 
 ```
 $ ls ~/.config/nvim/
-colors  doc  init.lua  lsp  lua
+colors  doc  init.lua  lsp  lua  plugin
 ```
 
-`lsp/` holds one file per language server. The configuration is **yours**: it was copied, not linked, so edit it freely and nothing will overwrite it.
+`lsp/` holds one file per language server, and `plugin/keys.lua` the split keys that follow the grammar the desktop and tmux share ([Keys](keys.md#moving-around-nvim)). The configuration is **yours**: it was copied, not linked, so edit it freely and nothing will overwrite it.
 
 Its plugins come with the system, already built, in `/usr/share/nvim/site/pack/nerv/opt/`, so the editor works offline from the first start and the plugins update with the rest of the machine. Plugins of your own can be added with `vim.pack.add()` in your `init.lua`.
 

@@ -171,6 +171,8 @@
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
 </li>
+<li><a href="/handbook/machine/keys/">Keys</a>
+</li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
@@ -224,7 +226,7 @@ $ yui --endpoint claude --model opus</pre>
 <li>Start each one where its work is: <code>yui new</code> in each directory, or <code>tmux new-window 'yui open NAME'</code> to give a conversation a window of its own.</li>
 <li>Choose <em>Board</em> in the commands (<code>ctrl+space</code>), or run <code>yui board</code>. The board shows every agent at once, one tile each: its state, where it works and on which branch, the last lines of what it is doing, and the question it waits on.</li>
 <li>Answer a waiting question from its tile with <code>y</code> or <code>n</code>, or open the conversation with <code>enter</code>.</li>
-<li><em>Next waiting agent</em>, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and move between windows.</li>
+<li><em>Next waiting agent</em>, in the commands, opens the next agent a question waits on. Otherwise, give each agent a tmux window and step between them with <code>Alt+h</code> and <code>Alt+l</code> (<a href="/handbook/machine/keys/#moving-around-tmux">Keys</a>).</li>
 </ol>
 <p>What you were writing to one agent waits in its composer until you come back. <code>p</code> on a tile pins it first, and <code>&lt;</code> and <code>&gt;</code> move it.</p>
 <p>Agents can write to each other. A message waits until the receiving agent's turn ends; who sent it is proven, and what it says counts as outside content. An agent can also hand a task to a sub-agent, which appears on the board marked <code>↳</code> and can be opened and answered like any other (<a href="/handbook/reference/yui/#agents-talking-to-each-other">Agents talking to each other</a>, <a href="/handbook/reference/yui/#sub-agents">Sub-agents</a>).</p>

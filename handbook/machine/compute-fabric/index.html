@@ -112,6 +112,7 @@
 <li><a href="#serving-this-machines-gpu">Serving this machine's GPU</a></li>
 <li><a href="#from-a-computer-that-does-not-run-nerv">From a computer that does not run Nerv</a></li>
 <li><a href="#running-a-program-on-another-machines-processors">Running a program on another machine's processors</a></li>
+<li><a href="#reaching-a-service-on-another-machine">Reaching a service on another machine</a></li>
 <li><a href="#memory-and-limits">Memory and limits</a></li>
 <li><a href="#graphics">Graphics</a></li>
 <li><a href="#video">Video</a></li>
@@ -176,6 +177,8 @@
 <li><a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>
 </li>
 <li><a href="/handbook/machine/keeping-a-record/">Keeping a program&#x27;s record</a>
+</li>
+<li><a href="/handbook/machine/keys/">Keys</a>
 </li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
@@ -250,21 +253,21 @@
 <span style="color:#dfdfdf;background:#1e1e1e"> </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">⏎</span><span style="color:#a2a2a2;background:#1e1e1e"> use this GPU  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">r</span><span style="color:#a2a2a2;background:#1e1e1e"> run…  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">x</span><span style="color:#a2a2a2;background:#1e1e1e"> run there…  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">↑↓</span><span style="color:#a2a2a2;background:#1e1e1e"> GPU  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">←→</span><span style="color:#a2a2a2;background:#1e1e1e"> page  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">o</span><span style="color:#a2a2a2;background:#1e1e1e"> order  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">⇥</span><span style="color:#a2a2a2;background:#1e1e1e"> page  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">?</span><span style="color:#a2a2a2;background:#1e1e1e"> keys  </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">q</span><span style="color:#a2a2a2;background:#1e1e1e"> quit  </span></pre></div></figure>
 <ul class="list">
 <li><strong>The top line</strong> sums up the fleet: how many machines and GPUs, how many answer, how busy they are, and how much memory is free.</li>
-<li><strong>The board</strong> has every GPU of every machine, one row each, the best place for work first: the least busy, then the most memory free. Each row shows the GPU's use over the last minute, its free memory, its power and temperature, and who is using it: the people holding sessions on it, the machines they came from, and the programs on it. A machine that does not answer has one row, which says why. <code>↑</code> and <code>↓</code> move between GPUs; <code>o</code> lists them in the fleet's own order instead.</li>
+<li><strong>The board</strong> has every GPU of every machine, one row each, the best place for work first: the least busy, then the most memory free. Each row shows the GPU's use over the last minute, its free memory, its power and temperature, and who is using it: the people holding sessions on it, the machines they came from, and the programs on it. A machine that does not answer has one row, which says what kind of failure it is: off or off the fleet's network, axon not running there, no grant, an axon too old to talk to, or no answer in time; its page says what to do about it. A machine running another release of axon is marked <code>≠</code>. <code>↑</code> and <code>↓</code> move between GPUs; <code>o</code> lists them in the fleet's own order instead.</li>
 <li><strong>The page</strong>, under the board, is the selected GPU and its machine in detail, in four pages: <code>1</code> the GPU, <code>2</code> the sessions using the machine's GPUs, <code>3</code> the links between machines, <code>4</code> the machine itself. <code>←</code> and <code>→</code> move between them, and <code>tab</code> gives the keyboard to the page, to scroll it.</li>
 </ul>
-<p><code>?</code> lists every key, and <code>q</code> leaves.</p>
+<p><code>?</code> lists every key, and <code>q</code> leaves; both are always at the right of the bottom line. <code>d</code> shows the details a page keeps out of the way: addresses, processor features, the method behind a figure, and a failure's own words.</p>
 <h2 id="seeing-what-is-using-the-gpu" class="section-title">Seeing what is using the GPU</h2>
 <ol class="list">
 <li>Select one of the machine's GPUs, and press <code>2</code> for its sessions.</li>
-<li>The page shows every program holding one of the machine's GPUs, with how much memory it holds; every session the machine is serving, with its user, where it came from and since when, including those from other machines; and, on this machine's page, every program here whose GPU calls cross axon, where they went, and what the crossing cost.</li>
+<li>The page shows every program holding one of the machine's GPUs by its name, its user and the machine it came from, with how much memory it holds; every session the machine is serving, with its user, where it came from and since when, including those from other machines; and, on this machine's page, every program here whose GPU calls cross axon, where they went, and what the crossing cost.</li>
 </ol>
 <p>The GPUs page, <code>1</code>, shows each GPU's use, memory, power and temperature over the last minutes, and the processes holding a context on it.</p>
-<p>From a script: <code>axon</code> into a pipe prints the same fleet as one plain table, and <code>--format=csv</code>, <code>json</code> or <code>tmux</code> give the telemetry scripts and the tmux bar read. <code>nvidia-smi</code> is axon as well, and prints the vendor's own table byte for byte, so scripts written for it keep working. <code>btop</code>'s GPU panel reads the same telemetry.</p>
+<p>From a script: <code>axon</code> into a pipe prints the same fleet as one plain table, and <code>--format=csv</code>, <code>json</code> or <code>tmux</code> give the telemetry scripts and the tmux bar read; <code>axon help telemetry</code> lists them. <code>axon status</code> gives the fleet in one line per machine: whether it answers and if not why, its axon release, and its GPUs' use and free memory. <code>nvidia-smi</code> is axon as well: it answers for this machine and prints the vendor's own table byte for byte, so scripts written for it keep working. <code>btop</code>'s GPU panel reads the same telemetry.</p>
 <h2 id="which-machines-are-in-the-view" class="section-title">Which machines are in the view</h2>
 <p>The fleet is this machine and every machine on which <a href="/handbook/machine/plexus/">Plexus</a> lets you use the GPU: through the fleet owner's fleet GPUs, or a grant they made for you on that machine. Nothing is configured here. Press <code>f</code> to ask for the fleet again after a grant changed.</p>
-<p>Commands take a machine as Plexus names it: <code>--on gpu2</code>. A command given no machine uses the session in <code>AXON_SESSION</code> if it is set. <code>axon run</code> with neither picks a GPU itself: of those with room for the program, the most idle, less what reaching it costs, and it says on one line why.</p>
-<p>From a script: <code>axon probe MACHINE</code> asks a machine what it offers, and its exit status says whether it answered.</p>
+<p>Commands take a machine as Plexus names it: <code>--on gpu2</code>. This machine also answers to <code>local</code>, <code>.</code> and its hostname. A command given no machine uses the session in <code>AXON_SESSION</code> if it is set; <code>axon run --device 1</code> with neither uses this machine's second GPU. <code>axon run</code> with no machine at all picks a GPU itself: of those with room for the program, the fastest in bfloat16 (or in what <code>--prefer</code> names: <code>fp32</code>, <code>tf32</code>, <code>fp16</code>, <code>fp8</code>, <code>int8</code>, <code>fp4</code>, or <code>memory</code> for memory bandwidth) and the most idle, less what reaching it costs, and it says on one line why. A machine that did not answer is left out for half a minute rather than waited for on every run.</p>
+<p><code>axon probe MACHINE</code> asks a machine what it offers and what you may do there, and when it cannot reach it, says why and what to do; it costs nothing. What costs, <code>axon measure link</code>, <code>node</code>, <code>topology</code> or <code>contention</code>, says its cost and asks first.</p>
 <h2 id="a-gpu-on-another-machine" class="section-title">A GPU on another machine</h2>
 <ol class="list">
 <li>Select the GPU on the board, with <code>↑</code> and <code>↓</code>.</li>
@@ -278,20 +281,22 @@
 device: NVIDIA GB10
 65536 elements correct
 $ axon run --on gpu2 ./driver_axpy
-axon: attached to NVIDIA A800 40GB Active (40441 MiB) at gpu2
+axon: GPU 0 on gpu2 (NVIDIA A800 40GB Active, 39 GiB)
 device: NVIDIA A800 40GB Active
 65536 elements correct</pre>
+<p>Every GPU program on Nerv goes through axon, so axon says as little as it can in its output: nothing for a GPU on this machine, and for one on another machine a line naming it, only when the output is a terminal. <code>AXON_LOG</code> changes that: <code>quiet</code> says only what stops the program, <code>info</code> also says which GPU every program got, and <code>debug</code> what axon decided and why, for a bug report.</p>
 <p>The GPU must be one the program can drive. A CUDA program runs on NVIDIA GPUs, here or anywhere in the fleet, and not on an AMD one: axon moves the program's calls, not its meaning.</p>
 <p>The network is in the way of a GPU in a way it is not of a disk, so what makes this affordable is the shape of the work. A program that records its kernels into a CUDA graph replays a whole pass in one round trip instead of one per launch, which is how inference engines already run a decode step. A kernel that does many operations per byte it moves gains the most: the GB10 runs double precision at a small fraction of its single-precision rate, so a double-precision job is often faster on a data-centre GPU across the room than on the one under the desk.</p>
 <p>A session from another machine survives the connection dropping. Its worker holds the session, and takes the program back once it proves the session's token.</p>
 <h2 id="several-gpus-at-once" class="section-title">Several GPUs at once</h2>
 <pre class="term term__body">$ axon run --on local,gpu2 ./train</pre>
-<p>gives the program one GPU on each machine, as CUDA devices 0, 1 and so on, in that order; <code>local</code> is this machine. NCCL is axon's too: collectives between GPUs on different machines move over the network with one-sided RDMA writes, and the reduction runs on the GPU, in rank order, on the program's stream. A program written for several GPUs with NCCL runs across machines as it is. Machines joined by a cable between their ConnectX ports need nothing else (<a href="/handbook/machine/networking/#the-connectx-ports">The ConnectX ports</a>).</p>
+<p>gives the program one GPU on each machine, as CUDA devices 0, 1 and so on, in that order; <code>local</code> is this machine. Several GPUs of one machine are <code>AXON_DEVICE=0,1</code>, which holds them together so they can reach each other's memory, as GPUs in one machine can; with both, each machine gives the GPUs the list names. NCCL is axon's too: collectives between GPUs on different machines move over the network with one-sided RDMA writes, and the reduction runs on the GPU, in rank order, on the program's stream. A program written for several GPUs with NCCL runs across machines as it is. Machines joined by a cable between their ConnectX ports need nothing else (<a href="/handbook/machine/networking/#the-connectx-ports">The ConnectX ports</a>).</p>
 <h2 id="serving-this-machines-gpu" class="section-title">Serving this machine's GPU</h2>
 <p>Every machine serves its GPU to the users Plexus lets reach it, and to no one else. Who may use which machine's GPU is the fleet owner's decision, made in Plexus, and it is never configured on the machine. When a grant runs out or is withdrawn, or a machine is retired from the fleet, its sessions here end.</p>
 <p>Another machine reaches this one only over Plexus's network, which encrypts everything that crosses it. A program never connects to another machine itself: this machine's axon checks that your grant covers the machine, makes the connection, and hands it to the program.</p>
 <p><code>axon serve</code> makes a Linux workstation or server with an NVIDIA GPU that does not run Nerv serve its GPU as a Nerv machine does. The machine must already be in the fleet in Plexus and have <code>nftables</code>. Run it from the machine you are sitting at, as yourself rather than through <code>doas</code>, so that <code>ssh</code> uses your own keys:</p>
-<pre class="term term__body">$ axon serve --on gpu2</pre>
+<pre class="term term__body">$ axon serve gpu2</pre>
+<p>The machine is named as <code>ssh</code> knows it.</p>
 <p>It copies <code>axond</code> across and starts it there; <code>--dry-run</code> shows what it would do.</p>
 <h2 id="from-a-computer-that-does-not-run-nerv" class="section-title">From a computer that does not run Nerv</h2>
 <p>A program on a Linux computer that does not run Nerv can use a GPU in your fleet with the axon client, from <a href="https://nervlinux.org/downloads/">nervlinux.org/downloads</a>. It is one archive, for Arm64 or x86-64, for any Linux with glibc 2.34 or newer: Ubuntu 22.04, Debian 12, RHEL 9 and later. A program there reaches another machine as it does on Nerv, through its own machine's axon, so the computer runs axon's service too, with or without a GPU of its own.</p>
@@ -308,8 +313,8 @@ device: NVIDIA A800 40GB Active
 <p>Everything else in the archive runs from where it was unpacked. To upgrade, unpack the newer archive and run <code>sudo bin/axon setup</code> from it again; <code>sudo bin/axon setup --remove</code> takes out what it installed.</p>
 <h2 id="running-a-program-on-another-machines-processors" class="section-title">Running a program on another machine's processors</h2>
 <pre class="term term__body">$ axon exec --on build1 -- make -j64</pre>
-<p>runs a program on another machine's processors. It is placed there once, when it starts, and never moves after that. It runs on this machine's system, not that one's: its <code>/usr</code> and <code>/etc</code> arrive file by file as they are opened, each one verified, so nothing needs installing on the other machine. Your home is served back to it over 9P by a process running as you, which the kernel confines to your home. In axon, <code>x</code> places one command this way on the selected GPU's machine.</p>
-<p>Running programs on another machine is its own permission, apart from using its GPU: the fleet owner gives it with <strong>fleet programs</strong> in <a href="/handbook/machine/plexus/">Plexus</a>, or with a grant of the service <code>axon-exec</code> for you on that machine. There the program runs as the account with your user id, the same number as here, and never as root or a system account; a machine with no such account refuses it and says so. Withdrawing the permission ends the program.</p>
+<p>runs a program on another machine's processors. Without <code>--on</code>, axon picks the machine whose processors do the most, after how busy they are and the cost of reaching it, and says where and why before the program starts. It is placed there once, when it starts, and never moves after that. It runs on this machine's system, not that one's: its <code>/usr</code> and <code>/etc</code> arrive file by file as they are opened, each one verified, so nothing needs installing on the other machine. Your home is served back to it over 9P by a process running as you, which the kernel confines to your home. In axon, <code>x</code> places one command this way on the selected GPU's machine.</p>
+<p>Running programs on another machine is its own permission, apart from using its GPU: the fleet owner gives it with <strong>fleet programs</strong> in <a href="/handbook/machine/plexus/">Plexus</a>, or with a grant of the service <code>axon-exec</code> for you on that machine. There the program runs as the account with your user id, the same number as here, and never as root or a system account; a machine with no such account refuses it and says so. On a machine that enforces SELinux it runs confined as a person's program, as a login's would. Withdrawing the permission ends the program.</p>
 <p>It behaves as if it ran here:</p>
 <ul class="list">
 <li>it gets your environment and your working directory;</li>
@@ -317,7 +322,12 @@ device: NVIDIA A800 40GB Active
 <li><code>Ctrl-C</code> and the other signals reach it and every process it starts;</li>
 <li>its exit status is yours: the program's own, or 128 plus the signal that ended it. A failure of <code>axon exec</code> itself exits 255, as <code>ssh</code> does.</li>
 </ul>
+<p>Only what you can read here is sent; a file or directory you cannot read does not exist for the program either.</p>
 <p>If the network drops, the program pauses at the point it needs this machine and carries on when the link returns, with its open files and locks intact. The other machine must run the same instruction set: a program built for Arm runs on another Arm machine, never on an x86 one. Before it is placed, the processor features it was built for are checked against the other machine's, so a program never lands where it cannot run.</p>
+<h2 id="reaching-a-service-on-another-machine" class="section-title">Reaching a service on another machine</h2>
+<pre class="term term__body">$ axon listen notebook 8888          # on gpu2: offer its port 8888 under the name notebook
+$ axon forward gpu2 notebook 8888    # here: localhost:8888 reaches it</pre>
+<p>reaches a program listening on a port of another machine, as <code>ssh -L</code> does, with nothing to set up: no port opened, no firewall rule, no key. The connection travels inside the fleet's encrypted network, and only you reach what you offer: the same user, from a machine where you may run programs. <code>axon listen</code> offers the port until it is stopped. <code>axon forward</code> without a port here takes a free one and says which.</p>
 <h2 id="memory-and-limits" class="section-title">Memory and limits</h2>
 <p>GPU memory on a GB10 is the machine's memory, so a limit on a program's memory holds its GPU memory too. Give work you do not trust yet a limit of its own, as <a href="/handbook/machine/the-first-hour/#running-something-risky-on-the-gpu">Running something risky on the GPU</a> shows; past it, an allocation is refused with an ordinary out-of-memory error, and nothing else on the machine notices.</p>
 <h2 id="graphics" class="section-title">Graphics</h2>
@@ -339,41 +349,54 @@ device: NVIDIA A800 40GB Active
 <td><code>↑</code> <code>↓</code>, <code>k</code> <code>j</code></td><td>select a GPU; scroll, on a page</td>
 </tr>
 <tr>
+<td><code>PgUp</code> <code>PgDn</code>, <code>g</code> <code>G</code></td><td>scroll a page by a screen; to its top or end</td>
+</tr>
+<tr>
 <td><code>enter</code>, <code>s</code></td><td>a shell whose GPU programs run on the selected GPU</td>
 </tr>
 <tr>
 <td><code>r</code></td><td>run one command whose GPU programs run on the selected GPU</td>
 </tr>
 <tr>
-<td><code>x</code></td><td>run one command on the selected GPU's machine, your home served from here</td>
+<td><code>x</code></td><td>run one command on the selected GPU's machine, your home served from here; not on this machine</td>
+</tr>
+<tr>
+<td><code>L</code></td><td>log in on the selected GPU's machine (<code>axon shell</code>); not on this machine</td>
 </tr>
 <tr>
 <td><code>o</code></td><td>the best place for work first, or the fleet in its own order</td>
 </tr>
 <tr>
-<td><code>←</code> <code>→</code>, <code>1</code> <code>2</code> <code>3</code> <code>4</code>, <code>[</code> <code>]</code></td><td>the GPU, sessions, links and machine pages</td>
+<td><code>←</code> <code>→</code>, <code>h</code> <code>l</code>, <code>1</code> <code>2</code> <code>3</code> <code>4</code>, <code>[</code> <code>]</code></td><td>the GPU, sessions, links and machine pages</td>
 </tr>
 <tr>
 <td><code>tab</code>, <code>esc</code></td><td>move between the board and the page; back to the board</td>
 </tr>
 <tr>
+<td><code>d</code></td><td>show or hide the details: addresses, processor features, methods, a failure's own words</td>
+</tr>
+<tr>
 <td><code>c</code></td><td>ask the machine's compute service again</td>
 </tr>
 <tr>
-<td><code>f</code></td><td>ask for the fleet again, and read the fabric again</td>
+<td><code>f</code></td><td>ask for the fleet again, and read the cables again</td>
 </tr>
 <tr>
-<td><code>m</code></td><td>measure this machine's topology, after asking</td>
+<td><code>m</code></td><td>measure the link to the selected machine, or on this machine what moving data between its GPUs costs; it asks first</td>
+</tr>
+<tr>
+<td><code>p</code></td><td>measure this machine's GPUs and processors; it asks first</td>
 </tr>
 <tr>
 <td><code>+</code> <code>-</code></td><td>sample more or less often</td>
 </tr>
 <tr>
-<td><code>?</code>, <code>q</code></td><td>every key; quit</td>
+<td><code>?</code>, <code>q</code></td><td>every key, in a list that scrolls; quit</td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>On the board, <code>●</code> is a machine that answers, <code>◐</code> one slow to answer, <code>○</code> one that does not, and <code>≠</code> one running another release of axon.</p>
 <p>The commands, for scripts:</p>
 <div class="table-scroll">
 <table class="data">
@@ -385,24 +408,42 @@ device: NVIDIA A800 40GB Active
 <td><code>axon</code></td><td>the fleet view; into a pipe, a table (<code>--format=csv</code>, <code>json</code>, <code>tmux</code>)</td>
 </tr>
 <tr>
-<td><code>axon run --on MACHINE[,MACHINE…] PROGRAM</code></td><td>run a program against GPUs elsewhere, or several at once</td>
+<td><code>axon status</code></td><td>the fleet, one line per machine</td>
 </tr>
 <tr>
-<td><code>axon exec --on MACHINE -- PROGRAM</code></td><td>run a program on another machine's processors</td>
+<td><code>axon run [--on MACHINE[,MACHINE…]] [--device N] [--prefer FORMAT] PROGRAM</code></td><td>run a program against GPUs elsewhere, or several at once</td>
 </tr>
 <tr>
-<td><code>axon serve --on MACHINE</code></td><td>make a machine that does not run Nerv serve its GPU</td>
+<td><code>axon exec [--on MACHINE] [--] PROGRAM</code></td><td>run a program on another machine's processors</td>
 </tr>
 <tr>
-<td><code>axon probe MACHINE</code></td><td>ask a machine what it offers</td>
+<td><code>axon shell MACHINE [COMMAND]</code></td><td>log in on another machine of the fleet</td>
 </tr>
 <tr>
-<td><code>nvidia-smi</code></td><td>the vendor's table, from axon</td>
+<td><code>axon listen NAME PORT</code></td><td>offer this machine's port PORT to your other machines, under NAME</td>
+</tr>
+<tr>
+<td><code>axon forward MACHINE NAME [LOCALPORT]</code></td><td>reach NAME on MACHINE at a port here, as <code>ssh -L</code> does</td>
+</tr>
+<tr>
+<td><code>axon probe [MACHINE]</code></td><td>ask a machine what it offers, and why it does not answer</td>
+</tr>
+<tr>
+<td>`axon measure link\</td><td>node\</td><td>topology\</td><td>contention [MACHINE]`</td><td>measure, after saying the cost and asking (<code>--yes</code> for a script)</td>
+</tr>
+<tr>
+<td><code>axon serve SSH_DESTINATION</code></td><td>make a machine that does not run Nerv serve its GPU</td>
+</tr>
+<tr>
+<td><code>axon setup</code></td><td>install axon's service on a Linux that is not Nerv</td>
+</tr>
+<tr>
+<td><code>nvidia-smi</code></td><td>this machine's GPUs in the vendor's table, from axon</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code>axon --help</code> lists every command and flag.</p>
+<p>Every command takes <code>-h</code> for a short page with examples and <code>--help</code> for all of it; <code>axon help</code> lists the topics, among them <code>picking</code>, <code>environment</code>, <code>telemetry</code>, <code>forwarding</code> and <code>exit-codes</code>. A command exits 2 when it was given wrong, 255 when axon itself failed or refused, and otherwise with the program's own status; a view given <code>--strict</code> exits 3 when a machine did not answer.</p>
       </div>
       <nav class="hb-pager" aria-label="Chapters"><a class="hb-pager__prev" href="/handbook/machine/building-your-own/"><span>Previous</span>Building your own</a><a class="hb-pager__next" href="/handbook/machine/ai-development/"><span>Next</span>AI development</a></nav>
     </div>
