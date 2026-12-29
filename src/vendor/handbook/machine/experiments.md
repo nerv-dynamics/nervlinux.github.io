@@ -164,7 +164,8 @@ A TEST is a metric, a comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`) and a number
 | --- | --- |
 | `run/runs` | every run nerv-run recorded |
 | `claim/effects` | every effect |
-| `claim/claims` | every claim and its standing |
+| `claim/claim-log` | each claim as each of its events left it |
+| `claim/claims` | every claim and its standing: the store's fold of `claim/claim-log`, kept by the engine |
 | `claim/trials` | every trial, opened with its plan and closed with its verdict |
 | `claim/unverified`, `claim/pending` | the claims no trial has decided; those with a trial open |
 | `balthasar/promotions` | every judgement of a tree's standby partition |

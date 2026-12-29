@@ -251,6 +251,7 @@ Some streams in root's store belong to services: `geofront/…` to geofront, `cl
 | keep an answer current, start a unit when something becomes true, or know how complete an answer is | [Answers that stay current](answers-that-stay-current.md) |
 | find records by their words or by a vector, or ask a source tree what calls what | [Finding things](finding-things.md) |
 | read any boot's journal | [The journal](the-journal.md) |
+| find a command you ran, or forget one | [Your shell's history](shell-history.md) |
 | see what changed before something broke | [What changed before it broke](the-journal.md#what-changed-before-it-broke) |
 | back up a store, move it, remove something recorded by accident, or end a stream | [Backup, redaction and retirement](backup-and-redaction.md) |
 | know how fast it is | [How fast MAGI is](how-fast-magi-is.md) |
@@ -289,8 +290,9 @@ The commands for reading:
 | `magi tail STREAM [-n N] [-f]` | a history stream's last records, and with `-f` the ones written after |
 | `magi get STREAM KEY` | one key of a state stream or a view |
 | `magi range STREAM [--from K] [--to K] [-n N]` | a state stream's keys, in order |
+| `magi rebucket VIEW WIDTH` | a fold each's rows at a wider bucket, a whole multiple of its own |
 | `magi region STREAM` | where a stream or a view is complete, per boot |
-| `magi why VIEW KEY\|#SEQ` | every record a view's row came from, with its writer, time and version |
+| `magi why VIEW KEY\|#SEQ`, `magi why STREAM #SEQ` | every record a view's row came from, or a record's causes, with its writer, time and version |
 | `magi schema [TYPE]`, `magi schema --installed` | the types a store holds, or the ones packages installed |
 | `magi journal …` | the machine's journal ([The journal](the-journal.md)) |
 

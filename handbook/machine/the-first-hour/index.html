@@ -185,6 +185,8 @@
 </li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
+<li><a href="/handbook/machine/shell-history/">Your shell&#x27;s history</a>
+</li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 <li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
@@ -255,7 +257,7 @@ $ tldr cage</pre>
 <td><code>30-nerv-aliases.fish</code></td><td>the aliases below</td>
 </tr>
 <tr>
-<td><code>40-nerv-navigation.fish</code></td><td>zoxide, fzf and atuin</td>
+<td><code>40-nerv-navigation.fish</code></td><td>zoxide and fzf</td>
 </tr>
 <tr>
 <td><code>50-nerv-prompt.fish</code></td><td>the starship prompt</td>
@@ -269,6 +271,7 @@ $ tldr cage</pre>
 </tbody>
 </table>
 </div>
+<p>After them fish reads <code>magi-shell.fish</code>, from the history package: it keeps your history in MAGI and binds <code>Ctrl-R</code> (<a href="/handbook/machine/shell-history/">Your shell's history</a>).</p>
 <p>None of it affects scripts: each file applies only to interactive shells.</p>
 <p><strong>Every alias depends on the tool being installed</strong>, which is why one configuration serves both profiles:</p>
 <pre class="term term__body">command -q eza; and alias ls 'eza --icons=never'
@@ -345,7 +348,7 @@ command -q bat; and alias cat 'bat --style=plain --paging=never'</pre>
 <p>These are wired into the shell rather than run by you:</p>
 <ul class="list">
 <li><strong>starship</strong> draws the prompt, from <code>/etc/xdg/starship.toml</code></li>
-<li><strong>atuin</strong> keeps shell history — press <code>↑</code> and search it</li>
+<li><strong>your history</strong> is kept in MAGI: <code>↑</code> steps back through it, <code>Ctrl-R</code> searches all of it, and <code>history</code> lists it (<a href="/handbook/machine/shell-history/">Your shell's history</a>)</li>
 <li><strong>zoxide</strong> learns the directories you visit; <code>z &lt;part-of-the-name&gt;</code> jumps to one</li>
 <li><strong>fzf</strong> provides the fuzzy pickers those use</li>
 </ul>

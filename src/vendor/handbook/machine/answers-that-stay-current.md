@@ -46,6 +46,21 @@ Over a history stream, whose records arrive in order, every row keyed by its tim
 
 A count's window is known only once it is over, so while one is still open the count holds its running figure instead: how many records of the window have arrived so far, with `open=true`. The figure is exact for what has arrived, and changes as each batch adds to it. When the window is decided, the same row becomes the window's count, without `open`; if the window turns out to have a hole, the figure is taken away. A program watching a count therefore sees a new record within about a millisecond, not when its window ends. A view over a count is only ever given decided counts.
 
+History kept as state, current with every batch:
+
+| plan | the view holds |
+| --- | --- |
+| `fold S [BY[/WIDTH],..] [each F,..\|F..F] [keep F,..\|*] [where COND..] [del COND..] [merge F=M,..]` | for each value of BY, the state S's records leave: each kept field as the newest record has it; per merge, `F_sum`, `F_max`, `F_min` or `F_q` (`quantiles:E%`) beside it, while `union` and `append` combine `F` in place; and `count`, the records folded in. A record `del` holds for removes the key |
+| `asof L FOLD ON LKEEP FKEEP` | each record of L with the state FOLD held for it at the record's time |
+
+A fold is read like a state stream (`magi get`, `magi range`, a watch) and the state-stream views above read it as their source. A key field that is the time the thing held, as its type says (`when held`), may be bucketed: a rollup of plant tags per second is
+
+```
+magi declare plant/per-second --plan 'fold plant/frames tag,at/1s merge v=add,v=max,v=min,v=quantiles:1%'
+```
+
+keeping per tag and second `v_sum` (f64, in record order), `v_max`, `v_min`, `count`, and `v_q`, a quantile sketch answering within 1% that merges exactly into a day's or a month's; `v` itself is the newest value. `magi rebucket VIEW WIDTH` reads the rows of a fold each (below) at a wider width, a whole multiple of its own, without the frames: counts and extremes as a day's fold would keep them, the sketches merged exactly, and each sum the seconds' sums added in order, within their rounding of a day's. A redacted record is taken out of its key's state; one older than a fold's cap lets it hold takes the key with it, and the fold says it is incomplete there. Retention takes nothing from a fold: what a stream's retention drops stays in the state. A wide record, a frame of a thousand tags, is folded a field at a time with `each`: `fold plant/frames line,at/1s each t0..t999 merge value=add,value=max,value=min,value=quantiles:1%` keeps a row per line, second and tag, with `tag`, `value` and `value_sum`, `value_max`, `value_min`, `value_q`; by no field, `fold plant/frames each t0..t999` keeps each tag's newest value.
+
 `WITHIN` and `PER` are durations, `500ms`, `5s`, `2m`. A view may read another view, so a count of the failures a filter keeps is one view over the other. A text view, a vector view, a graph view and a fixpoint kept over a graph are views too, which [Finding things](finding-things.md) covers.
 
 ## Declaring a view
@@ -160,6 +175,17 @@ key name="backup" of jobs/tasks, written by magi (uid 1000), version 4
 $ magi why jobs/fails '#7'
 record #7 of jobs/runs, written by magi (uid 1000) at 12-27 22:41:59.946, version 7
   name="job7" status="failed" host="h2"
+```
+
+A record of a history stream is followed the same way, by its number: `magi why STREAM #SEQ`. A record that says what caused it, in a pair of fields its type marks `is record STREAM_FIELD,SEQ_FIELD` (a stream of the same store and a record number in it), is followed to that record, and that one to its cause, as far as the record goes; each is shown as the cause of the one before. A record that names no cause is said to, and where its stream has a hole between the record before it and it, the hole is named: the cause may be in it, and nothing is made up.
+
+```
+$ magi why jobs/deploys '#12'
+record #12 of jobs/deploys, written by deployer (uid 1000) at 12-27 23:02:11.304, version 12
+  name="web" state="failed" cause_stream="jobs/builds" cause_seq=40
+record #40 of jobs/builds, written by builder (uid 1000) at 12-27 22:58:40.017, version 40
+  the cause of record #12 of jobs/deploys, which names it
+  name="web" state="failed"
 ```
 
 ### When a source is retired
@@ -328,14 +354,14 @@ reindex      1
 2 groups
 ```
 
-A column is a field, `FIELD.KEY` for one key of a field that maps text to text (the journal's `trusted._SYSTEMD_UNIT`), or `dim.FIELD` for the joined stream's. An aggregate is `count`, `sum:FIELD` of an integer field, `min:FIELD` or `max:FIELD`. `--where` takes a condition in the words of a view's plan, and `FIELD begins TEXT` as well. `--top N AGG` keeps the N groups greatest by an aggregate, `--bottom N AGG` the least. A join is inner: a record with no partner is not counted, and the stream joined is meant to be small. A large scan runs on the GPU where the machine has one, with the same answer ([How fast MAGI is](how-fast-magi-is.md)).
+A column is a field, `FIELD.KEY` for one key of a field that maps text to text (the journal's `trusted._SYSTEMD_UNIT`), or `dim.FIELD` for the joined stream's. An aggregate is `count`, `sum:FIELD` of an integer field, `min:FIELD`, `max:FIELD`, or `median:FIELD`: the lower median of the group's values, exactly, where a fold's quantiles answer within their stated error. `--where` takes a condition in the words of a view's plan, and `FIELD begins TEXT` as well. `--top N AGG` keeps the N groups greatest by an aggregate, `--bottom N AGG` the least. A join is inner: a record with no partner is not counted, and the stream joined is meant to be small. A large scan runs on the GPU where the machine has one, with the same answer ([How fast MAGI is](how-fast-magi-is.md)).
 
 ## Reference
 
 | command | |
 | --- | --- |
 | `magi declare NAME --plan PLAN` | declare a view |
-| `magi why VIEW KEY\|#SEQ` | every record a view's row came from, with its writer, time and version |
+| `magi why VIEW KEY\|#SEQ`, `magi why STREAM #SEQ` | every record a view's row came from, or a record's causes, with its writer, time and version |
 | `magi facts VIEW` | a state view's rows, each as the record it stands for |
 | `magi facts VIEW KEY` | those whose key begins with KEY |
 | `magi facts VIEW [--boots N]` | a history view's rows in each of the last N boots (three), each boot with where they are complete |

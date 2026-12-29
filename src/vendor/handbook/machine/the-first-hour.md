@@ -74,10 +74,12 @@ $ ls /etc/fish/conf.d/
 | `15-nerv-theme.fish` | the Myelin colour environment for tools that read their colours from a variable |
 | `20-nerv-colors.fish` | fish's syntax colours and `LS_COLORS` |
 | `30-nerv-aliases.fish` | the aliases below |
-| `40-nerv-navigation.fish` | zoxide, fzf and atuin |
+| `40-nerv-navigation.fish` | zoxide and fzf |
 | `50-nerv-prompt.fish` | the starship prompt |
 | `70-nerv-terminal-modes.fish` | resets the terminal after a remote session dies, so the mouse stops typing into your shell |
 | `nerv-editor.fish` | `EDITOR`, `VISUAL` and `PAGER`, unless you have set them |
+
+After them fish reads `magi-shell.fish`, from the history package: it keeps your history in MAGI and binds `Ctrl-R` ([Your shell's history](shell-history.md)).
 
 None of it affects scripts: each file applies only to interactive shells.
 
@@ -125,7 +127,7 @@ And these are installed under their own names:
 These are wired into the shell rather than run by you:
 
 - **starship** draws the prompt, from `/etc/xdg/starship.toml`
-- **atuin** keeps shell history — press `↑` and search it
+- **your history** is kept in MAGI: `↑` steps back through it, `Ctrl-R` searches all of it, and `history` lists it ([Your shell's history](shell-history.md))
 - **zoxide** learns the directories you visit; `z <part-of-the-name>` jumps to one
 - **fzf** provides the fuzzy pickers those use
 

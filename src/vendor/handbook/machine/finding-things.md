@@ -12,6 +12,7 @@ After reading this chapter, you will know:
 - how to read a source tree into your store, and ask it where a name is defined, what calls it, and what it calls;
 - how to ask a graph's whole shape: its separate parts, and its most connected vertices;
 - how to ask how each vertex of a graph is reached: in the fewest steps, at the earliest moment, or along the most trusted path, and how to keep that answer current;
+- how to follow what records are about, across the streams that name the same things;
 - how to change the rules a tree is read by without disturbing the answers you are reading.
 
 Before reading it, you should know:
@@ -247,6 +248,7 @@ A vertex is in the graph while an edge names it, and an edge counts once however
 │                              ││   direction   ‹ in ›                                                                 │
 │                              ││   depth       -                                                                      │
 │                              ││   band        -                                                                      │
+│                              ││   at least    -                                                                      │
 │                              ││   as of       -                                                                      │
 │                              ││   largest     8                                                                      │
 │                              ││   with        -                                                                      │
@@ -281,7 +283,7 @@ Two trees are two graphs, and one rule joins them, so calls are followed across 
 
 ## Asking how each vertex is reached
 
-A graph view's edges may carry a label: a number each record gives its edge, such as the moment it happened or how far what moved along it is trusted. yui records what could have influenced what as it works, in `yui/lineage`: one edge per record, from a turn to the turns that saw it, from a turn to the calls it made, from a call to its result, from a result to the files it wrote. Each edge is labelled with the trust of what moved along it: 3 for you, 2 for this machine, 1 for another agent, 0 for anything from outside, such as a fetched web page. Its graph view, `yui/lineage-graph`, is `edges yui/lineage from=from to=to label=trust`; a view of yours names its label the same way, `--plan "edges SOURCE from=FIELD to=FIELD label=FIELD"`, the field a number.
+A graph view's edges may carry a label: a number each record gives its edge, such as the moment it happened or how far what moved along it is trusted. yui records what could have influenced what as it works, in `yui/lineage`: one edge per record, from a turn to the turns that saw it, from a turn to the calls it made, from a call to its result, from a result to the files it wrote. Each edge is labelled with who said what moved along it: 3 for you, 2 for this machine, 1 for another agent, 0 for anything from outside, such as a fetched web page. Its graph view, `yui/lineage-graph`, is `edges yui/lineage from=from to=to label=trust`; a view of yours names its label the same way, `--plan "edges SOURCE from=FIELD to=FIELD label=FIELD"`, the field a number.
 
 `magi graph paths` follows the edges from each seed as `magi graph reach` does, and gives each vertex it reaches the best path to it, by the measure `--by` chooses:
 
@@ -289,28 +291,28 @@ A graph view's edges may carry a label: a number each record gives its edge, suc
 | --- | --- |
 | `hops`, unless said | the fewest edges from the seed |
 | `earliest` | the earliest the seed could have influenced it: the least label at the end of a path whose labels never go back in time. It follows edges forward only |
-| `trust` | how far the most trusted path from the seed is trusted, a path being as trusted as its least trusted edge |
+| `trust` | how and by whom its paths were said: how-said, `reported` (a program's own word), `parsed` (read from text) or `inferred` (a model's), and who-said, `operator`, `machine`, `peer` or `outside`. A path is as trusted as its least trusted edge in each, and a vertex holds the best of its paths', shown as `reported/machine`; two paths neither better than the other are both shown |
 
-What could have influenced a file an agent wrote, and how far the best path from each of them to the file is trusted:
+What could have influenced a file an agent wrote, and how and by whom the best paths from each of them to the file were said:
 
 ```
 $ magi graph paths yui/lineage-graph file:/home/me/notes.md --in --by trust
 file:/home/me/notes.md: 9 reached
-  trust  vertex
-  seed   file:/home/me/notes.md
-      2  call:c/4/f1
-      2  result:r/4/f1
-      2  turn:1
-      1  call:c/9/f2
-      1  turn:3
-      0  call:c/7/web
-      0  result:r/7/web
-      0  turn:2
+  trust             vertex
+  seed              file:/home/me/notes.md
+  reported/machine  call:c/4/f1
+  reported/machine  result:r/4/f1
+  reported/machine  turn:1
+  reported/peer     call:c/9/f2
+  reported/peer     turn:3
+  reported/outside  call:c/7/web
+  reported/outside  result:r/7/web
+  reported/outside  turn:2
 ```
 
-`--in` follows the edges backwards, from the file to what led to it. Each vertex is listed best first, and the seed itself holds no value. The page fetched by `call:c/7/web`, and the turn that read its result, hold 0: whatever they gave the file passed through something from outside; `turn:3`, another agent's, holds 1. `--band LO..HI` follows only the edges whose label lies between LO and HI, both included, so `--band 2..3` follows only what you and this machine gave. `--depth N` stops after N edges. Over a history, `--as-of SEQ` asks the graph as it stood when the history held its records up to SEQ, the number `magi tail` prints first.
+`--in` follows the edges backwards, from the file to what led to it. Each vertex is listed best first, and the seed itself holds no value. The page fetched by `call:c/7/web`, and the turn that read its result, hold `reported/outside`: whatever they gave the file passed through something from outside; `turn:3`, another agent's, holds `reported/peer`. Every edge of yui's lineage is reported, yui's own word. `--at-least reported/machine` keeps only what a path at least that pair in both reaches: what you and this machine gave. `--band LO..HI` follows only the edges whose label lies between LO and HI, both included, for `earliest` and `hops`. `--depth N` stops after N edges. Over a history, `--as-of SEQ` asks the graph as it stood when the history held its records up to SEQ, the number `magi tail` prints first.
 
-On **Graph**, set **question** to `paths`, **seeds** to the vertices to start from, and **by**, **direction**, **depth**, **band** and **as of** to its options:
+On **Graph**, set **question** to `paths`, **seeds** to the vertices to start from, and **by**, **direction**, **depth**, **band**, **at least** and **as of** to its options:
 
 ```tui magi-paths
  MAGI   1 Overview   2 Log   3 Journal   4 Facts   5 Views   6 Find   7 Scan   8 Graph   0 Replicas
@@ -321,6 +323,7 @@ On **Graph**, set **question** to `paths`, **seeds** to the vertices to start fr
 │                              ││ ▌ direction   ‹ in ›                                                                 │
 │                              ││   depth       -                                                                      │
 │                              ││   band        -                                                                      │
+│                              ││   at least    -                                                                      │
 │                              ││   as of       -                                                                      │
 │                              ││   largest     10                                                                     │
 │                              ││   with        -                                                                      │
@@ -372,6 +375,27 @@ seed="file:/home/me/notes.md" vertex="turn:3" trust=1
 
 Each row is the batch that last moved it, a seed, a vertex the seed reaches, and its value, in the order of the seeds and then of the vertices. `magi facts VIEW SEED` reads one seed's rows and `magi get VIEW SEED,VERTEX` one row. A kept `earliest` or `trust` takes no depth. On the dashboard, **Facts** shows its rows, and a program of yours watches it as it watches any view, told each row that comes or goes as the batch that moved it is kept ([Answers that stay current](answers-that-stay-current.md)).
 
+## Following what records are about
+
+A type can say what its records are about: a file, a package version, the record that caused it. A graph view of `roles SOURCE` follows from that, with no edge declared: each record, `record:STREAM,SEQ` (a state key is `entry:STREAM,0xKEY`), has an edge to each thing it names, named as its owner names it: `file:/usr/bin/x`, `package:x,1-1,aarch64`. A `\` or `,` in a name is escaped by a `\`.
+
+Two such graphs meet at a name both hold, so `magi graph reach` over them follows a crash into a package's file list:
+
+```
+$ magi declare t/crash-graph --kind view --plan "roles t/crashes"
+$ magi declare t/ships-graph --kind view --plan "roles t/ships"
+$ magi graph reach t/crash-graph,t/ships-graph record:t/crashes,1 --both
+record:t/crashes,1: 5 reached, in 2 of 2 graphs
+  hops  graph          vertex
+     0  t/crash-graph  record:t/crashes,1
+     1  t/crash-graph  file:/usr/bin/x
+     1  t/ships-graph  file:/usr/bin/x
+     2  t/ships-graph  record:t/ships,1
+     3  t/ships-graph  package:x,1-1,aarch64
+```
+
+The journal names the program a crash dumped core for and the unit that logged it, so `roles journal/entries` reaches from a crash's entry to its program and to every other crash of it. An entry redacted takes its edges with it.
+
 ## Reference
 
 | command | |
@@ -380,7 +404,7 @@ Each row is the batch that last moved it, a seed, a vertex the seed reaches, and
 | `magi find VIEW WORDS --vector VIEW FILE [--current FILES]`, `magi find --vector VIEW FILE` | a text view and a vector view ranked together, or a vector view alone |
 | `magi blob FILE...` | take files in, for records to name passages of |
 | `magi graph reach VIEW[,VIEW..] SEED... [--in \| --both] [--depth N] [--same VIEW]` | what each seed reaches along graph views |
-| `magi graph paths VIEW SEED... [--by hops\|earliest\|trust] [--in \| --both] [--depth N] [--band LO..HI] [--as-of SEQ]` | the best path from each seed to every vertex it reaches |
+| `magi graph paths VIEW SEED... [--by hops\|earliest\|trust] [--in \| --both] [--depth N] [--band LO..HI] [--at-least HOW/WHO] [--as-of SEQ]` | the best path from each seed to every vertex it reaches |
 | `magi graph components VIEW [-n N]` | how many separate parts a graph falls into, and the largest |
 | `magi graph degree VIEW [--in \| --both] [-n N]` | the vertices with the most edges |
 | `magi graph same NS rule NAME A B BY`, `ask`, `yes`, `no` | join two trees' names, and answer what a rule could not settle |

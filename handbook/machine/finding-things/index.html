@@ -161,6 +161,7 @@
 <li><a href="#reading-a-source-tree-into-your-store">Reading a source tree into your store</a></li>
 <li><a href="#asking-a-tree-where-what-calls-it-and-what-it-calls">Asking a tree where, what calls it, and what it calls</a></li>
 <li><a href="#asking-how-each-vertex-is-reached">Asking how each vertex is reached</a></li>
+<li><a href="#following-what-records-are-about">Following what records are about</a></li>
 <li><a href="#reference">Reference</a></li>
 </ol>
 </li>
@@ -173,6 +174,8 @@
 <li><a href="/handbook/machine/keys/">Keys</a>
 </li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
+</li>
+<li><a href="/handbook/machine/shell-history/">Your shell&#x27;s history</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
@@ -193,6 +196,7 @@
 <li>how to read a source tree into your store, and ask it where a name is defined, what calls it, and what it calls;</li>
 <li>how to ask a graph's whole shape: its separate parts, and its most connected vertices;</li>
 <li>how to ask how each vertex of a graph is reached: in the fewest steps, at the earliest moment, or along the most trusted path, and how to keep that answer current;</li>
+<li>how to follow what records are about, across the streams that name the same things;</li>
 <li>how to change the rules a tree is read by without disturbing the answers you are reading.</li>
 </ul>
 <p>Before reading it, you should know:</p>
@@ -394,7 +398,7 @@ degree  vertex
 <span style="color:#dfdfdf;background:#1e1e1e"> </span><span style="color:#c6c6c6;background:#1e1e1e">1-9 0</span><span style="color:#a2a2a2;background:#1e1e1e"> screen</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">↑↓</span><span style="color:#a2a2a2;background:#1e1e1e"> select</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">Enter</span><span style="color:#a2a2a2;background:#1e1e1e"> open</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">Esc</span><span style="color:#a2a2a2;background:#1e1e1e"> back</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">a</span><span style="color:#a2a2a2;background:#1e1e1e"> ask</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">r</span><span style="color:#a2a2a2;background:#1e1e1e"> region</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">/</span><span style="color:#a2a2a2;background:#1e1e1e"> query</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">: Ctrl-p</span><span style="color:#a2a2a2;background:#1e1e1e"> every verb</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">?</span><span style="color:#a2a2a2;background:#1e1e1e"> help</span><span style="color:#6b6b6b;background:#1e1e1e"> · </span><span style="color:#c6c6c6;background:#1e1e1e">q</span><span style="color:#a2a2a2;background:#1e1e1e"> quit</span></pre></div></figure>
 <p>Two trees are two graphs, and one rule joins them, so calls are followed across both. Reading a tree again by new rules beside the live copy, withdrawing a file, and joining trees are all in <a href="/handbook/reference/magi-code/">magi-code</a>.</p>
 <h2 id="asking-how-each-vertex-is-reached" class="section-title">Asking how each vertex is reached</h2>
-<p>A graph view's edges may carry a label: a number each record gives its edge, such as the moment it happened or how far what moved along it is trusted. yui records what could have influenced what as it works, in <code>yui/lineage</code>: one edge per record, from a turn to the turns that saw it, from a turn to the calls it made, from a call to its result, from a result to the files it wrote. Each edge is labelled with the trust of what moved along it: 3 for you, 2 for this machine, 1 for another agent, 0 for anything from outside, such as a fetched web page. Its graph view, <code>yui/lineage-graph</code>, is <code>edges yui/lineage from=from to=to label=trust</code>; a view of yours names its label the same way, <code>--plan "edges SOURCE from=FIELD to=FIELD label=FIELD"</code>, the field a number.</p>
+<p>A graph view's edges may carry a label: a number each record gives its edge, such as the moment it happened or how far what moved along it is trusted. yui records what could have influenced what as it works, in <code>yui/lineage</code>: one edge per record, from a turn to the turns that saw it, from a turn to the calls it made, from a call to its result, from a result to the files it wrote. Each edge is labelled with who said what moved along it: 3 for you, 2 for this machine, 1 for another agent, 0 for anything from outside, such as a fetched web page. Its graph view, <code>yui/lineage-graph</code>, is <code>edges yui/lineage from=from to=to label=trust</code>; a view of yours names its label the same way, <code>--plan "edges SOURCE from=FIELD to=FIELD label=FIELD"</code>, the field a number.</p>
 <p><code>magi graph paths</code> follows the edges from each seed as <code>magi graph reach</code> does, and gives each vertex it reaches the best path to it, by the measure <code>--by</code> chooses:</p>
 <div class="table-scroll">
 <table class="data">
@@ -409,26 +413,26 @@ degree  vertex
 <td><code>earliest</code></td><td>the earliest the seed could have influenced it: the least label at the end of a path whose labels never go back in time. It follows edges forward only</td>
 </tr>
 <tr>
-<td><code>trust</code></td><td>how far the most trusted path from the seed is trusted, a path being as trusted as its least trusted edge</td>
+<td><code>trust</code></td><td>how and by whom its paths were said: how-said, <code>reported</code> (a program's own word), <code>parsed</code> (read from text) or <code>inferred</code> (a model's), and who-said, <code>operator</code>, <code>machine</code>, <code>peer</code> or <code>outside</code>. A path is as trusted as its least trusted edge in each, and a vertex holds the best of its paths', shown as <code>reported/machine</code>; two paths neither better than the other are both shown</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>What could have influenced a file an agent wrote, and how far the best path from each of them to the file is trusted:</p>
+<p>What could have influenced a file an agent wrote, and how and by whom the best paths from each of them to the file were said:</p>
 <pre class="term term__body">$ magi graph paths yui/lineage-graph file:/home/me/notes.md --in --by trust
 file:/home/me/notes.md: 9 reached
-  trust  vertex
-  seed   file:/home/me/notes.md
-      2  call:c/4/f1
-      2  result:r/4/f1
-      2  turn:1
-      1  call:c/9/f2
-      1  turn:3
-      0  call:c/7/web
-      0  result:r/7/web
-      0  turn:2</pre>
-<p><code>--in</code> follows the edges backwards, from the file to what led to it. Each vertex is listed best first, and the seed itself holds no value. The page fetched by <code>call:c/7/web</code>, and the turn that read its result, hold 0: whatever they gave the file passed through something from outside; <code>turn:3</code>, another agent's, holds 1. <code>--band LO..HI</code> follows only the edges whose label lies between LO and HI, both included, so <code>--band 2..3</code> follows only what you and this machine gave. <code>--depth N</code> stops after N edges. Over a history, <code>--as-of SEQ</code> asks the graph as it stood when the history held its records up to SEQ, the number <code>magi tail</code> prints first.</p>
-<p>On <strong>Graph</strong>, set <strong>question</strong> to <code>paths</code>, <strong>seeds</strong> to the vertices to start from, and <strong>by</strong>, <strong>direction</strong>, <strong>depth</strong>, <strong>band</strong> and <strong>as of</strong> to its options:</p>
+  trust             vertex
+  seed              file:/home/me/notes.md
+  reported/machine  call:c/4/f1
+  reported/machine  result:r/4/f1
+  reported/machine  turn:1
+  reported/peer     call:c/9/f2
+  reported/peer     turn:3
+  reported/outside  call:c/7/web
+  reported/outside  result:r/7/web
+  reported/outside  turn:2</pre>
+<p><code>--in</code> follows the edges backwards, from the file to what led to it. Each vertex is listed best first, and the seed itself holds no value. The page fetched by <code>call:c/7/web</code>, and the turn that read its result, hold <code>reported/outside</code>: whatever they gave the file passed through something from outside; <code>turn:3</code>, another agent's, holds <code>reported/peer</code>. Every edge of yui's lineage is reported, yui's own word. <code>--at-least reported/machine</code> keeps only what a path at least that pair in both reaches: what you and this machine gave. <code>--band LO..HI</code> follows only the edges whose label lies between LO and HI, both included, for <code>earliest</code> and <code>hops</code>. <code>--depth N</code> stops after N edges. Over a history, <code>--as-of SEQ</code> asks the graph as it stood when the history held its records up to SEQ, the number <code>magi tail</code> prints first.</p>
+<p>On <strong>Graph</strong>, set <strong>question</strong> to <code>paths</code>, <strong>seeds</strong> to the vertices to start from, and <strong>by</strong>, <strong>direction</strong>, <strong>depth</strong>, <strong>band</strong>, <strong>at least</strong> and <strong>as of</strong> to its options:</p>
 <figure class="tui"><div class="term term--tui"><div class="term__bar">magi-paths</div><pre class="term__body"><span style="color:#1e1e1e;background:#ff9a9f;font-weight:700"> MAGI </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 1</span><span style="color:#a2a2a2;background:#282828"> Overview </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 2</span><span style="color:#a2a2a2;background:#282828"> Log </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 3</span><span style="color:#a2a2a2;background:#282828"> Journal </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 4</span><span style="color:#a2a2a2;background:#282828"> Facts </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 5</span><span style="color:#a2a2a2;background:#282828"> Views </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 6</span><span style="color:#a2a2a2;background:#282828"> Find </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 7</span><span style="color:#a2a2a2;background:#282828"> Scan </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#1e1e1e;background:#6ebdff;font-weight:700"> 8 Graph </span><span style="color:#dfdfdf;background:#282828"> </span><span style="color:#c6c6c6;background:#282828"> 0</span><span style="color:#a2a2a2;background:#282828"> Replicas</span>
 <span style="color:#333333;background:#1e1e1e">╭─ </span><span style="color:#dfdfdf;background:#1e1e1e;font-weight:700">graph views</span><span style="color:#333333;background:#1e1e1e"> ──────────── 3 ─╮</span><span style="color:#6ebdff;background:#1e1e1e">╭─ </span><span style="color:#6ebdff;background:#1e1e1e;font-weight:700">yui/lineage-graph</span><span style="color:#6ebdff;background:#1e1e1e"> ─────────────────────────────────────────────── magi graph paths ─╮</span>
 <span style="color:#333333;background:#1e1e1e">│</span><span style="color:#dfdfdf;background:#1e1e1e">   </span><span style="color:#dea0f1;background:#1e1e1e">jobs/graph  3</span><span style="color:#dfdfdf;background:#1e1e1e">              </span><span style="color:#333333;background:#1e1e1e">│</span><span style="color:#6ebdff;background:#1e1e1e">│</span><span style="color:#dfdfdf;background:#1e1e1e"> </span><span style="color:#ff9a9f;background:#1e1e1e">  </span><span style="color:#a2a2a2;background:#1e1e1e">question    </span><span style="color:#dfdfdf;background:#1e1e1e">‹ paths ›                                                              </span><span style="color:#6ebdff;background:#1e1e1e">│</span>
@@ -481,6 +485,20 @@ seed="file:/home/me/notes.md" vertex="turn:1" trust=2
 seed="file:/home/me/notes.md" vertex="turn:2" trust=0
 seed="file:/home/me/notes.md" vertex="turn:3" trust=1</pre>
 <p>Each row is the batch that last moved it, a seed, a vertex the seed reaches, and its value, in the order of the seeds and then of the vertices. <code>magi facts VIEW SEED</code> reads one seed's rows and <code>magi get VIEW SEED,VERTEX</code> one row. A kept <code>earliest</code> or <code>trust</code> takes no depth. On the dashboard, <strong>Facts</strong> shows its rows, and a program of yours watches it as it watches any view, told each row that comes or goes as the batch that moved it is kept (<a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>).</p>
+<h2 id="following-what-records-are-about" class="section-title">Following what records are about</h2>
+<p>A type can say what its records are about: a file, a package version, the record that caused it. A graph view of <code>roles SOURCE</code> follows from that, with no edge declared: each record, <code>record:STREAM,SEQ</code> (a state key is <code>entry:STREAM,0xKEY</code>), has an edge to each thing it names, named as its owner names it: <code>file:/usr/bin/x</code>, <code>package:x,1-1,aarch64</code>. A <code>\</code> or <code>,</code> in a name is escaped by a <code>\</code>.</p>
+<p>Two such graphs meet at a name both hold, so <code>magi graph reach</code> over them follows a crash into a package's file list:</p>
+<pre class="term term__body">$ magi declare t/crash-graph --kind view --plan "roles t/crashes"
+$ magi declare t/ships-graph --kind view --plan "roles t/ships"
+$ magi graph reach t/crash-graph,t/ships-graph record:t/crashes,1 --both
+record:t/crashes,1: 5 reached, in 2 of 2 graphs
+  hops  graph          vertex
+     0  t/crash-graph  record:t/crashes,1
+     1  t/crash-graph  file:/usr/bin/x
+     1  t/ships-graph  file:/usr/bin/x
+     2  t/ships-graph  record:t/ships,1
+     3  t/ships-graph  package:x,1-1,aarch64</pre>
+<p>The journal names the program a crash dumped core for and the unit that logged it, so <code>roles journal/entries</code> reaches from a crash's entry to its program and to every other crash of it. An entry redacted takes its edges with it.</p>
 <h2 id="reference" class="section-title">Reference</h2>
 <div class="table-scroll">
 <table class="data">
@@ -501,7 +519,7 @@ seed="file:/home/me/notes.md" vertex="turn:3" trust=1</pre>
 <td>`magi graph reach VIEW[,VIEW..] SEED... [--in \</td><td>--both] [--depth N] [--same VIEW]`</td><td>what each seed reaches along graph views</td>
 </tr>
 <tr>
-<td>`magi graph paths VIEW SEED... [--by hops\</td><td>earliest\</td><td>trust] [--in \</td><td>--both] [--depth N] [--band LO..HI] [--as-of SEQ]`</td><td>the best path from each seed to every vertex it reaches</td>
+<td>`magi graph paths VIEW SEED... [--by hops\</td><td>earliest\</td><td>trust] [--in \</td><td>--both] [--depth N] [--band LO..HI] [--at-least HOW/WHO] [--as-of SEQ]`</td><td>the best path from each seed to every vertex it reaches</td>
 </tr>
 <tr>
 <td><code>magi graph components VIEW [-n N]</code></td><td>how many separate parts a graph falls into, and the largest</td>

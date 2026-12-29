@@ -173,6 +173,8 @@
 </li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
 </li>
+<li><a href="/handbook/machine/shell-history/">Your shell&#x27;s history</a>
+</li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
 <li><a href="/handbook/reference/nerv-tui/">nerv-tui</a>
@@ -324,7 +326,10 @@ $ magi tail claim/trials</pre>
 <td><code>claim/effects</code></td><td>every effect</td>
 </tr>
 <tr>
-<td><code>claim/claims</code></td><td>every claim and its standing</td>
+<td><code>claim/claim-log</code></td><td>each claim as each of its events left it</td>
+</tr>
+<tr>
+<td><code>claim/claims</code></td><td>every claim and its standing: the store's fold of <code>claim/claim-log</code>, kept by the engine</td>
 </tr>
 <tr>
 <td><code>claim/trials</code></td><td>every trial, opened with its plan and closed with its verdict</td>

@@ -25,6 +25,7 @@ A chapter marked *(stub)* is an outline, and the website skips it until it is wr
 | | |
 | --- | --- |
 | [**The desktop**](machine/desktop.md) | Umbriel, Noctalia and foot, for machines that install one. *(old shape)* |
+| [**Your shell's history**](machine/shell-history.md) | Every command you run, kept in MAGI: `↑`, `Ctrl-R` by project, directory or terminal, `history`, and keeping a command to yourself or forgetting it. |
 | [**Installing software**](machine/software.md) | Programs with `dnf`, Nerv's own and Fedora's, the stable and testing channels, and trying testing in a slot of its own. *(old shape)* |
 | [**Games**](machine/gaming.md) | Steam, titles built for x86, nQuake, and borrowing a faster GPU from across the room. *(old shape)* |
 | [**Containers**](machine/containers.md) | Rootless podman, Nerv's two base images, which registries a machine pulls from, and the GPU inside a container. *(old shape)* |

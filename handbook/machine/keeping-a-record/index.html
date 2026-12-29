@@ -168,12 +168,15 @@
 <li><a href="#writing-a-history">Writing a history</a></li>
 <li><a href="#choosing-how-durable-a-write-is">Choosing how durable a write is</a></li>
 <li><a href="#reading-what-you-wrote-from-elsewhere">Reading what you wrote, from elsewhere</a></li>
+<li><a href="#reading-another-accounts-record">Reading another account's record</a></li>
 <li><a href="#reference">Reference</a></li>
 </ol>
 </li>
 <li><a href="/handbook/machine/keys/">Keys</a>
 </li>
 <li><a href="/handbook/machine/replicas/">Backing up to another machine</a>
+</li>
+<li><a href="/handbook/machine/shell-history/">Your shell&#x27;s history</a>
 </li>
 <li><a href="/handbook/reference/casper/">Casper</a>
 </li>
@@ -253,6 +256,9 @@ declared jobs/tasks as stream 1, written by magi (uid 1000)
 <tr>
 <td><code>--witness</code></td><td><code>engine</code></td><td><code>engine</code>: the stream is complete wherever its writer held it open, and unwitnessed where none did. <code>source</code> is for an importer that marks completeness from its source's own numbering, as the journal does</td>
 </tr>
+<tr>
+<td><code>--readers</code></td><td>none</td><td>a group whose members, from their own accounts, read the stream here; only this account reads it otherwise (<a href="#reading-another-accounts-record">Reading another account's record</a>)</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -329,8 +335,17 @@ backup/runs: nothing new (batch 26, durable, 1 duplicate)</pre>
 <p>The stream's declared durability is a floor: <code>--durability</code> on a write may ask for more, never for less. <code>group</code> is the one to choose for nearly everything. When many programs write at once, their writes share one sync, so each costs a fraction of a sync and none waits long: the machine takes tens of thousands of durable writes a second from many programs at once (<a href="/handbook/machine/how-fast-magi-is/">How fast MAGI is</a>). <code>lazy</code> is for a record that arrives continuously and can be sent again, such as the journal, which is synced at least once a second. <code>sync</code> is for a write whose own sync you need to see before anything else happens.</p>
 <p>The answer says which it got: <code>durable</code> once synced.</p>
 <h2 id="reading-what-you-wrote-from-elsewhere" class="section-title">Reading what you wrote, from elsewhere</h2>
-<p>Another program of yours reads the stream with the same commands, or watches a view over it (<a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>). Another account cannot read your store at all. Root can, with <code>doas magi</code>, and a service writing root's store is read the same way.</p>
+<p>Another program of yours reads the stream with the same commands, or watches a view over it (<a href="/handbook/machine/answers-that-stay-current/">Answers that stay current</a>). Another account reads your store only where you said so. Root can, with <code>doas magi</code>, and a service writing root's store is read the same way.</p>
 <p>Nothing on the machine can change a record once it is kept, the writer included. The ways a record goes are the ones you choose: its stream's retention dropping the oldest, a redaction, or retiring the stream (<a href="/handbook/machine/backup-and-redaction/">Backup, redaction and retirement</a>).</p>
+<h2 id="reading-another-accounts-record" class="section-title">Reading another account's record</h2>
+<p>A stream declared <code>--readers GROUP</code> is read by every member of GROUP from their own account, and nothing else in the store is:</p>
+<pre class="term term__body">magi --store root status                    # what root's store lets you read, and nothing more
+magi --store root tail STREAM                # read one of those streams</pre>
+<ul class="list">
+<li><strong>Who reads is the kernel's word.</strong> Membership is the group list the kernel gives your connection; nothing you send changes it.</li>
+<li><strong>A view reads with a group only where everything it reads does,</strong> so nothing a group reads is derived from more than it may read.</li>
+<li><strong>Another account never writes your store</strong>, except a system writer the machine's policy names, which records what happens in your home into streams of its own there. <code>magi status</code> says so beside each such stream: <code>written by WRITER (uid 0)</code>. You read it, redact it and retire it as your own.</li>
+</ul>
 <h2 id="reference" class="section-title">Reference</h2>
 <div class="table-scroll">
 <table class="data">
@@ -345,7 +360,7 @@ backup/runs: nothing new (batch 26, durable, 1 duplicate)</pre>
 <td><code>magi schema [TYPE]</code>, <code>magi schema --installed</code></td><td>the types a store holds, or the ones packages installed</td>
 </tr>
 <tr>
-<td>`magi declare NAME --kind K [--schema S] [--like STREAM] [--trust T] [--signing unsigned\</td><td>signed] [--retention SIZE[:N]] [--consumer WHO] [--idempotency I] [--durability D] [--witness W]`</td><td>declare a stream; the defaults are in the table above</td>
+<td>`magi declare NAME --kind K [--schema S] [--like STREAM] [--trust T] [--signing unsigned\</td><td>signed] [--retention SIZE[:N]] [--consumer WHO] [--idempotency I] [--durability D] [--witness W] [--readers GROUP]`</td><td>declare a stream; the defaults are in the table above</td>
 </tr>
 <tr>
 <td><code>magi declare NAME --plan P</code></td><td>declare a view</td>
@@ -364,6 +379,9 @@ backup/runs: nothing new (batch 26, durable, 1 duplicate)</pre>
 </tr>
 <tr>
 <td><code>magi append STREAM [FIELD=VALUE...] [--lines] [--token N] [--durability D]</code></td><td>a typed record by its fields, or standard input as records</td>
+</tr>
+<tr>
+<td>`magi --store UID\</td><td>root VERB...`</td><td>the verb against another account's store, reading what its streams' readers let you</td>
 </tr>
 </tbody>
 </table>

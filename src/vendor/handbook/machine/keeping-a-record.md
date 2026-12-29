@@ -66,6 +66,7 @@ declared jobs/tasks as stream 1, written by magi (uid 1000)
 | `--idempotency` | `none` | `none`, or `sequence` when the writer numbers its appends, so a retried one is recognised |
 | `--durability` | `group` | the least a write is held to before it is answered: `lazy`, `group` or `sync` ([Choosing how durable a write is](#choosing-how-durable-a-write-is)) |
 | `--witness` | `engine` | `engine`: the stream is complete wherever its writer held it open, and unwitnessed where none did. `source` is for an importer that marks completeness from its source's own numbering, as the journal does |
+| `--readers` | none | a group whose members, from their own accounts, read the stream here; only this account reads it otherwise ([Reading another account's record](#reading-another-accounts-record)) |
 
 `--like STREAM` takes another stream's kind and type. Every value that is wrong is said at once, each with what it may be. Run on a terminal without `--kind`, `magi declare NAME` asks for the kind and the type.
 
@@ -176,9 +177,22 @@ The answer says which it got: `durable` once synced.
 
 ## Reading what you wrote, from elsewhere
 
-Another program of yours reads the stream with the same commands, or watches a view over it ([Answers that stay current](answers-that-stay-current.md)). Another account cannot read your store at all. Root can, with `doas magi`, and a service writing root's store is read the same way.
+Another program of yours reads the stream with the same commands, or watches a view over it ([Answers that stay current](answers-that-stay-current.md)). Another account reads your store only where you said so. Root can, with `doas magi`, and a service writing root's store is read the same way.
 
 Nothing on the machine can change a record once it is kept, the writer included. The ways a record goes are the ones you choose: its stream's retention dropping the oldest, a redaction, or retiring the stream ([Backup, redaction and retirement](backup-and-redaction.md)).
+
+## Reading another account's record
+
+A stream declared `--readers GROUP` is read by every member of GROUP from their own account, and nothing else in the store is:
+
+```
+magi --store root status                    # what root's store lets you read, and nothing more
+magi --store root tail STREAM                # read one of those streams
+```
+
+- **Who reads is the kernel's word.** Membership is the group list the kernel gives your connection; nothing you send changes it.
+- **A view reads with a group only where everything it reads does,** so nothing a group reads is derived from more than it may read.
+- **Another account never writes your store**, except a system writer the machine's policy names, which records what happens in your home into streams of its own there. `magi status` says so beside each such stream: `written by WRITER (uid 0)`. You read it, redact it and retire it as your own.
 
 ## Reference
 
@@ -186,12 +200,13 @@ Nothing on the machine can change a record once it is kept, the writer included.
 | --- | --- |
 | `magi type FILE` | declare a type, or its next version |
 | `magi schema [TYPE]`, `magi schema --installed` | the types a store holds, or the ones packages installed |
-| `magi declare NAME --kind K [--schema S] [--like STREAM] [--trust T] [--signing unsigned\|signed] [--retention SIZE[:N]] [--consumer WHO] [--idempotency I] [--durability D] [--witness W]` | declare a stream; the defaults are in the table above |
+| `magi declare NAME --kind K [--schema S] [--like STREAM] [--trust T] [--signing unsigned\|signed] [--retention SIZE[:N]] [--consumer WHO] [--idempotency I] [--durability D] [--witness W] [--readers GROUP]` | declare a stream; the defaults are in the table above |
 | `magi declare NAME --plan P` | declare a view |
 | `magi put STREAM FIELD=VALUE... [--expect V] [--durability D]` | set a typed state stream's record |
 | `magi put STREAM KEY [VALUE] [--expect V] [--durability D]` | set a key; standard input without VALUE |
 | `magi del STREAM KEY [--expect V]` | delete a key |
 | `magi add STREAM KEY N\|FIELD=N [--expect V]` | add N to a counter, or to a typed record's integer field |
 | `magi append STREAM [FIELD=VALUE...] [--lines] [--token N] [--durability D]` | a typed record by its fields, or standard input as records |
+| `magi --store UID\|root VERB...` | the verb against another account's store, reading what its streams' readers let you |
 
 Every limit a declaration and a write are held to is in [MAGI's limits](../reference/magi-limits.md); what an answer promises is in [What MAGI promises](../reference/magi-contract.md). `magi VERB --help` says one verb in full, with examples, and `magi --help` lists every one. Each write takes `--json` and `--jsonl` for its answer.
